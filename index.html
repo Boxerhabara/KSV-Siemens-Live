@@ -154,6 +154,9 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 .zahlhinweis svg{width:26px;height:26px;flex:0 0 auto;stroke:#c77a00}.zahlhinweis span{flex:1}.zahlhinweis .b{background:#e8a33d;border-color:#e8a33d;color:#fff}
  .sync-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
  .sync-value{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12em;overflow:auto;background:var(--bg);padding:8px;border-radius:6px;margin:4px 0 10px}
+  .team-login-hinweis{width:calc(100% - 32px);max-width:1118px;margin:12px auto 0}
+  .team-login-hinweis:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+  .team-login-hinweis a{display:inline-flex;align-items:center;min-height:36px;color:inherit;font-weight:650}
 </style>
 </head>
 <body>
@@ -166,19 +169,22 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
   <button class="navbtn speichbtn" id="speichBtn" type="button" title="Datenbank in eine Datei speichern"><span>💾<span class="splbl"> Speichern</span></span><span id="speichStat"></span></button>
   <button class="navbtn" data-v="daten">Daten Import/Export</button>
 </header>
+<aside class="notice team-login-hinweis" id="teamLoginHinweis" hidden>
+  <span>Auf diesem Gerät ist niemand für den Datenbankabgleich angemeldet.</span>
+  <a id="teamLoginLink" href="#daten">Zur Anmeldung</a>
+</aside>
 <main id="app"></main>
 <button id="uhrMini" type="button" hidden></button>
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v7"></script>
+<script src="ksv-sync.js?v=team-v9"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
 const COLLS=["bewerbe","schuetzen","ergebnisse","geloescht"]; // geloescht = Lösch-Markierungen für den Abgleich
 const LK="ksv_bewerbe_v1";
 const S={bewerbe:{},schuetzen:{},ergebnisse:{},geloescht:{}};
-let backend="local", db=null, downloads=null;
 const UI={view:"bewerbe",bewerbId:null,tab:"wertung",filter:"gesamt",schuetzeEdit:null,erfassSid:null,editErg:null,suche:"",erfMode:"serie",dg:null,dgSerie:null};
 
 const ICO=(()=>{const w=d=>`<svg class="tabico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{
@@ -206,14 +212,7 @@ const PROGRAMME={
 };
 function rep(n,l){return Array.from({length:n},(_,i)=>({label:l+" "+(i+1),schuss:5,maxRing:10}))}
 
-const MODUS="best"; // gewertet wird immer der beste Durchgang je Teilnehmer
-const MODI={
-  best:"Bester Durchgang zählt",
-  bestN:"Summe der besten N Ergebnisse",
-  sum:"Summe aller Ergebnisse",
-  avg:"Durchschnitt aller Ergebnisse",
-  last:"Letztes Ergebnis zählt"
-};
+const WERTUNG="Bester Durchgang zählt";
 
 /* ================= Helfer ================= */
 const $=s=>document.querySelector(s);
@@ -221,7 +220,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const today=()=>new Date().toISOString().slice(0,10);
 const fmtD=d=>d?d.split("-").reverse().join(".") : "";
-const num=(v,dec)=>v==null||isNaN(v)?"–":(dec?Number(v).toFixed(1).replace(".",","):String(Math.round(v*10)/10).replace(".",","));
+const num=v=>v==null||isNaN(v)?"–":String(Math.round(v*10)/10).replace(".",",");
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 const sName=s=>s?`${s.nachname} ${s.vorname}`.trim():"(unbekannt)";
 
@@ -232,7 +231,7 @@ const IDB={db:null,
     r.onupgradeneeded=()=>{try{r.result.createObjectStore("kv")}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("blockiert"))}catch(e){rej(e)}})},
   tx(mode,fn,options){return new Promise((res,rej)=>{const t=this.db.transaction("kv",mode,options),st=t.objectStore("kv");let out;const rq=fn(st);if(rq)rq.onsuccess=()=>{out=rq.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("abgebrochen"))})},
   get(k){return this.tx("readonly",st=>st.get(k))},set(k,v){return this.tx("readwrite",st=>st.put(v,k))},del(k){return this.tx("readwrite",st=>st.delete(k))}};
-let IDB_OK=false,LOKAL_DATEN=false,VOR_BACKUP=null,idbKette=Promise.resolve();
+let IDB_OK=false,VOR_BACKUP=null,idbKette=Promise.resolve();
 let teamConflicts={},teamWrites=0,teamWriteError=false,teamLockHeld=false,appReady=false,backupRequest=0;
 const TEAM_PROJEKT={
   url:"https://qvdqjppoqjnrcfqpmjba.supabase.co",
@@ -243,12 +242,16 @@ const TEAM=globalThis.KSVTeam?new KSVTeam.TeamSync({
   apply(daten){COLLS.forEach(k=>S[k]=daten[k]);teamConflicts=daten.konflikte;AENDERUNG++;render(true)},
   async persist(){if(!(await saveLocal(false)))throw new Error("Gerätespeicher nicht verfügbar")},
   online:()=>navigator.onLine!==false,
-  draftOpen:()=>!!$("#modalroot .modal")||!!$("#app [data-dirty='1']")||UI.bewerbId==="__neu"||UI.tab==="einstellungen"&&AUS.wert!==undefined,
+  draftOpen:()=>!!$("#modalroot .modal")||!!$("#app [data-dirty='1']")||UI.bewerbId==="__neu",
   status:()=>teamStatus()
 }):{data:null};
 async function speicherStart(){ // vor dem ersten Zeichnen: Daten aus IndexedDB laden (einmalig aus localStorage übernehmen)
   try{IDB.db=await Promise.race([IDB.open(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Zeitüberschreitung")),2500))]);IDB_OK=true}catch(e){console.warn("IndexedDB nicht verfügbar – localStorage",e)}
-  if(!IDB_OK){loadLocal();LOKAL_DATEN=localHasData();return}
+  if(!IDB_OK){
+    loadLocal();
+    const kopie=await vorBackupHolen();if(kopie)VOR_BACKUP={zeit:kopie.zeit};
+    return
+  }
   try{const j=await IDB.get("daten");
     if(j){const d=typeof j==="string"?JSON.parse(j):j;COLLS.forEach(k=>S[k]=d[k]||{})}
     else{loadLocal();if(COLLS.some(k=>Object.keys(S[k]).length)){await IDB.set("daten",JSON.stringify(S));try{localStorage.removeItem(LK)}catch(e){}}}
@@ -259,16 +262,11 @@ async function speicherStart(){ // vor dem ersten Zeichnen: Daten aus IndexedDB 
     const shared=await IDB.get("ksv_team_sync");
     if(shared){TEAM.data=shared.data;teamConflicts=shared.konflikte||{};merkeTeamSpeicher()}
   }
-  LOKAL_DATEN=COLLS.some(k=>Object.keys(S[k]).length);
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){} // Browser bitten, die Daten nicht automatisch zu löschen
   DATEI.init();
 }
 function speicherVollMeldung(){if(Date.now()-SPEICHER_WARN<60000)return;SPEICHER_WARN=Date.now();setTimeout(()=>modal(`<h3 style="margin-top:0;color:#b42318">⚠ Speicher voll – nicht gespeichert!</h3><p>Die letzten Änderungen konnten auf diesem Gerät <b>nicht gespeichert</b> werden, weil der Speicher der App voll ist. Schließt du die App jetzt, gehen sie verloren.</p><p><b>Bitte sofort:</b> unter „Daten Import/Export“ ein <b>Backup erstellen</b>. Danach Platz schaffen, z. B. bei alten, abgeschlossenen Bewerben die Ausschreibung entfernen oder alte Bewerbe löschen.</p><div class="right"><button class="b" id="spVoll">Zu „Daten Import/Export“</button></div>`,()=>{$("#spVoll").onclick=()=>{closeModal();UI.view="daten";UI.bewerbId=null;render()}}),50)}
-async function vorBackupSichern(){const o={zeit:new Date().toISOString(),daten:JSON.parse(JSON.stringify(S))};
-  if(IDB_OK){try{await IDB.set("vor_backup",o);VOR_BACKUP={zeit:o.zeit};return}catch(e){}}
-  try{localStorage.setItem("ksv_vor_backup",JSON.stringify(o));VOR_BACKUP={zeit:o.zeit}}catch(e){}}
 async function vorBackupHolen(){if(IDB_OK){try{const v=await IDB.get("vor_backup");if(v)return v}catch(e){}}try{return JSON.parse(localStorage.getItem("ksv_vor_backup")||"null")}catch(e){return null}}
-async function vorBackupLoeschen(){VOR_BACKUP=null;if(IDB_OK){try{await IDB.del("vor_backup")}catch(e){}}try{localStorage.removeItem("ksv_vor_backup")}catch(e){}}
 
 /* ---- „💾 Speichern“: Datenbank in eine selbst gewählte Datei; am PC (Chrome/Edge) wird dieselbe Datei überschrieben ---- */
 let AENDERUNG=0; // zählt jede Datenänderung
@@ -277,7 +275,7 @@ function ungespHinweis(){const el=document.getElementById("ungesp");if(el)el.hid
 function markUngespeichert(){if(UNGESP)return;UNGESP=true;try{localStorage.setItem("ksv_ungespeichert","1")}catch(e){}ungespHinweis()}
 function markGespeichert(){UNGESP=false;try{localStorage.setItem("ksv_ungespeichert","0")}catch(e){}ungespHinweis()}
 const DATEI={h:null,meta:null,gespeichert:-1,laeuft:false,
-  kannDatei(){return !!(window.showSaveFilePicker&&!IST_IOS&&!downloads&&IDB_OK&&window.isSecureContext!==false)},
+  kannDatei(){return !!(window.showSaveFilePicker&&!IST_IOS&&IDB_OK&&window.isSecureContext!==false)},
   async init(){if(!this.kannDatei())return this.status();
     try{if(localStorage.getItem("ksv_handle_laden")){ // letzter Versuch, die gemerkte Datei zu öffnen, ist abgestürzt → Verknüpfung verwerfen (kein Absturz-Kreislauf)
         localStorage.removeItem("ksv_handle_laden");await IDB.del("dateiHandle");setTimeout(()=>toast("Bitte den Speicherort mit „💾 Speichern“ neu wählen."),800)}
@@ -346,23 +344,16 @@ function saveLocal(auto=true){
   catch(e){console.error(e);speicherVollMeldung();return Promise.resolve(false)}
 }
 function speicherBelegt(){try{return (localStorage.getItem(LK)||"").length*2}catch(e){return 0}}
-function localHasData(){if(IDB_OK)return LOKAL_DATEN;try{const j=JSON.parse(localStorage.getItem(LK)||"null");return j&&COLLS.some(k=>j[k]&&Object.keys(j[k]).length)}catch(e){return false}}
-const queue={};
-function dbWrite(path,fn){const p=(queue[path]||Promise.resolve()).then(fn).catch(e=>{
-  const c=e&&e.code;toast(c==="quota_exceeded"?"Speicher voll – bitte alte Daten exportieren/löschen.":"Speichern fehlgeschlagen ("+(c||"Fehler")+")");});
-  queue[path]=p;return p}
 let batch=false; // beim Abgleich: erst am Ende speichern/neu zeichnen
 function put(coll,obj,zeitBehalten){
   if(!zeitBehalten||!obj.geaendert)obj.geaendert=new Date().toISOString();
   S[coll][obj.id]=JSON.parse(JSON.stringify(obj));AENDERUNG++;markUngespeichert();
-  if(backend==="db") dbWrite(coll+"/"+obj.id,()=>db.collection(coll).doc(obj.id).set(S[coll][obj.id]));
-  else if(!batch) saveLocal();
+  if(!batch) saveLocal();
   if(!batch) render(true);
 }
 function delRaw(coll,id){
   delete S[coll][id];AENDERUNG++;markUngespeichert();
-  if(backend==="db") dbWrite(coll+"/"+id,()=>db.collection(coll).doc(id).delete());
-  else if(!batch) saveLocal();
+  if(!batch) saveLocal();
   if(!batch) render(true);
 }
 function del(coll,id){
@@ -381,35 +372,48 @@ function pruefeDatei(data){
   const hatDaten=data&&["bewerbe","schuetzen","ergebnisse"].some(k=>data[k]&&typeof data[k]==="object");
   if(!data||(data.app&&data.app!=="ksv-bewerbe")||!hatDaten)throw new Error("keine KSV-Bewerbe-Datei");
 }
-function wiederherstellen(data){
-  pruefeDatei(data);
-  const st={schuetzen:0,bewerbe:0,ergebnisse:0,zurueck:0};
-  const grab=(coll,id)=>{const k=coll+"~"+id;if(S.geloescht[k]){delRaw("geloescht",k);st.zurueck++}};
-  batch=true;
+let backupLaeuft=false;
+async function datenErsetzen(daten,sichern=false){
+  if(TEAM.data||TEAM.accountBusy)throw new Error("Lokale Wiederherstellung ist nur ohne gemeinsame Datenbank verfügbar.");
+  if(backupLaeuft)throw new Error("Ein Backup wird bereits verarbeitet.");
+  const zeit=new Date().toISOString();
+  const neu=Object.fromEntries(COLLS.map(k=>[k,Object.fromEntries(Object.values(daten[k]||{})
+    .filter(o=>o&&o.id).map(o=>[o.id,{...o,geaendert:o.geaendert||zeit}]))]));
+  const inhalt=JSON.stringify(neu);
+  const kopie=sichern?{zeit,daten:structuredClone(S)}:null;
+  const bedienung=[$("header"),$("#app"),$("#uhrMini")].filter(Boolean);
+  backupLaeuft=true;
+  bedienung.forEach(el=>{el.inert=true});
   try{
-    const map={};
-    Object.values(data.schuetzen||{}).forEach(p=>{if(!p||!p.id)return;grab("schuetzen",p.id);
-      if(!S.schuetzen[p.id]){const dup=gleicherName(p)||Object.values(S.schuetzen).find(x=>(x.alias||[]).includes(p.id));
-        if(dup){map[p.id]=dup.id;put("schuetzen",{...p,id:dup.id,alias:[...new Set([...(dup.alias||[]),p.id])]});st.schuetzen++;return}}
-      put("schuetzen",{...p});st.schuetzen++});
-    const mid=id=>map[id]||id;
-    Object.values(data.bewerbe||{}).forEach(b=>{if(!b||!b.id)return;grab("bewerbe",b.id);
-      const m={};(S.bewerbe[b.id]?.teilnehmer||[]).forEach(x=>m[x.sid]=x);(b.teilnehmer||[]).forEach(x=>m[mid(x.sid)]={...x,sid:mid(x.sid)});
-      put("bewerbe",{...b,teilnehmer:Object.values(m)});st.bewerbe++});
-    Object.values(data.ergebnisse||{}).forEach(r=>{if(!r||!r.id)return;grab("ergebnisse",r.id);put("ergebnisse",{...r,sid:r.sid?mid(r.sid):""});st.ergebnisse++});
-  }finally{batch=false;if(backend!=="db")saveLocal();render(true)}
-  return st;
+    if(IDB_OK){
+      // Neuer Stand und Rückgängig-Kopie werden gemeinsam gespeichert oder gemeinsam verworfen.
+      const speichern=idbKette.then(()=>IDB.tx("readwrite",st=>{
+        if(kopie)st.put(kopie,"vor_backup");else st.delete("vor_backup");
+        return st.put(inhalt,"daten")
+      },{durability:"strict"}));
+      idbKette=speichern.catch(()=>false);
+      await speichern;
+    }else{
+      const vorher=localStorage.getItem("ksv_vor_backup");
+      if(kopie)localStorage.setItem("ksv_vor_backup",JSON.stringify(kopie));
+      try{localStorage.setItem(LK,inhalt)}catch(error){
+        if(kopie){try{if(vorher===null)localStorage.removeItem("ksv_vor_backup");else localStorage.setItem("ksv_vor_backup",vorher)}catch(e){console.error(e)}}
+        throw error
+      }
+    }
+    if(!kopie||IDB_OK){try{localStorage.removeItem("ksv_vor_backup")}catch(e){}}
+    COLLS.forEach(k=>S[k]=neu[k]);
+    VOR_BACKUP=kopie?{zeit:kopie.zeit}:null;
+    AENDERUNG++;markUngespeichert();
+    render();
+  }finally{
+    bedienung.forEach(el=>{el.inert=false});
+    backupLaeuft=false
+  }
 }
-function datenErsetzen(daten){ // ersetzt ALLE Daten dieses Geräts
-  if(TEAM.data)throw new Error("Dateien können die gemeinsame Datenbank nicht ersetzen.");
-  batch=true;
-  try{COLLS.forEach(k=>{const neu=daten[k]||{};Object.keys(S[k]).forEach(id=>{if(!neu[id])delRaw(k,id)});Object.values(neu).forEach(o=>{if(o&&o.id)put(k,{...o},true)})})}
-  finally{batch=false;if(backend!=="db")saveLocal();render()}
-}
-function backupLaden(data){
+async function backupLaden(data){
   pruefeDatei(data);
-  vorBackupSichern(); // Stand vor dem Laden aufheben (Rückgängig)
-  datenErsetzen(data);
+  await datenErsetzen(data,true);
   try{localStorage.setItem("ksv_letztes_backup",JSON.stringify({zeit:new Date().toISOString(),von:data.geraet||"",datei:data.exportiert||""}))}catch(e){}
 }
 function abgleich(data){
@@ -457,26 +461,9 @@ function abgleich(data){
       const rr={...r,sid:r.sid?mid(r.sid):""};const loc=S.ergebnisse[r.id];
       if(!loc){put("ergebnisse",rr,true);st.neu++}else if(zeitVon(r)>zeitVon(loc)){put("ergebnisse",rr,true);st.akt++}else if(zeitVon(r)<zeitVon(loc))st.alt++
     });
-  }finally{batch=false;if(backend!=="db")saveLocal();render(true)}
+  }finally{batch=false;saveLocal();render(true)}
   try{localStorage.setItem("ksv_letzter_abgleich",JSON.stringify({zeit:new Date().toISOString(),von:data.geraet||"",datei:data.exportiert||""}))}catch(e){}
   return st;
-}
-async function initDb(){
-  if(!window.claude||!window.claude.use){return}
-  try{downloads=await window.claude.use("downloads")}catch(e){}
-  let d=null;try{d=await window.claude.use("db")}catch(e){}
-  if(!d)return;
-  db=d;backend="db";ungespHinweis();COLLS.forEach(k=>S[k]={});
-  setMode("Cloud – lädt …");
-  let pending=new Set(COLLS);
-  const timer=setTimeout(()=>{if(pending.size)setMode("Cloud – nicht erreichbar");},10000);
-  COLLS.forEach(k=>{
-    db.collection(k).onSnapshot(snap=>{
-      const o={};snap.docs.forEach(dc=>{if(dc.exists)o[dc.id]=dc.data()});S[k]=o;
-      if(!snap.metadata.fromCache){pending.delete(k);if(!pending.size){clearTimeout(timer);setMode("Cloud ✓")}}
-      render(true);
-    },err=>{clearTimeout(timer);setMode("Cloud – Fehler");toast("Cloud-Speicher: "+err.code)});
-  });
 }
 function setMode(t){$("#mode").textContent=t}
 
@@ -572,23 +559,12 @@ function auswertung(b,kal){
   erg.forEach(r=>{if(r.sid&&S.schuetzen[r.sid]&&komplett(b,r))(per[r.sid]=per[r.sid]||[]).push(r)});
   const rows=[];
   Object.keys(per).forEach(sid=>{
-    const list=per[sid].sort((x,y)=>(x.datum||"").localeCompare(y.datum||"")||(x.erstellt||"").localeCompare(y.erstellt||""));
-    const sorted=[...list].sort((x,y)=>y.total-x.total||vektorCmp(trefferVektor(b,x),trefferVektor(b,y)));
-    let wert,zaehlt;
-    switch(MODUS){
-      case "bestN":{const n=Math.max(1,Number(b.bestN)||2);zaehlt=sorted.slice(0,n);wert=zaehlt.reduce((a,r)=>a+r.total,0);break}
-      case "sum":zaehlt=list;wert=list.reduce((a,r)=>a+r.total,0);break;
-      case "avg":zaehlt=list;wert=list.reduce((a,r)=>a+r.total,0)/list.length;break;
-      case "last":zaehlt=[list[list.length-1]];wert=zaehlt[0].total;break;
-      default:zaehlt=[sorted[0]];wert=sorted[0].total;
-    }
-    const tb=MODUS==="last"?zaehlt[0].serien:sorted[0].serien;
-    const xs=MODUS==="best"?xSumme(sorted[0]):MODUS==="last"?xSumme(zaehlt[0]):zaehlt.reduce((a,r)=>a+xSumme(r),0);
+    const list=per[sid];
+    const [best]=list.sort((x,y)=>y.total-x.total||vektorCmp(trefferVektor(b,x),trefferVektor(b,y))||
+      (x.datum||"").localeCompare(y.datum||"")||(x.erstellt||"").localeCompare(y.erstellt||""));
     const s=S.schuetzen[sid];
-    const tv=trefferVektor(b,MODUS==="last"?zaehlt[0]:sorted[0]);
-    rows.push({sid,s,wert,tb,xs,tv,antritte:list.length,bestes:sorted[0].total,zaehlt,klasse:klasseVon(b,sid),
-      geschlecht:s?s.geschlecht:"m",gast:!!(teilnahme(b,sid)||{}).gast,kal:(MODUS==="last"?zaehlt[0]:sorted[0]).kal||"",
-      unvollstaendig:MODUS==="bestN"&&list.length<(Number(b.bestN)||2)});
+    rows.push({sid,s,wert:best.total,tb:best.serien,serienXs:best.xs||[],xs:xSumme(best),tv:trefferVektor(b,best),
+      antritte:list.length,klasse:klasseVon(b,sid),geschlecht:s?s.geschlecht:"m",gast:!!(teilnahme(b,sid)||{}).gast,kal:best.kal||""});
   });
   rows.sort((x,y)=>y.wert-x.wert||vektorCmp(x.tv,y.tv)||sName(x.s).localeCompare(sName(y.s)));
   return rows;
@@ -651,7 +627,7 @@ function wachLos(){try{wachLock&&wachLock.release()}catch(e){}wachLock=null}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wachHalten()});
 document.addEventListener("pointerdown",()=>{if(!wachLock)wachHalten()},{passive:true});
 /* ================= Stoppuhr ================= */
-const UHR={modus:"stopp",laeuft:false,start:0,basis:0,dauer:150000,fertig:false,timer:null};
+const UHR={modus:"stopp",laeuft:false,start:0,basis:0,dauer:150000,fertig:false,timer:null,bid:null};
 (()=>{try{const s=JSON.parse(localStorage.getItem("ksv_uhr_sound")||"null");UHR.sStart=s?!!s.start:false;UHR.sEnde=s?!!s.ende:true;UHR.ipsc=s?!!s.ipsc:false}catch(e){UHR.sStart=false;UHR.sEnde=true;UHR.ipsc=false}})();
 function uhrSoundSpeichern(){try{localStorage.setItem("ksv_uhr_sound",JSON.stringify({start:UHR.sStart,ende:UHR.sEnde,ipsc:UHR.ipsc}))}catch(e){}}
 function uhrZeit(){return UHR.basis+(UHR.laeuft?Date.now()-UHR.start:0)}
@@ -670,11 +646,23 @@ function uhrTick(){
 function uhrMiniUpdate(){
   const el=document.getElementById("uhrMini");if(!el)return;
   const aufUhr=!!document.getElementById("uhrAnz");
-  const aktiv=UHR.laeuft||UHR.fertig; // nur wenn die Uhr läuft (oder der Countdown gerade abgelaufen ist)
-  document.body.classList.toggle("mituhr",aktiv&&!aufUhr);if(!aktiv||aufUhr){el.hidden=true;return}
+  const sichtbar=(UHR.laeuft||UHR.fertig||UHR.basis>0)&&!aufUhr;
+  document.body.classList.toggle("mituhr",sichtbar);el.hidden=!sichtbar;if(!sichtbar)return;
   const cd=UHR.modus==="count",ms=uhrAnzeigeMs();
-  const st=uhrLadeStufe();el.hidden=false;el.classList.toggle("ende",UHR.fertig||st==="lrot");el.classList.toggle("gelb",st==="lgelb");el.classList.toggle("pause",!UHR.laeuft&&!UHR.fertig);
-  el.innerHTML=`${ICO.uhr}<span class="mlab">${cd?"Countdown":uhrProg()?uhrProg().name:"Stoppuhr"}</span><span class="mzeit">${UHR.fertig?"Zeit abgelaufen!":uhrText(cd?Math.ceil(ms/100)*100:ms,true)}</span>`;
+  const st=uhrLadeStufe(),abgelaufen=UHR.fertig||st==="lende";
+  el.classList.toggle("ende",abgelaufen||st==="lrot");el.classList.toggle("gelb",st==="lgelb");el.classList.toggle("pause",!UHR.laeuft&&!abgelaufen);
+  el.innerHTML=`${ICO.uhr}<span class="mlab">${cd?"Countdown":uhrProg()?uhrProg().name:"Stoppuhr"}</span><span class="mzeit">${abgelaufen?"Zeit abgelaufen!":uhrText(cd?Math.ceil(ms/100)*100:ms,true)}</span>`;
+}
+function uhrBewerbOeffnen(){
+  if(!UHR.bid||!S.bewerbe[UHR.bid]){toast("Der Bewerb dieser Stoppuhr ist nicht mehr verfügbar.");return}
+  UI.view="bewerbe";
+  UI.bewerbId=UHR.bid;
+  UI.tab="stoppuhr";
+  UI.dg=null;
+  UI.editErg=null;
+  location.hash="bewerbe";
+  render();
+  window.scrollTo(0,0)
 }
 function uhrStoppTimer(){if(UHR.timer){clearInterval(UHR.timer);UHR.timer=null}}
 /* Töne als echte Audiodatei (WAV) – spielt am iPad auch im Stumm-Modus und nach Verzögerung (IPSC) */
@@ -726,7 +714,8 @@ function bindStoppuhr(){
     if(UHR.warte){warnung(()=>{uhrStartAktion();render(true)},"Willst du den Start wirklich abbrechen?","Ja, abbrechen");return} // Pause: ohne Nachfrage
     uhrStartAktion();render(true)});
   function uhrStartAktion(){
-    const los=()=>{UHR.start=Date.now();UHR.laeuft=true;UHR.bid=UI.bewerbId;uhrStoppTimer();UHR.timer=setInterval(uhrTick,50)};
+    if(!UHR.warte&&!UHR.laeuft)UHR.bid=UI.bewerbId;
+    const los=()=>{UHR.start=Date.now();UHR.laeuft=true;uhrStoppTimer();UHR.timer=setInterval(uhrTick,50)};
     if(UHR.warte){clearTimeout(UHR.warte);UHR.warte=null}
     else if(UHR.laeuft){UHR.basis=uhrZeit();UHR.laeuft=false;uhrStoppTimer();if(UHR.sEnde)uhrSignal("ende")}
     else if(UHR.ipsc){if(UHR.fertig){UHR.basis=0;UHR.fertig=false}
@@ -751,11 +740,12 @@ function vBewerbe(){
   const list=Object.values(S.bewerbe).sort((a,b)=>(b.start||"").localeCompare(a.start||""));
   const aktiv=list.filter(b=>b.status!=="abgeschlossen"),alt=list.filter(b=>b.status==="abgeschlossen");
   const card=b=>{
-    const n=(b.teilnehmer||[]).length, e=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id).length;
+    const n=(b.teilnehmer||[]).length;
+    const dgs=durchgaenge(b).length+Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!r.dg).length;
     return `<div class="bw" data-open="${b.id}"><h4>${esc(b.name)}</h4>
     <div class="small muted">${esc(PROGRAMME[b.programm]?.name||"Freies Programm")}</div>
     <div class="small" style="margin-top:6px">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}</div>
-    <div class="flex" style="margin-top:8px"><span class="pill">${n} Teilnehmer</span><span class="pill">${e} Durchgänge</span>
+    <div class="flex" style="margin-top:8px"><span class="pill">${n} Teilnehmer</span><span class="pill">${dgs} ${dgs===1?"Durchgang":"Durchgänge"}</span>
     ${b.umlauf?'<span class="pill">Umlaufbewerb</span>':""}${b.status==="abgeschlossen"?'<span class="pill w">abgeschlossen</span>':""}</div></div>`};
   return `<div class="flex"><h2 class="sp">Bewerbe</h2><button class="b" id="neuBewerb">+ Neuer Bewerb</button></div>
   ${list.length?"":`<div class="card info">Noch keine Bewerbe angelegt. Lege mit „+ Neuer Bewerb“ den ersten an – z. B. einen Umlaufbewerb über mehrere Monate.</div>`}
@@ -775,7 +765,7 @@ function vBewerb(){
   else body=vBewerbForm(b);
   return `<div class="flex"><button class="b g" id="zurueck" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Bewerbe</button></div>
   <div class="flex" style="margin-top:8px"><h2 class="sp" style="margin:0">${esc(b.name)}</h2>
-  <span class="small muted">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""} · max. ${maxGesamt(b)} Ringe · ${esc(MODI[MODUS]?.replace("N",b.bestN||2)||"")}</span></div>
+  <span class="small muted">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""} · max. ${maxGesamt(b)} Ringe · ${WERTUNG}</span></div>
   <div class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${UI.tab===k?"on":""}"${k==="einstellungen"?' title="Einstellungen"':""}>${l}</button>`).join("")}</div>${zahlHinweis(b)}${body}`;
 }
 
@@ -804,16 +794,15 @@ function vWertung(b){
   let html=offenHinweis+kalChips+`<div class="chips">${filters.map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}</div>`;
   const tbl=(rows,titel,hinweis)=>{
     rows=rangiere(rows);
-    const multi=MODUS!=="best"&&MODUS!=="last";
     return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">${mitKal?esc(UI.kal||"–")+" · ":""}${esc(titel)}</h3><span class="small muted">${rows.length} Starter</span></div>${hinweis||""}
-    <div class="tw"><table><thead><tr><th>Rang</th><th>Name</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th>${multi?'<th class="n">Bestes</th>':""}<th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
+    <div class="tw"><table><thead><tr><th>Rang</th><th>Name</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td><span class="rank r${r.rang<=3?r.rang:""}">${r.rang}</span></td>
-      <td><b>${esc(sName(r.s))}</b>${r.unvollstaendig?' <span class="pill w" title="Noch nicht genug Durchgänge">offen</span>':""}</td>
+      <td><b>${esc(sName(r.s))}</b></td>
       <td>${esc(r.s?.verein||"")}</td><td><span class="pill">${KLASSEN[r.klasse]}</span></td>
-      <td class="n">${r.antritte}</td>${multi?`<td class="n">${num(r.bestes)}</td>`:""}
-      <td class="n"><b style="font-size:16px">${num(r.wert,MODUS==="avg")}</b></td>
+      <td class="n">${r.antritte}</td>
+      <td class="n"><b style="font-size:16px">${num(r.wert)}</b></td>
       <td class="n">${r.xs||0}</td>
-      <td class="ser-small">${(()=>{const best=MODUS==="last"?r.zaehlt[0]:[...r.zaehlt].sort((p,q)=>q.total-p.total||xSumme(q)-xSumme(p))[0];return (best.serien||[]).map((v,i)=>serAnzeige(v,(best.xs||[])[i])).join(" · ")})()}</td></tr>`).join("")}
+      <td class="ser-small">${r.tb.map((v,i)=>serAnzeige(v,r.serienXs[i])).join(" · ")}</td></tr>`).join("")}
     </tbody></table></div></div>`};
   const wertbar=rows=>{
     const n=rows.filter(r=>!r.gast).length, v=new Set(rows.filter(r=>!r.gast).map(r=>(r.s?.verein||"").trim().toLowerCase())).size;
@@ -978,6 +967,14 @@ function zuordnen(bid,rid,sid){
   if(!teilnahme(cur,sid))cur={...cur,teilnehmer:[...(cur.teilnehmer||[]),{sid,klasse:"",gast:false,gemeldet:r.datum||today()}]};
   if(cur!==S.bewerbe[bid])put("bewerbe",cur);
   toast(`${r.stand?"Stand "+r.stand:"Ergebnis "+num(r.total)} → ${sName(S.schuetzen[sid])}`);
+}
+function antrittErlaubt(b,sid,ergebnis){
+  const limit=Number(b.maxAntritte);
+  if(!sid||limit<=0||!limit||ergebnis?.sid===sid)return true;
+  const antritte=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&r.sid===sid).length;
+  if(antritte<limit)return true;
+  toast(`${sName(S.schuetzen[sid])} hat die Höchstzahl von ${limit} ${limit===1?"Durchgang":"Durchgängen"} erreicht.`);
+  return false
 }
 function tblAntritte(b,list){
   list=[...list].sort((x,y)=>(y.datum||"").localeCompare(x.datum||"")||(y.erstellt||"").localeCompare(x.erstellt||""));
@@ -1174,10 +1171,10 @@ function vBewerbForm(b){
   <div class="row" style="margin-top:10px"><div><label>Bewerbsleiter</label><input id="fLeiter" value="${esc(b.leiter||"")}" placeholder="Vor- und Nachname" autocomplete="off"></div>
   <div><label>Schützenmeister</label><input id="fSM" value="${esc(b.schuetzenmeister||"")}" placeholder="Vor- und Nachname" autocomplete="off"></div></div>
   <div class="row" style="margin-top:10px"><div><label>Beginn</label><input type="date" id="fStart" value="${esc(b.start)}"></div>
-  <div><label>Ende</label><input type="date" id="fEnde" value="${esc(b.ende||"")}"></div>
+  <div><label for="fEnde">Ende</label><input type="date" id="fEnde" value="${esc(b.ende||"")}"></div>
 </div>
   <div style="margin-top:12px"><label>Ausschreibung</label>
-  <div class="flex" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="b g" id="fAusBtn">📄 Ausschreibung hochladen (PDF)</button><input type="file" id="fAusPdf" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none">
+  <div class="flex" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="b g" id="fAusBtn">📄 Ausschreibung hochladen (PDF)</button><input type="file" id="fAusPdf" accept=".pdf,application/pdf" style="display:none">
   <span id="fAusInfo" class="small muted"></span><button type="button" class="b d sm" id="fAusDel" style="display:none">Entfernen</button></div>
   <div id="fAusVorschau" class="small" style="display:none;margin-top:6px;max-height:170px;overflow:auto;white-space:pre-wrap;background:#fff;border:1px solid #d7dde0;border-radius:8px;padding:8px 10px"></div>
   <p class="small muted" style="margin:4px 0 0">Excel: Der Text erscheint im Blatt „Ausschreibung“. PDF: Die Originalseiten stehen vor der Ergebnisliste. Separat gezeichnete Hintergrundgrafiken der ersten Seite erscheinen auch auf den Ergebnisseiten.</p></div>
@@ -1192,7 +1189,7 @@ function vBewerbForm(b){
     <div id="minBox" style="${b.programm==="spass"?"":"display:none"}"><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${ser[0]?.minRing!=null&&ser[0].minRing<0?ser[0].minRing:-10}"></div>
     <div><label>Bezeichnung</label><input id="fLabel" value="${esc((b.programm==="frei"||b.programm==="spass")&&ser[0]?.label?ser[0].label.replace(/\s*\d+$/,""):"Serie")}"></div></div></div>
   <h3>Umlauf / Wertungsmodus</h3>
-  <div class="row"><div style="flex:2 1 280px"><label>Was zählt bei mehreren Durchgängen?</label><select id="fModus">${["best"].map(k=>`<option value="${k}" selected>${MODI[k]}</option>`).join("")}</select></div>
+  <div class="row"><p class="small muted" style="flex:2 1 280px">${WERTUNG}.</p>
   <div><label>Max. Durchgänge je Person</label><input type="number" id="fMaxA" min="0" value="${esc(b.maxAntritte||"")}" placeholder="unbegrenzt"></div></div>
   <div class="right">${n?`<button class="b g" id="fAbbr">Abbrechen</button>`:`<button class="b d" id="fDel">Bewerb löschen</button>`}<button class="b" id="fSave">${n?"Bewerb anlegen":"Speichern"}</button></div></div>`;
 }
@@ -1239,7 +1236,7 @@ function mehrfachLoeschen(ps){
         btn.onclick=()=>{if(!ok())return;closeModal();
       const ids=new Set(weg.map(p=>p.id));const ob=batch;batch=true;
       Object.values(S.bewerbe).forEach(b=>{if((b.teilnehmer||[]).some(t=>ids.has(t.sid)))put("bewerbe",{...b,teilnehmer:b.teilnehmer.filter(t=>!ids.has(t.sid))})});
-      weg.forEach(p=>del("schuetzen",p.id));batch=ob;if(backend!=="db")saveLocal();
+      weg.forEach(p=>del("schuetzen",p.id));batch=ob;saveLocal();
       UI.sSel=new Set();render();toast(`${weg.length} Schützen gelöscht.`+(mitErg.length?` ${mitErg.length} mit Ergebnissen behalten.`:""))}})},"Weiter …")},"Weiter …");
 }
 function mehrfachDialog(ids){
@@ -1263,16 +1260,15 @@ function mehrfachDialog(ids){
       if(geaendert.mNot)ch.notiz=$("#mNot").value.trim();
       if(geaendert.mG&&$("#mG").value)ch.geschlecht=$("#mG").value;
       if(!Object.keys(ch).length){toast("Keine Änderung.");closeModal();return}
-      const ob=batch;batch=true;ps.forEach(p=>put("schuetzen",{...p,...ch}));batch=ob;if(backend!=="db")saveLocal();
+      const ob=batch;batch=true;ps.forEach(p=>put("schuetzen",{...p,...ch}));batch=ob;saveLocal();
       closeModal();UI.sSel=new Set();render();
       toast(`${ps.length} Schützen aktualisiert (${[ch.verein!==undefined?"Verein":"",ch.notiz!==undefined?"Notiz":"",ch.geschlecht?"Geschlecht":""].filter(Boolean).join(", ")}).`)};
   });
 }
 
 function teamPanel(){
-  if(backend==="db")return "";
   const setting=!!(globalThis.KSVTeam&&IDB_OK&&teamLockHeld&&crypto?.randomUUID);
-  return `<section class="card"><h3 style="margin-top:0">Gemeinsame Datenbank</h3>
+  return `<section class="card" id="teamDatenbank" tabindex="-1"><h3 style="margin-top:0">Gemeinsame Datenbank</h3>
     ${!setting?'<p class="small muted">Für den Abgleich die App über HTTPS in einem aktuellen Browser mit lokalem Speicher öffnen.</p>':
       `<p class="small">Änderungen werden auf diesem Gerät gespeichert. Sobald Internet verfügbar ist, gleicht die App sie automatisch ab.</p>
         <p class="small" role="status" id="teamMessage">${esc(TEAM.data?TEAM.message:"Noch nicht verbunden")}</p>
@@ -1282,6 +1278,8 @@ function teamPanel(){
 }
 
 function teamStatus(){
+  const hinweis=$("#teamLoginHinweis"),session=TEAM.data?.session;
+  if(hinweis)hinweis.hidden=!appReady||!!session&&session.expiry!==0;
   if(!TEAM.data)return;
   const waiting=TEAM.data.revision<0||!!TEAM.data.flight||TEAM.data.pending;
   const message=teamWriteError?"Gerät: nicht gespeichert":teamWrites?"Gerät speichert …":TEAM.message;
@@ -1298,6 +1296,18 @@ function teamStatus(){
   const stat=$("#speichStat");stat.textContent="";stat.classList.remove("warn");
   $("#speichBtn").title="Auf diesem Gerät speichern und gemeinsame Datenbank abgleichen";
   ungespHinweis();
+}
+
+function zurTeamAnmeldung(event){
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(!appReady)return;
+  if(UI.view!=="daten"){
+    UI.view="daten";UI.bewerbId=null;location.hash="daten";
+    render();
+  }
+  const ziel=$("#teamLogin")||$("#teamDatenbank");
+  ziel?.focus()
 }
 
 function teamLogin(){
@@ -1330,7 +1340,7 @@ function teamLogin(){
           :error.status===400||error.status===401?"Anmeldung oder Datenbank nicht verfügbar. Bitte prüfe die Eingaben."
           :error instanceof TypeError?"Verbindung fehlgeschlagen. Prüfe Internet und Projekt-URL.":error.message;
         submit.disabled=false;
-      }finally{TEAM.accountBusy=false;TEAM.kick(0)}
+      }finally{TEAM.accountBusy=false;teamStatus();TEAM.kick(0)}
     }
   });
 }
@@ -1469,10 +1479,9 @@ function vDaten(){
   const n=COLLS.map(k=>Object.keys(S[k]).length);
   return `<h2>Daten &amp; Sicherung</h2>
   ${teamPanel()}
-  <div class="card"><p>Speicherort: <b>${TEAM.data?"Dieses Gerät und gemeinsame Datenbank":backend==="db"?"Cloud":"Nur dieser Browser (lokal)"}</b></p>
+  <div class="card"><p>Speicherort: <b>${TEAM.data?"Dieses Gerät und gemeinsame Datenbank":"Nur dieser Browser (lokal)"}</b></p>
   <p class="small muted">${n[0]} Bewerbe · ${n[1]} Personen · ${n[2]} Ergebnisse</p>
   <label style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;font-size:15px"><input type="checkbox" id="wachOpt" ${wachAn()?"checked":""} style="width:24px;height:24px;margin:0"> Bildschirm nicht automatisch sperren, solange die App offen ist ${"wakeLock" in navigator?"":`<span class="small muted">(von diesem Browser nicht unterstützt)</span>`}</label>
-  ${backend==="db"&&localHasData()?`<div class="info">In diesem Browser liegen noch lokal gespeicherte Daten. <button class="b sm" id="migr">In die Cloud übernehmen</button></div>`:""}
   ${TEAM.data?"":DATEI.kannDatei()?`<div class="info small" style="margin:8px 0">💾 <b>Speichern-Datei:</b>${DATEI.meta&&DATEI.meta.name?`„${esc(DATEI.meta.name)}“${DATEI.meta&&DATEI.meta.zeit?" – zuletzt gespeichert "+new Date(DATEI.meta.zeit).toLocaleString("de-AT"):""}. Jeder Klick auf „💾 Speichern“ oben überschreibt diese Datei ohne Nachfrage – auch nach einem Neustart (Chrome fragt dann evtl. einmal kurz „Bearbeiten erlauben?“). Gibt es die Datei nicht mehr, fragt die App nach einem neuen Speicherort.`:"noch keine gewählt – oben auf „💾 Speichern“ tippen."}
     <div style="margin-top:6px"><button class="b g sm" id="dateiNeu">${DATEI.meta&&DATEI.meta.name?"Andere Datei / anderen Ort wählen":"Speicherort wählen"}</button>${DATEI.meta&&DATEI.meta.name?' <button class="b g sm" id="dateiTrennen">Verbindung lösen</button>':""}</div></div>`
     :`<p class="small muted">„💾 Speichern“ oben sichert hier die Datenbank als Datei <b>KSV_Datenbank.json</b> über das Teilen-Menü (automatisches Überschreiben ist nur am PC mit Chrome/Edge möglich).</p>`}
@@ -1531,7 +1540,7 @@ function schuetzeDialog(s,onSaved){
       const bw=Object.values(S.bewerbe).filter(b=>teilnahme(b,s.id));
       bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Schütze wirklich löschen?</b><br><br><b>${esc(sName(s))}</b>${s.geburtsjahr?` (${esc(s.geburtsjahr)})`:""}<br><br>${bw.length?`Die Person wird auch aus ${bw.length===1?"dem Bewerb":bw.length+" Bewerben"} entfernt: ${bw.map(b=>esc(b.name)).join(", ")}.<br><br>`:""}Das kann nicht rückgängig gemacht werden.`,()=>loeschWort(esc(sName(s)),()=>{
         const ob=batch;batch=true;bw.forEach(b=>put("bewerbe",{...b,teilnehmer:b.teilnehmer.filter(t=>t.sid!==s.id)}));
-        del("schuetzen",s.id);batch=ob;if(backend!=="db")saveLocal();render(true);toast(`${sName(s)} gelöscht.`)}),"Weiter …")};
+        del("schuetzen",s.id);batch=ob;saveLocal();render(true);toast(`${sName(s)} gelöscht.`)}),"Weiter …")};
     $("#dOk").onclick=()=>{
       const o={...s,id:s.id||uid(),vorname:$("#dVor").value.trim(),nachname:$("#dNach").value.trim(),geburtsjahr:$("#dJg").value.trim(),geschlecht:$("#dG").value,verein:$("#dVer").value.trim(),notiz:$("#dNot").value.trim()};
       if(!o.nachname&&!o.vorname){toast("Bitte einen Namen eingeben.");return}
@@ -1557,12 +1566,37 @@ function melde(b,sid){
   if(teilnahme(b,sid))return;
   put("bewerbe",{...b,teilnehmer:[...(b.teilnehmer||[]),{sid,klasse:"",gast:false,gemeldet:today()}]});
 }
+function personenCsvZeilen(text){
+  const zeilen=[];
+  let zeile=[],feld="",trenner="",offen=false,geschlossen=false;
+  const feldEnde=()=>{zeile.push(feld.trim());feld="";geschlossen=false};
+  const zeilenEnde=()=>{feldEnde();zeilen.push(zeile);zeile=[];trenner=""};
+  for(let i=0;i<text.length;i++){
+    const zeichen=text[i];
+    if(offen){
+      if(zeichen!=="\"")feld+=zeichen;
+      else if(text[i+1]==="\""){feld+='"';i++}
+      else{offen=false;geschlossen=true}
+    }else if(zeichen==="\r"||zeichen==="\n"){
+      if(zeichen==="\r"&&text[i+1]==="\n")i++;
+      zeilenEnde()
+    }else if((zeichen===";"||zeichen==="\t")&&(!trenner||trenner===zeichen)){
+      trenner=zeichen;feldEnde()
+    }else if(geschlossen){
+      if(zeichen.trim())throw new Error("Ungültiger Text nach einem Anführungszeichen in der CSV-Datei.")
+    }else if(zeichen==='"'&&!feld.trim()){
+      feld="";offen=true
+    }else feld+=zeichen;
+  }
+  if(offen)throw new Error("Ein schließendes Anführungszeichen fehlt in der CSV-Datei.");
+  zeilenEnde();
+  return zeilen
+}
 
 /* ================= Export ================= */
 const IST_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 async function anbieten(filename,text,mime){
   const blob=text instanceof Blob?text:new Blob([text],{type:mime});
-  if(downloads){try{await downloads.save({filename,data:blob});return}catch(e){if(e&&e.code==="declined")return}}
   if(IST_IOS&&navigator.canShare){ // iPad/iPhone: Teilen-Menü (In Dateien sichern, AirDrop, Mail …)
     try{const f=new File([blob],filename,{type:mime||blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:filename});return}}
     catch(e){if(e&&e.name==="AbortError")return}}
@@ -1577,14 +1611,14 @@ function wertungCSV(b){
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   const head=["Kaliber","Rang","Nachname","Vorname","Verein","Jahrgang","Geschlecht","Klasse","Durchgänge","Wertung","X",...(b.serien||[]).map(s=>s.label)];
   const lines=[head.join(";")];
-  kals.forEach(k=>rangiere(auswertung(b,mitKal?k:undefined)).forEach(r=>lines.push([mitKal?(k||"–"):"",r.rang,r.s?.nachname,r.s?.vorname,r.s?.verein,r.s?.geburtsjahr,r.geschlecht,KLASSEN[r.klasse],r.antritte,num(r.wert,MODUS==="avg"),r.xs||0,...(r.tb||[]).map(v=>num(v))].map(csvCell).join(";"))));
+  kals.forEach(k=>rangiere(auswertung(b,mitKal?k:undefined)).forEach(r=>lines.push([mitKal?(k||"–"):"",r.rang,r.s?.nachname,r.s?.vorname,r.s?.verein,r.s?.geburtsjahr,r.geschlecht,KLASSEN[r.klasse],r.antritte,num(r.wert),r.xs||0,...r.tb.map(num)].map(csvCell).join(";"))));
   return "﻿"+lines.join("\r\n");
 }
 function wertungText(b){
   let t=`${b.name}\n${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}\n`;
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   kals.forEach(k=>{const all=rangiere(auswertung(b,mitKal?k:undefined));if(mitKal)t+=`\n=== ${KAL[k].toUpperCase()} ===\n`;
-  const block=(titel,rows)=>{rows=rangiere(rows);if(!rows.length)return;t+=`\n${titel}\n`;rows.forEach(r=>t+=`${String(r.rang).padStart(3)}. ${sName(r.s)}${r.s?.verein?" ("+r.s.verein+")":""} – ${num(r.wert,MODUS==="avg")}${r.xs?" ("+r.xs+"x)":""}\n`)};
+  const block=(titel,rows)=>{rows=rangiere(rows);if(!rows.length)return;t+=`\n${titel}\n`;rows.forEach(r=>t+=`${String(r.rang).padStart(3)}. ${sName(r.s)}${r.s?.verein?" ("+r.s.verein+")":""} – ${num(r.wert)}${r.xs?" ("+r.xs+"x)":""}\n`)};
   block("GESAMT",all);
   KLASSEN_ORD.forEach(kl=>block(KLASSEN[kl].toUpperCase(),all.filter(r=>r.klasse===kl)));});
   return t;
@@ -1628,7 +1662,6 @@ function trefferSpalten(details){ // 4er bis 1er nur, wenn mindestens ein solche
 }
 function datumText(d){if(!d.length)return "";if(d.length===1)return "am "+fmtD(d[0]);if(d.length===2)return `am ${fmtD(d[0])} und am ${fmtD(d[1])}`;
   if(d.length<=4)return "am "+d.slice(0,-1).map(fmtD).join(", ")+" und am "+fmtD(d[d.length-1]);return `von ${fmtD(d[0])} bis ${fmtD(d[d.length-1])} (${d.length} Termine)`}
-function wertKopf(b){return MODUS==="avg"?"Durch-schnitt":MODUS==="sum"?"Summe":MODUS==="bestN"?"Summe beste "+(b.bestN||2):MODUS==="last"?"Letztes Ergebnis":"Bestes Ergebnis"}
 /* ---- PDF-Text und Originalseiten mit offline verfügbaren Bibliotheken ---- */
 let PDFJS=null;
 async function pdfPaketText(id){
@@ -1731,35 +1764,6 @@ async function pdfAusschreibungsHintergrund(bytes){
     if(!pixel.some((wert,index)=>index%4!==3&&wert!==255))return null;
     return {d:canvas.toDataURL("image/jpeg",0.94),w:viewport.width,h:viewport.height}
   }finally{await task.destroy()}
-}
-async function zipEintrag(buf,name){ // minimaler ZIP-Leser (für .docx)
-  const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("keine ZIP-Datei");
-  let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true),td=new TextDecoder();
-  for(let i=0;i<n;i++){const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
-    const nm=td.decode(u.subarray(p+46,p+46+fl));p+=46+fl+xl+cl;if(nm!==name)continue;
-    const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),data=u.subarray(st,st+cs);
-    if(meth===0)return td.decode(data);
-    return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()}
-  throw new Error(name+" fehlt");
-}
-async function docxZuText(file){
-  const xml=await zipEintrag(await file.arrayBuffer(),"word/document.xml");
-  const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main",d=new DOMParser().parseFromString(xml,"application/xml");
-  const body=d.getElementsByTagNameNS(W,"body")[0];if(!body)throw new Error("kein Text");
-  const zeilen=[];
-  const absatzText=p=>{let t="";const walk=n=>{for(const c of n.childNodes){if(c.nodeType!==1)continue;const ln=c.localName;
-      if(ln==="t")t+=c.textContent;else if(ln==="tab")t+="   ";else if(ln==="br"||ln==="cr")t+="\n";else if(ln!=="pPr"&&ln!=="rPr"&&ln!=="instrText"&&ln!=="delText")walk(c)}};walk(p);return t};
-  const art=p=>{const ps=p.getElementsByTagNameNS(W,"pStyle")[0],v=ps?(ps.getAttributeNS(W,"val")||ps.getAttribute("w:val")||""):"";
-    if(/heading|berschrift|title|titel/i.test(v))return "h";if(p.getElementsByTagNameNS(W,"numPr").length||/list/i.test(v))return "li";
-    const rs=[...p.getElementsByTagNameNS(W,"r")].filter(r=>r.getElementsByTagNameNS(W,"t").length);
-    if(rs.length&&rs.every(r=>{const b=r.getElementsByTagNameNS(W,"b")[0];return b&&!/^(0|false)$/.test(b.getAttributeNS(W,"val")||b.getAttribute("w:val")||"")}))return "b";
-    return "p"};
-  for(const n of body.children){
-    if(n.localName==="p"){const t=absatzText(n).replace(/\s+$/,"");zeilen.push({t,s:t?art(n):""})}
-    else if(n.localName==="tbl"){for(const tr of n.getElementsByTagNameNS(W,"tr")){const cells=[...tr.children].filter(c=>c.localName==="tc").map(tc=>[...tc.children].filter(c=>c.localName==="p").map(absatzText).join(" ").trim());
-      zeilen.push({t:cells.join("     ").trim(),s:"p"})}zeilen.push({t:"",s:""})}}
-  while(zeilen.length&&!zeilen[0].t)zeilen.shift();while(zeilen.length&&!zeilen[zeilen.length-1].t)zeilen.pop();
-  return zeilen.filter((z,i,a)=>z.t||(a[i-1]&&a[i-1].t)); // keine doppelten Leerzeilen
 }
 function dataUrlBytes(d){const s=atob(d.split(",")[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 /* ---- minimaler XLSX-Schreiber (ohne externe Bibliothek) ---- */
@@ -1995,8 +1999,8 @@ function pdfDokument(b,blaetter,seitenVorher=0,hintergrund=null){
   return new Blob(teile,{type:"application/pdf"});
 }
 async function pdfListe(b){
-  const {shA,sh1,sh3}=listeBlaetter(b),aus=b.ausschreibungText;
-  const original=aus?.originalPdf||(typeof b.ausschreibungPdf==="string"&&b.ausschreibungPdf.startsWith("data:application/pdf;")?b.ausschreibungPdf:null);
+  const {shA,sh1,sh3}=listeBlaetter(b),aus=ausschreibungVon(b);
+  const original=aus?.originalPdf;
   if(original){
     const {PDFDocument}=await ladePdfLib(),bytes=dataUrlBytes(original);
     const [quelle,hintergrund]=await Promise.all([
@@ -2015,21 +2019,20 @@ async function pdfListe(b){
 function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung) – für Excel und PDF
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   const blocks=kals.map(k=>({k,L:listeDaten(b,mitKal?k:undefined)}));
-  const L0=listeDaten(b),avg=MODUS==="avg";
+  const L0=listeDaten(b);
   const maxDG=Math.max(1,...blocks.map(x=>x.L.maxDG));
   const katName=k=>mitKal?KAL[k]+(b.kategorie?" – "+b.kategorie:""):(b.kategorie||(PROGRAMME[b.programm]?.name||"Ergebnisliste"));
-  const val=v=>avg?Math.round(v*10)/10:v;
   // Blatt 1: Ergebnisliste (je Kaliber ein Block)
   const nc=maxDG+5,R=[],M=[],H={};
   R.push([{v:"Ergebnisliste „"+b.name+"“",s:1}]);H[0]=24;
-  R.push([{v:`Der Bewerb fand ${datumText(L0.daten)||fmtD(b.start)} statt${L0.anzDG?` (${L0.anzDG} ${L0.anzDG===1?"Durchgang":"Durchgänge"})`:""}. ${(b.serien||[]).length} Serie${(b.serien||[]).length===1?"":"n"} à ${(b.serien||[])[0]?.schuss||5} Schuss, maximal ${maxGesamt(b)} Punkte. Wertung: ${MODI[MODUS]||""}.${kals.includes("GK")&&kals.includes("KK")?" Großkaliber (GK) und Kleinkaliber (KK) werden getrennt gewertet.":kals.includes("GK")?" Gewertet wird Großkaliber (GK).":kals.includes("KK")?" Gewertet wird Kleinkaliber (KK).":""}`,s:2}]);M.push(`A2:${colName(nc-1)}2`);H[1]=32;
+  R.push([{v:`Der Bewerb fand ${datumText(L0.daten)||fmtD(b.start)} statt${L0.anzDG?` (${L0.anzDG} ${L0.anzDG===1?"Durchgang":"Durchgänge"})`:""}. ${(b.serien||[]).length} Serie${(b.serien||[]).length===1?"":"n"} à ${(b.serien||[])[0]?.schuss||5} Schuss, maximal ${maxGesamt(b)} Punkte. Wertung: ${WERTUNG}.${kals.includes("GK")&&kals.includes("KK")?" Großkaliber (GK) und Kleinkaliber (KK) werden getrennt gewertet.":kals.includes("GK")?" Gewertet wird Großkaliber (GK).":kals.includes("KK")?" Gewertet wird Kleinkaliber (KK).":""}`,s:2}]);M.push(`A2:${colName(nc-1)}2`);H[1]=32;
   blocks.forEach(({k,L})=>{
     R.push([]);
     const k0=R.length;R.push(Object.assign([{v:katName(k),s:12},...Array(nc-1).fill({v:"",s:12})],{neueSeite:k0>3}));M.push(`A${k0+1}:${colName(nc-1)}${k0+1}`);
-    R.push([{v:"Rang",s:3},{v:"Name",s:3},...Array.from({length:maxDG},(_,i)=>({v:(i+1)+". DG",s:12})),{v:wertKopf(b).replace("-",""),s:12},{v:"X",s:12},{v:"Anmerkung",s:3}]);H[R.length-1]=30;
+    R.push([{v:"Rang",s:3},{v:"Name",s:3},...Array.from({length:maxDG},(_,i)=>({v:(i+1)+". DG",s:12})),{v:"Bestes Ergebnis",s:12},{v:"X",s:12},{v:"Anmerkung",s:3}]);H[R.length-1]=30;
     if(!L.rows.length)R.push([{v:"",s:4},{v:"Noch keine Ergebnisse",s:4},...Array(nc-2).fill({v:"",s:4})]);
     L.rows.forEach((r,i)=>{const alt=i%2===0;const C=alt?7:5,Lf=alt?6:4,U=alt?9:8;
-      R.push([{v:r.rang,s:C},{v:sName(r.s),s:Lf},...Array.from({length:maxDG},(_,x)=>{const e=r.dgs[x];return e?{v:e.total,s:x===r.bestIdx?U:C}:{v:"---",s:C}}),{v:val(r.wert),s:C},{v:r.xs||0,s:C},{v:r.anm,s:Lf}])});
+      R.push([{v:r.rang,s:C},{v:sName(r.s),s:Lf},...Array.from({length:maxDG},(_,x)=>{const e=r.dgs[x];return e?{v:e.total,s:x===r.bestIdx?U:C}:{v:"---",s:C}}),{v:r.wert,s:C},{v:r.xs||0,s:C},{v:r.anm,s:Lf}])});
     // Erläuterung unter jeder Tabelle
     R.push(Object.assign([{v:"DG",s:10},{v:"Durchgang",s:10}],{vorAbstand:5}));R.push([{v:"---",s:10},{v:"Kein weiterer Durchgang absolviert",s:10}]);
     R.push([{v:"123",s:10},{v:"Unterstrichen = bestes Ergebnis aus den Durchgängen",s:10}]);R.push([{v:"X",s:10},{v:"Innenzehner",s:10}]);
@@ -2040,8 +2043,8 @@ function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung
   // Blatt 2: Klassen (je Kaliber)
   const R2=[[{v:"Wertung nach Klassen – "+b.name,s:1}],[]],M2=[];
   blocks.forEach(({k,L})=>L.klassen.forEach(kl=>{const r0=R2.length;R2.push([{v:(mitKal?k+" · ":"")+KLASSEN[kl.k],s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12}]);M2.push(`A${r0+1}:F${r0+1}`);
-    R2.push([{v:"Rang",s:3},{v:"Name",s:3},{v:"Verein",s:3},{v:"Jg.",s:12},{v:wertKopf(b).replace("-",""),s:12},{v:"X",s:12}]);
-    kl.rows.forEach((r,i)=>{const alt=i%2===0,C=alt?7:5,Lf=alt?6:4;R2.push([{v:r.rang,s:C},{v:sName(r.s),s:Lf},{v:r.s?.verein||"",s:Lf},{v:Number(r.s?.geburtsjahr)||"",s:C},{v:val(r.wert),s:C},{v:r.xs||0,s:C}])});
+    R2.push([{v:"Rang",s:3},{v:"Name",s:3},{v:"Verein",s:3},{v:"Jg.",s:12},{v:"Bestes Ergebnis",s:12},{v:"X",s:12}]);
+    kl.rows.forEach((r,i)=>{const alt=i%2===0,C=alt?7:5,Lf=alt?6:4;R2.push([{v:r.rang,s:C},{v:sName(r.s),s:Lf},{v:r.s?.verein||"",s:Lf},{v:Number(r.s?.geburtsjahr)||"",s:C},{v:r.wert,s:C},{v:r.xs||0,s:C}])});
     R2.push([])}));
   const sh2={name:"Klassen",rows:R2,merges:M2,autor:b.leiter,cols:[7,30,24,8,12,6]};
   // Blatt 3: Trefferdetail (GK und KK getrennt)
@@ -2154,7 +2157,7 @@ function bind(){
     onAll("[data-dgloesch]","click",e=>{const d=durchgaenge(b).find(x=>x.id===e.dataset.dgloesch);if(!d)return;
       const namen=d.rows.map(r=>`Stand ${esc(r.stand||"?")}: ${r.sid&&S.schuetzen[r.sid]?esc(sName(S.schuetzen[r.sid])):"<i>ohne Namen</i>"}${komplett(b,r)?" – "+num(summe(r))+" Ringe":""}`).join("<br>");
       bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Achtung: Du bist dabei, einen Durchgang zu löschen!</b><br><br><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)}<br><span class="small">${namen}</span><br><br>${d.rows.length===1?"Das Ergebnis dieses Durchgangs wird":`Alle ${d.rows.length} Ergebnisse dieses Durchgangs werden`} endgültig gelöscht und aus der Wertung entfernt. Die nachfolgenden Durchgänge werden neu durchnummeriert. Das kann nicht rückgängig gemacht werden.`,
-        ()=>{const ob=batch;batch=true;d.rows.forEach(r=>del("ergebnisse",r.id));batch=ob;if(backend!=="db")saveLocal();if(UI.dg===d.id)UI.dg=null;render(true);toast(`Durchgang ${d.nr} gelöscht.`)},"Ja, Durchgang löschen")});
+        ()=>{const ob=batch;batch=true;d.rows.forEach(r=>del("ergebnisse",r.id));batch=ob;saveLocal();if(UI.dg===d.id)UI.dg=null;render(true);toast(`Durchgang ${d.nr} gelöscht.`)},"Ja, Durchgang löschen")});
     onAll("[data-dgopen]","click",e=>{UI.dg=e.dataset.dgopen;UI.dgSerie=null;render();focusDg()});
     on("dgBack","click",()=>{UI.dg=null;UI.dgSerie=null;render()});
     onAll("[data-dgserie]","click",e=>{UI.dgSerie=Number(e.dataset.dgserie);render();focusDg()});
@@ -2273,7 +2276,7 @@ function bind(){
         ()=>del("ergebnisse",r.id),"Ja, Stand löschen")});
     on("eSave","click",()=>{clearDirty();
       const stand=$("#eStand").value.trim();
-      let sid=$("#eSid").value;
+      const sid=$("#eSid").value;
       if(!sid&&!stand){toast("Bitte Stand-Nr. oder Namen angeben.");$("#eStand").focus();return}
       const ps=sers.map(i=>parseSerie(i.value,b.serien[+i.dataset.i],b.zehntel));
       if(ps.some(p=>!p.ok)){toast("Ungültige Serienwerte – rot markiert.");return}
@@ -2281,6 +2284,7 @@ function bind(){
       const vals=ps.map(p=>p.v),xs=ps.map(p=>p.x);
       const total=Math.round(vals.reduce((a,v)=>a+v,0)*10)/10;
       const ed=UI.editErg&&S.ergebnisse[UI.editErg];
+      if(!antrittErlaubt(S.bewerbe[b.id],sid,ed))return;
       const o=ed?{...ed}:{id:uid(),bewerbId:b.id,erstellt:new Date().toISOString()};
       o.schuss=(o.schuss||[]).map((s,k)=>ed&&ed.serien[k]===vals[k]&&((ed.xs||[])[k]||0)===xs[k]?s:"");
       Object.assign(o,{sid,serien:vals,xs,total,stand,datum:$("#eDatum").value||today(),notiz:$("#eNotiz").value.trim()});
@@ -2302,7 +2306,10 @@ function bind(){
       const doppelt=sid=>{const st=belegtImDurchgang(r)[sid];if(st===undefined)return false;
         modal(`<h3 style="margin-top:0;color:var(--warn)">⚠ Teilnehmer bereits in diesem Durchgang</h3><p><b>${esc(sName(S.schuetzen[sid]))}</b> ist in diesem Durchgang schon <b>Stand ${esc(st)}</b> zugeordnet.</p><p>Ein Teilnehmer darf pro Durchgang nur auf einem Stand schießen. Bitte einen anderen Namen wählen oder die Zuordnung bei Stand ${esc(st)} zuerst ändern.</p><div class="right"><button class="b" id="dopOk">OK</button></div>`,()=>{$("#dopOk").onclick=closeModal});
         e.value="";return true};
-      const fertig=sid=>{if(doppelt(sid))return;UI.nameEdit=null;UI.weitere=null;zuordnen(b.id,rid,sid)};
+      const fertig=sid=>{
+        if(doppelt(sid)||!antrittErlaubt(S.bewerbe[b.id],sid,r)){e.value="";return}
+        UI.nameEdit=null;UI.weitere=null;zuordnen(b.id,rid,sid)
+      };
       if(v==="__weitere"){e.value="";UI.weitere=rid;render(true);const s=document.querySelectorAll(`[data-assign="${rid}"]`)[1];if(s){s.focus();try{s.showPicker&&s.showPicker()}catch(x){}}return}
       if(v==="__neu"){e.value="";schuetzeDialog(null,o=>fertig(o.id));return}
       if(v==="__weg"){UI.nameEdit=null;put("ergebnisse",{...r,sid:""});toast(`Zuordnung von Stand ${r.stand||"?"} entfernt.`);return}
@@ -2330,12 +2337,12 @@ function bind(){
     TEAM.accountBusy=true;
     try{await TEAM.signOut();toast("Online abgemeldet. Dieses Gerät kann weiter offline arbeiten.")}
     catch(error){toast(error.message)}
-    finally{TEAM.accountBusy=false}
+    finally{TEAM.accountBusy=false;teamStatus()}
   });
   on("geraetName","change",e=>{try{localStorage.setItem("ksv_geraet",e.target.value.trim())}catch(x){}toast("Gerätename gespeichert.")});
   on("expJson","click",async()=>{ // Name mit Datum und Uhrzeit
     const d0=new Date(),p2=n=>String(n).padStart(2,"0"),name=`KSV_Backup_${d0.getFullYear()}-${p2(d0.getMonth()+1)}-${p2(d0.getDate())}_${p2(d0.getHours())}-${p2(d0.getMinutes())}.json`,inhalt=JSON.stringify(abgleichDaten(),null,1);
-    if(!downloads&&!IST_IOS&&window.showSaveFilePicker){ // PC (Chrome/Edge): Ordner wählen, vorhandene Datei direkt ersetzen
+    if(!IST_IOS&&window.showSaveFilePicker){ // PC (Chrome/Edge): Speicherort wählen
       try{const h=await showSaveFilePicker({suggestedName:name,id:"ksvbackup",types:[{description:"KSV-Backup",accept:{"application/json":[".json"]}}]});
         const w=await h.createWritable();await w.write(inhalt);await w.close();markGespeichert();toast("Backup gespeichert: "+h.name);return}
       catch(e){if(e&&e.name==="AbortError")return}}
@@ -2352,14 +2359,6 @@ function bind(){
         ${s.alt?`<div class="notice small">${s.alt} Einträge aus der Datei waren <b>älter</b> als hier (oder wurden hier gelöscht) und wurden deshalb <b>nicht</b> übernommen. Willst du den Stand aus der Datei komplett übernehmen, nimm oben „Backup laden“.</div>`:""}<div class="right"><button class="b" id="abgOk">OK</button></div>`,()=>{$("#abgOk").onclick=closeModal});
     }catch(x){console.error(x);toast("Abgleich fehlgeschlagen: "+(x.message||"unbekannter Fehler"))}
     e.target.value=""};rd.readAsText(f)});
-  on("restFile","change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{
-    e.target.value="";let j;try{j=JSON.parse(rd.result);pruefeDatei(j)}catch(x){toast("Das ist keine KSV-Bewerbe-Datei.");return}
-    const n=k=>Object.keys(j[k]||{}).length;
-    bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Alte Sicherung wiederherstellen?</b><br><br>${j.geraet?`Datei von „${esc(j.geraet)}“`:"Datei"}${j.exportiert?" vom "+new Date(j.exportiert).toLocaleString("de-AT"):""}<br><span class="small">${n("bewerbe")} Bewerbe · ${n("schuetzen")} Personen · ${n("ergebnisse")} Ergebnisse</span><br><br>Alles aus der Datei wird übernommen und <b>überschreibt</b> den Stand hier – auch hier gelöschte oder geänderte Einträge kommen zurück. Neue Einträge hier, die nicht in der Datei stehen, bleiben erhalten.<br><br><span class="small muted">Tipp: Vorher hier „Abgleich-Datei erstellen“ als Sicherung des aktuellen Stands.</span>`,()=>{
-      try{const s=wiederherstellen(j);modal(`<h3 style="margin-top:0">Sicherung wiederhergestellt ✓</h3><table><tbody><tr><td>Bewerbe</td><td class="n"><b>${s.bewerbe}</b></td></tr><tr><td>Personen</td><td class="n"><b>${s.schuetzen}</b></td></tr><tr><td>Ergebnisse</td><td class="n"><b>${s.ergebnisse}</b></td></tr><tr><td>Gelöschte Einträge zurückgeholt</td><td class="n"><b>${s.zurueck}</b></td></tr></tbody></table><div class="right"><button class="b" id="abgOk">OK</button></div>`,()=>{$("#abgOk").onclick=closeModal})}
-      catch(x){console.error(x);toast("Wiederherstellen fehlgeschlagen: "+(x.message||"Fehler"))}},"Ja, wiederherstellen"," ")};
-    rd.readAsText(f)});
-  on("wachOpt","change",e=>{try{localStorage.setItem("ksv_wach",e.target.checked?"1":"0")}catch(x){}if(e.target.checked)wachHalten();else wachLos();toast(e.target.checked?"Bildschirm bleibt an, solange die App offen ist.":"Bildschirm sperrt wieder normal.")});
   on("backupBtn","click",()=>{
     if(TEAM.data&&globalThis.KSVTeam?.version!==APP_VERSION){
       navigator.serviceWorker?.getRegistration().then(registration=>registration?.update()).catch(()=>{});
@@ -2391,64 +2390,85 @@ function bind(){
       <tr><td>Bewerbe</td><td class="n"><b>${n(j,"bewerbe")}</b></td><td class="n">${n(S,"bewerbe")}</td></tr>
       <tr><td>Personen</td><td class="n"><b>${n(j,"schuetzen")}</b></td><td class="n">${n(S,"schuetzen")}</td></tr>
       <tr><td>Ergebnisse</td><td class="n"><b>${n(j,"ergebnisse")}</b></td><td class="n">${n(S,"ergebnisse")}</td></tr></tbody></table>
-      <b>Alle Daten auf diesem Gerät werden durch das Backup ersetzt.</b> Danach kannst du es einmal rückgängig machen.`,()=>{
-      try{backupLaden(j);toast("Backup geladen ✓");}catch(x){console.error(x);toast("Backup laden fehlgeschlagen: "+(x.message||"Fehler"))}},"Ja, Backup laden"," ")};
+       <b>Alle Daten auf diesem Gerät werden durch das Backup ersetzt.</b> Danach kannst du es einmal rückgängig machen.`,async()=>{
+       try{await backupLaden(j);toast("Backup geladen ✓")}
+       catch(x){console.error(x);toast("Backup konnte nicht sicher gespeichert werden. Der bisherige Stand bleibt erhalten.")}},"Ja, Backup laden"," ")};
     rd.readAsText(f)});
-  on("backupUndo","click",async()=>{const v=await vorBackupHolen();if(!v)return;
-    bestaetigen("Den Stand von vor dem letzten „Backup laden“ wiederherstellen?",()=>{datenErsetzen(v.daten);vorBackupLoeschen().then(()=>render());toast("Rückgängig gemacht ✓")},"Ja, rückgängig"," ")});
+  on("backupUndo","click",async()=>{const v=await vorBackupHolen();if(!v){toast("Keine Rückgängig-Kopie gefunden.");return}
+    bestaetigen("Den Stand von vor dem letzten „Backup laden“ wiederherstellen?",async()=>{
+      try{await datenErsetzen(v.daten);toast("Rückgängig gemacht ✓")}
+      catch(x){console.error(x);toast("Der frühere Stand konnte nicht gespeichert werden.")}},"Ja, rückgängig"," ")});
   on("xlsxSchuetzen","click",()=>{try{const d=new Date(),p=n=>String(n).padStart(2,"0");anbieten(`KSV_Schuetzen_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`,excelSchuetzen(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
-  on("csvPImp","click",()=>{const t=$("#csvP").value.trim();if(!t)return;let n=0;const doppelt=[];
+  on("csvPImp","click",()=>{const t=$("#csvP").value.replace(/^\uFEFF/,"");if(!t.trim())return;
+    let zeilen;try{zeilen=personenCsvZeilen(t)}catch(error){toast(error.message);return}
+    let n=0;const doppelt=[];
     const ob=batch;batch=true;
-    t.split(/\r?\n/).forEach(l=>{const c=l.split(/[;\t]/).map(x=>x.trim());if(!c[0]||/^nachname$/i.test(c[0]))return;
+    zeilen.forEach(c=>{if(!c[0]||/^nachname$/i.test(c[0]))return;
       const g=(c[3]||"m").toLowerCase();const o={id:uid(),nachname:c[0],vorname:c[1]||"",geburtsjahr:c[2]||"",geschlecht:g.startsWith("w")||g.startsWith("f")?"w":g.startsWith("x")||g.startsWith("d")||g.startsWith("i")?"x":"m",verein:c[4]||""};
       if(gleicherName(o)){doppelt.push(sName(o));return}
       put("schuetzen",o);n++});
-    batch=ob;if(backend!=="db")saveLocal();$("#csvP").value="";clearDirty();render();
+    batch=ob;saveLocal();$("#csvP").value="";clearDirty();render();
     if(doppelt.length)modal(`<h3 style="margin-top:0">Import abgeschlossen</h3><p>${n} Person${n===1?"":"en"} importiert.</p><div class="notice"><b>Hinweis:</b> ${doppelt.length===1?"Diese Person war":`Diese ${doppelt.length} Personen waren`} bereits angelegt und ${doppelt.length===1?"wurde":"wurden"} nicht noch einmal angelegt:<br>${doppelt.map(esc).join(", ")}</div><div class="right"><button class="b" id="cOk">OK</button></div>`,()=>{$("#cOk").onclick=closeModal});
     else toast(n+" Person"+(n===1?"":"en")+" importiert.")});
-  on("dateiNeu","click",async()=>{if(await DATEI.waehlen()){await DATEI.schreiben(true);render(true);toast("Gespeichert in „"+DATEI.h.name+"“ ✓")}});
+  on("dateiNeu","click",async()=>{
+    if(!(await DATEI.waehlen()))return;
+    const gespeichert=await DATEI.schreiben(true);
+    render(true);
+    if(gespeichert===true)toast("Gespeichert in „"+DATEI.h.name+"“ ✓")
+  });
   on("dateiTrennen","click",()=>bestaetigen("Die Verbindung zur Speichern-Datei lösen? Die Datei selbst bleibt erhalten, wird aber nicht mehr automatisch überschrieben.",async()=>{await DATEI.vergessen();DATEI.meta=null;try{await IDB.del("dateiMeta")}catch(e){}DATEI.status();render(true)},"Ja, lösen"," "));
-  on("migr","click",async()=>{try{let j=null;if(IDB_OK){const v=await IDB.get("daten");j=v?(typeof v==="string"?JSON.parse(v):v):null}if(!j)j=JSON.parse(localStorage.getItem(LK));let n=0;COLLS.forEach(k=>Object.values(j[k]||{}).forEach(o=>{put(k,o);n++}));
-    try{const alt=localStorage.getItem(LK);if(alt){localStorage.setItem(LK+"_uebernommen",alt);localStorage.removeItem(LK)}}catch(e){}
-    if(IDB_OK){try{await IDB.set("daten_uebernommen",JSON.stringify(j));await IDB.del("daten")}catch(e){}}LOKAL_DATEN=false;render(true);toast(n+" Datensätze übernommen.")}catch(e){toast("Übernahme fehlgeschlagen.")}});
 }
 function parseStaende(t){const out=[];String(t||"").split(/[\s,;]+/).forEach(p=>{const m=p.match(/^(\d+)\s*-\s*(\d+)$/);
   if(m){let a=+m[1],z=+m[2];if(z<a)[a,z]=[z,a];for(let i=a;i<=z&&out.length<60;i++)out.push(String(i))}else if(/^\d+$/.test(p))out.push(String(+p))});return [...new Set(out)]}
 function dateiname(b){return (b.name||"Bewerb").replace(/[^\wäöüÄÖÜß-]+/g,"_")}
-const AUS={wert:undefined};
+function ausschreibungVon(b){
+  const aus=b?.ausschreibungText;
+  if(aus?.originalPdf||typeof b?.ausschreibungPdf!=="string"||!b.ausschreibungPdf.startsWith("data:application/pdf;"))return aus;
+  return {name:"Ausschreibung.pdf",...aus,originalPdf:b.ausschreibungPdf}
+}
 function ausAnzeige(a){const i=$("#fAusInfo"),v=$("#fAusVorschau"),d=$("#fAusDel");if(!i)return;
   const zeilen=a?.zeilen||[],vorschau=zeilen.map(z=>(z.s==="li"?"• ":"")+z.t).join("\n");
   i.textContent=a?`✓ ${a.name} · ${a.originalPdf?"Original-PDF gespeichert":zeilen.filter(z=>z.t).length+" Textzeilen übernommen"}`:"Noch keine Ausschreibung hochgeladen.";
   d.style.display=a?"":"none";v.style.display=vorschau?"":"none";v.textContent=vorschau;}
 function bindForm(b){
-  AUS.wert=undefined;ausAnzeige(b?.ausschreibungText||null);
+  let ausschreibung=ausschreibungVon(b),laedt=false;
+  const speichern=$("#fSave"),hochladen=$("#fAusBtn"),entfernen=$("#fAusDel");
+  const beginn=$("#fStart"),ende=$("#fEnde");
+  ausAnzeige(ausschreibung);
+  on("fStart","input",()=>ende.setCustomValidity(""));
+  on("fEnde","input",()=>ende.setCustomValidity(""));
   on("fAusBtn","click",()=>$("#fAusPdf").click());
-  on("fAusPdf","change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
-    const info=$("#fAusInfo");
-    if(/\.doc$/i.test(f.name)){toast("Alte .doc-Dateien gehen nicht – bitte in Word als .docx oder PDF speichern.");return}
+  on("fAusPdf","change",async e=>{const f=e.target.files?.[0];e.target.value="";if(!f||laedt)return;
+    if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){toast("Bitte eine PDF-Datei auswählen.");return}
     e.target.dataset.dirty="1";
-    info.textContent="Datei wird eingelesen …";
+    laedt=true;
+    speichern.disabled=hochladen.disabled=entfernen.disabled=true;
+    $("#fAusInfo").textContent="Datei wird eingelesen …";
     try{
       const a={name:f.name,zeilen:[],hochgeladen:today()};
-      if(/\.docx$/i.test(f.name)){
-        a.zeilen=await docxZuText(f);
-        if(!a.zeilen.some(z=>z.t))throw new Error("kein Text")
-      }else{
-        const {PDFDocument}=await ladePdfLib();
-        a.originalPdf=await new Promise((resolve,reject)=>{
-          const reader=new FileReader();
-          reader.onload=()=>resolve(reader.result);
-          reader.onerror=()=>reject(reader.error);
-          reader.readAsDataURL(f)
-        });
-        await PDFDocument.load(dataUrlBytes(a.originalPdf),{updateMetadata:false});
-        try{a.zeilen=await pdfZuText(f)}catch(x){console.warn("PDF-Textvorschau konnte nicht gelesen werden.",x)}
-      }
-      AUS.wert=a;ausAnzeige(a);
+      const {PDFDocument}=await ladePdfLib();
+      a.originalPdf=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(reader.error);
+        reader.readAsDataURL(f)
+      });
+      await PDFDocument.load(dataUrlBytes(a.originalPdf),{updateMetadata:false});
+      try{a.zeilen=await pdfZuText(f)}catch(x){console.warn("PDF-Textvorschau konnte nicht gelesen werden.",x)}
+      if(!speichern.isConnected)return;
+      ausschreibung=a;ausAnzeige(a);
       if(b&&S.bewerbe[b.id]){const o={...S.bewerbe[b.id],ausschreibungText:a};delete o.ausschreibungPdf;put("bewerbe",o);toast("Ausschreibung gespeichert.")}else toast("Ausschreibung übernommen – wird mit dem Bewerb gespeichert.")}
-    catch(x){console.error(x);ausAnzeige(AUS.wert!==undefined?AUS.wert:(b?.ausschreibungText||null));toast(x.message==="kein Text"?"In der Datei wurde kein Text gefunden (eingescannt?).":"Datei konnte nicht gelesen werden.")}
-    finally{delete e.target.dataset.dirty}});
-  on("fAusDel","click",()=>bestaetigen("Die hochgeladene Ausschreibung entfernen?",()=>{AUS.wert=null;ausAnzeige(null);if(b&&S.bewerbe[b.id]){const o={...S.bewerbe[b.id],ausschreibungText:null};delete o.ausschreibungPdf;put("bewerbe",o);toast("Ausschreibung entfernt.")}},"Ja, entfernen"));
+    catch(x){console.error(x);if(speichern.isConnected){ausAnzeige(ausschreibung);toast("PDF konnte nicht gelesen werden.")}}
+    finally{
+      delete e.target.dataset.dirty;
+      laedt=false;
+      speichern.disabled=hochladen.disabled=entfernen.disabled=false;
+    }});
+  on("fAusDel","click",()=>bestaetigen("Die hochgeladene Ausschreibung entfernen?",()=>{
+    if(laedt||!speichern.isConnected)return;
+    ausschreibung=null;ausAnzeige(null);
+    if(b&&S.bewerbe[b.id]){const o={...S.bewerbe[b.id],ausschreibungText:null};delete o.ausschreibungPdf;put("bewerbe",o);toast("Ausschreibung entfernt.")}
+  },"Ja, entfernen"));
   document.querySelectorAll("[data-katbtn]").forEach(bt=>bt.addEventListener("click",()=>{bt.dataset.dirty="1";bt.classList.toggle("on");const l=bt.dataset.katbtn==="GK"?"Großkaliber":"Kleinkaliber";bt.textContent=(bt.classList.contains("on")?"✓ ":"")+l}));
   on("fProg","change",e=>{const v=e.target.value;$("#freiBox").style.display=v==="frei"||v==="spass"?"":"none";$("#minBox").style.display=v==="spass"?"":"none";
     $("#freiTitel").textContent=v==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)"});
@@ -2457,10 +2477,14 @@ function bindForm(b){
     const tn=(b.teilnehmer||[]).length,dgs=durchgaenge(b).length;
     bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Bewerb löschen?</b><br><br><b>${esc(b.name)}</b> · ${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}<br><span class="small">${tn} Teilnehmer · ${dgs} Durchg${dgs===1?"ang":"änge"} · ${n.length} Ergebnis${n.length===1?"":"se"}</span><br><br>Alle Ergebnisse und Durchgänge dieses Bewerbs werden mitgelöscht. Die Personen in der Schützenliste bleiben erhalten.`,()=>{
       bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Zweite Sicherheitsabfrage</b><br><br>Soll der Bewerb <b>„${esc(b.name)}“</b> mit ${n.length} Ergebnis${n.length===1?"":"sen"} wirklich endgültig gelöscht werden?<br><br>Das kann nicht rückgängig gemacht werden.`,()=>{
-        const ob=batch;batch=true;n.forEach(r=>del("ergebnisse",r.id));UI.bewerbId=null;del("bewerbe",b.id);batch=ob;if(backend!=="db")saveLocal();render();toast(`Bewerb „${b.name}“ gelöscht.`)},"Ja, Bewerb endgültig löschen")},"Weiter …")});
+        const ob=batch;batch=true;n.forEach(r=>del("ergebnisse",r.id));UI.bewerbId=null;del("bewerbe",b.id);batch=ob;saveLocal();render();toast(`Bewerb „${b.name}“ gelöscht.`)},"Ja, Bewerb endgültig löschen")},"Weiter …")});
   on("fSave","click",()=>{
+    if(laedt)return;
     const name=$("#fName").value.trim();if(!name){toast("Bitte einen Namen eingeben.");$("#fName").focus();return}
     if(!document.querySelector(".katbtn.on")){toast("Bitte Großkaliber und/oder Kleinkaliber auswählen.");document.querySelector(".katbtn").scrollIntoView({block:"center"});return}
+    const start=beginn.value,schluss=ende.value;
+    ende.setCustomValidity(start&&schluss&&schluss<start?"Das Ende muss am oder nach dem Beginn liegen.":"");
+    if(!ende.reportValidity())return;
     const prog=$("#fProg").value;
     let serien;
     if(prog==="frei"||prog==="spass"){const n=Math.min(40,Math.max(1,Number($("#fAnz").value)||1)),sch=Math.max(1,Number($("#fSchuss").value)||5),mr=Math.max(1,Number($("#fMaxRing").value)||10),lb=$("#fLabel").value.trim()||"Serie";
@@ -2470,11 +2494,11 @@ function bindForm(b){
     const alt=b&&b.serien?JSON.stringify(b.serien):null;
     const hatErg=b&&Object.values(S.ergebnisse).some(r=>r.bewerbId===b.id);
     if(hatErg&&alt!==JSON.stringify(serien)&&serien.length!==b.serien.length){toast("Programm mit anderer Serienanzahl kann nach erfassten Ergebnissen nicht geändert werden.");return}
-    const modus=$("#fModus").value;
-    const o={...(b||{id:uid(),teilnehmer:[],erstellt:new Date().toISOString()}),name,programm:prog,serien,
-      kaliber:[...document.querySelectorAll(".katbtn.on")].map(x=>x.dataset.katbtn),start:$("#fStart").value,ende:$("#fEnde").value,jahr:"",status:$("#fStatus").value,zehntel:false,
-      modus,maxAntritte:$("#fMaxA").value,umlauf:modus!=="best"||!!$("#fEnde").value||!!$("#fMaxA").value&&$("#fMaxA").value!=="1",
-      kategorie:b?.kategorie||"",leiter:($("#fLeiter")?.value||"").trim(),schuetzenmeister:($("#fSM")?.value||"").trim(),team:b?.team||"",beschreibung:b?.beschreibung||"",ausschreibungText:AUS.wert!==undefined?AUS.wert:(b?.ausschreibungText||null),ausschreibungPdf:null,waffg:b?b.waffg:false,
+    const maxAntritte=$("#fMaxA").value;
+    const o={...(b?S.bewerbe[b.id]:{id:uid(),teilnehmer:[],erstellt:new Date().toISOString(),ausschreibungText:ausschreibung||null}),name,programm:prog,serien,
+      kaliber:[...document.querySelectorAll(".katbtn.on")].map(x=>x.dataset.katbtn),start,ende:schluss,jahr:"",status:$("#fStatus").value,zehntel:false,
+      modus:"best",maxAntritte,umlauf:!!schluss||!!maxAntritte&&maxAntritte!=="1",
+      kategorie:b?.kategorie||"",leiter:($("#fLeiter")?.value||"").trim(),schuetzenmeister:($("#fSM")?.value||"").trim(),team:b?.team||"",beschreibung:b?.beschreibung||"",waffg:b?b.waffg:false,
       interFallback:b?b.interFallback:false,s4:b?b.s4:false,minHinweis:b?b.minHinweis:false};
     put("bewerbe",o);UI.bewerbId=o.id;UI.tab=b?"einstellungen":"teilnehmer";if(!b)UI.tnSub="teilnehmer";render();toast(b?"Gespeichert.":"Bewerb angelegt – jetzt Teilnehmer melden.");
   });
@@ -2482,7 +2506,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v7";
+const APP_VERSION="team-v9";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})
@@ -2490,7 +2514,8 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* ================= Start ================= */
 try{document.getElementById("kopfLogo").src=VEREIN.logo}catch(e){}
-try{document.getElementById("uhrMini").onclick=()=>{const bid=(UI.bewerbId&&S.bewerbe[UI.bewerbId])?UI.bewerbId:(UHR.bid&&S.bewerbe[UHR.bid]?UHR.bid:null);if(!bid){toast("Bitte einen Bewerb öffnen – dort unter „Stoppuhr“.");return}UI.view="bewerbe";UI.bewerbId=bid;UI.tab="stoppuhr";UI.dg=null;UI.editErg=null;render();window.scrollTo(0,0)}}catch(e){}
+on("uhrMini","click",uhrBewerbOeffnen);
+on("teamLoginLink","click",zurTeamAnmeldung);
 document.getElementById("brand").onclick=()=>{if(!appReady)return;UI.view="bewerbe";UI.bewerbId=null;location.hash="bewerbe";render()};
 const h=(location.hash||"").slice(1);if(["bewerbe","schuetzen","daten"].includes(h))UI.view=h;
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(appReady&&["bewerbe","schuetzen","daten"].includes(h)&&h!==UI.view){UI.view=h;UI.bewerbId=null;render()}});
@@ -2527,7 +2552,7 @@ async function appStart(){
   if(TEAM.data){
     TEAM.say(navigator.onLine?"Abgleich wartet":"Offline");
     TEAM.kick(0);
-  }else initDb();
+  }
   render();ungespHinweis();
   if(globalThis.KSVTeam){
     window.addEventListener("online",()=>TEAM.kick(0));

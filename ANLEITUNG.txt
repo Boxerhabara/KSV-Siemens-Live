@@ -1,0 +1,136 @@
+KSV Siemens Bewerbe – Offline-App für das iPad
+==============================================
+
+Damit das iPad die App offline speichern kann, muss sie EINMAL im Internet
+liegen (kostenlos, dauerhaft). Danach läuft sie auf dem iPad ohne Netz.
+
+
+SCHRITT 1 – App online stellen (einmalig, am PC, ca. 10 Minuten)
+-----------------------------------------------------------------
+Variante A: GitHub Pages (empfohlen, kostenlos, dauerhaft)
+  1. Auf https://github.com ein kostenloses Konto anlegen (falls noch keines).
+  2. Rechts oben „+“ → „New repository“
+       Name: ksv-bewerbe   ·   „Public“ auswählen   ·   „Create repository“
+  3. Auf der neuen Seite die Funktion zum Hochladen von Dateien öffnen.
+  4. Die App-Dateien hineinziehen
+       (index.html, ksv-sync.js, sw.js, manifest.webmanifest, die 4 PNG-Bilder)
+     → unten „Commit changes“.
+  5. „Settings“ → links „Pages“ → bei „Branch“ „main“ wählen → „Save“.
+  6. Nach 1–2 Minuten steht oben die Adresse, z. B.
+       https://DEINNAME.github.io/ksv-bewerbe/
+
+Variante B: Netlify Drop
+  1. https://app.netlify.com/drop öffnen, kostenloses Konto anlegen.
+  2. Einen Ordner mit den oben genannten App-Dateien auf die Seite ziehen.
+
+Die veröffentlichten Dateien enthalten keine Bewerbsdaten. Ohne Verbindung
+mit der gemeinsamen Datenbank bleiben die Ergebnisse auf dem jeweiligen Gerät.
+
+
+SCHRITT 2 – Auf dem iPad installieren (einmalig, mit WLAN)
+-----------------------------------------------------------
+  1. Die Adresse aus Schritt 1 in SAFARI öffnen (nicht Chrome).
+  2. Teilen-Symbol (Quadrat mit Pfeil) → „Zum Home-Bildschirm“ → „Hinzufügen“.
+  3. Die App einmal über das neue KSV-Symbol am Home-Bildschirm öffnen,
+     ein paar Sekunden warten – jetzt ist sie offline verfügbar.
+  4. Test: Flugmodus ein → App öffnen → funktioniert.
+
+
+WICHTIG im Betrieb
+------------------
+• Immer über das KSV-Symbol am Home-Bildschirm öffnen – NICHT über Safari.
+  (Die Home-Bildschirm-App hat ihren eigenen Datenspeicher.)
+• Die Daten liegen nur auf diesem iPad. Nach jedem Schießtag:
+  „Daten Import/Export“ → „Backup erstellen“ → „In Dateien sichern“
+  (oder AirDrop/Mail). Diese Datei ist deine Sicherung.
+• Excel-Export: „Rangliste“ → „Ergebnisliste als Excel“ → das Teilen-Menü öffnet
+  sich → „In Dateien sichern“, per Mail senden oder AirDrop an den PC.
+• Abwechselnd am PC und am iPad ohne gemeinsame Datenbank arbeiten (Backup):
+  1. Auf jedem Gerät unter „Daten Import/Export“ einmal einen Gerätenamen eintragen.
+  2. Am Gerät, an dem du fertig bist: „Backup erstellen“ → in den gemeinsamen
+     Ordner (iCloud Drive oder Google Drive) speichern. Die Datei heißt
+     KSV_Backup_Datum_Uhrzeit.json (z. B. KSV_Backup_2026-11-13_19-15.json).
+     Ohne Internet am selben Ort: per AirDrop schicken.
+  3. Am anderen Gerät: „Backup laden“ → die neueste Datei
+     (jüngstes Datum/Uhrzeit) im gemeinsamen Ordner wählen → es hat jetzt exakt denselben Stand
+     (alle Daten dort werden ersetzt; einmal rückgängig machen ist möglich).
+  4. Später genauso wieder zurück.
+  Nur wenn auf zwei Geräten GLEICHZEITIG gearbeitet wurde: unter „Erweitert“
+  die Datei zusammenführen statt ersetzen.
+• „💾 Speichern“ (oben, auf jeder Seite, ohne gemeinsame Datenbank):
+  - Am PC (Chrome/Edge): Beim ersten Mal den Speicherort wählen, z. B.
+    KSV_Datenbank.json im Ordner „Bewerbe“ oder im Google-Drive-Ordner.
+    Danach überschreibt jeder Klick diese Datei ohne Nachfrage – auch nach
+    einem Neustart (Chrome fragt dann evtl. einmal kurz „Bearbeiten erlauben?“).
+    Neben dem Knopf steht „✓ Uhrzeit“ des letzten Speicherns. Gibt es die Datei
+    nicht mehr (gelöscht/verschoben), fragt die App nach einem neuen Ort.
+    Wurde die Datei inzwischen woanders geändert (anderes Gerät), fragt die
+    App nach, bevor sie etwas überschreibt.
+  - Am iPad/iPhone/Tablet: Der Knopf öffnet das Teilen-Menü →
+    „In Dateien sichern“ → KSV_Datenbank.json (vorhandene ersetzen).
+  - Die Datei kann jederzeit mit „Backup laden“ wieder eingespielt werden.
+• Das KSV-Symbol NICHT vom Home-Bildschirm löschen, ohne vorher eine
+  Sicherung zu machen – damit würden auch die Daten gelöscht.
+
+
+Updates der App
+---------------
+Neue Version: die geänderten Dateien auf GitHub/Netlify ersetzen.
+Das iPad lädt die neue Version automatisch, sobald die App einmal mit
+Internet geöffnet wird (aktiv beim nächsten Start). Die Daten bleiben erhalten.
+
+
+Gemeinsame Datenbank für zwei Personen
+-------------------------------------
+Die Website bleibt auf ihrer bisherigen Adresse. Euer privates Supabase-Projekt
+speichert den gemeinsamen Datenstand. Die App gleicht sich bei der Rückkehr ins
+Netz, nach dem Speichern und während der Nutzung automatisch ab.
+
+Einrichtung durch den Projektadministrator
+  1. In Supabase ein Projekt für den Verein einrichten, nach Möglichkeit in
+     einer EU-Region. Im SQL Editor den Inhalt von supabase-ksv-sync.sql ausführen.
+  2. Unter Authentication zwei Benutzer mit separaten E-Mail-Adressen und
+     Passwörtern anlegen. Öffentliche Neuregistrierungen deaktivieren.
+  3. Die Benutzer-IDs (UUID) beider Konten aus Authentication übernehmen und
+     im SQL Editor jeweils anstelle des Platzhalters einsetzen:
+
+     insert into ksv_private.members (user_id)
+     values ('UUID_VON_KONTO_1'), ('UUID_VON_KONTO_2')
+     on conflict do nothing;
+
+  4. Auf GitHub Pages die neue index.html, ksv-sync.js und sw.js gemeinsam
+     veröffentlichen. Die vorhandenen Symbole und das Manifest gehören weiterhin
+     zur Website. Die SQL-Datei bleibt bei der Projektverwaltung.
+  5. Vor der ersten Verbindung auf beiden Geräten unter „Daten Import/Export“
+     ein Backup erstellen. Die aktualisierte App einmal online öffnen. Beginnt
+     auf dem Gerät mit dem vollständigsten Stand und schließt weitere Tabs
+     derselben App in diesem Browser.
+  6. Unter „Daten Import/Export → Gemeinsame Datenbank“ mit dem persönlichen
+     Konto anmelden. Die Projektadresse und der veröffentlichbare Schlüssel der
+     KSV-Datenbank sind in den Servereinstellungen voreingetragen.
+     Auf „Abgeglichen“ warten. Danach das zweite Gerät mit dem zweiten Konto
+     verbinden. Falls dort bereits
+     Daten gespeichert sind, werden beide Stände zusammengeführt. Bei
+     widersprüchlichen Werten erscheint „Konflikte prüfen“.
+
+Im gemeinsamen Betrieb
+  • Einträge wie gewohnt im jeweiligen Formular speichern. „💾 Speichern“
+    oben sichert den gespeicherten Stand auf dem Gerät und stößt den Abgleich
+    an. „Offline“ bedeutet, dass die App auf eine Verbindung wartet.
+  • Offene Formulare können einen eingehenden Abgleich aufschieben. Nach dem
+    Speichern oder Schließen des Formulars wird er fortgesetzt.
+  • Bei unterschiedlichen Änderungen am selben Feld beide Versionen unter
+    „Konflikte prüfen“ ansehen und den gewünschten Wert übernehmen.
+  • „Backup laden“ unter „Daten Import/Export“ ergänzt die gemeinsame
+    Datenbank. Bei unterschiedlichen Versionen eines Eintrags kannst du den
+    aktuellen Eintrag behalten oder den Eintrag aus der Datei übernehmen.
+    Prüfe die Vorschau und bestätige mit „Backup übernehmen“. Nach dem lokalen
+    Speichern stößt die App den Abgleich an.
+  • „Backup erstellen“ exportiert eine Datei. Die gemeinsame
+    Datenbank führt zusätzlich eine Versionshistorie (ksv_private.history).
+    Der Projektadministrator kann ältere Stände im SQL Editor einsehen und
+    sollte die Größe der Datenbank im Projekt überwachen.
+  • Zum Testen auf beiden Geräten unterschiedliche Einträge offline speichern,
+    die App wieder online öffnen und prüfen, ob beide Einträge auf beiden
+    Geräten erscheinen. Danach denselben Testwert auf beiden Geräten
+    unterschiedlich bearbeiten und die Konfliktanzeige prüfen.

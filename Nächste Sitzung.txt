@@ -1,6 +1,6 @@
 KSV-App · Nächste Sitzung
 
 1. Text aus der Ausschreibung entfernen, damit der Hintergrund erhalten bleibt und auf die Ergebnislisten kopiert werden kann.
-2. GitHub-Veröffentlichung mit Rene testen.
+2. GitHub-Veröffentlichung mit Rene testen.------------------------
 Funktioniert auch der Datenabgleich wenn cih mit meinem Account bei zwei geräten angemeldet bin ? (1x PC 1x iOs Tablet)--------------
-Neues Projekt ebi giuthub anlegen
+Neues Projekt ebi giuthub anlegen----------------------------------------

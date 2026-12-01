@@ -171,7 +171,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v6"></script>
+<script src="ksv-sync.js?v=team-v7"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1949,9 +1949,14 @@ function pdfDokument(b,blaetter,seitenVorher=0,hintergrund=null){
       if(!row.some(c=>c&&(c.v!==""&&c.v!=null||PDF_STIL[c.s||0].rand))){kopf=[];y-=7;if(y<MB)neueSeite();return}
       zeile(row,ri,false)});
   });
-  // Kopf- und Fußzeile
+  // Wasserzeichen, Kopf- und Fußzeile
+  const logo=logoBytes(),lg=jpegGroesse(logo);
+  const logoFaktor=Math.min(PW/lg.w,PH/lg.h);
+  const logoBreite=lg.w*logoFaktor,logoHoehe=lg.h*logoFaktor;
+  const wasserzeichen=`q /LogoWasserzeichen gs ${logoBreite.toFixed(2)} 0 0 ${logoHoehe.toFixed(2)} ${((PW-logoBreite)/2).toFixed(2)} ${((PH-logoHoehe)/2).toFixed(2)} cm /Logo Do Q`;
   const n=seiten.length+seitenVorher,heute=fmtD(today());
   seiten.forEach((o,i)=>{if(ausschreibungsSeiten.has(o))return;
+    o.unshift(wasserzeichen);
     if(hintergrund){
       const faktor=Math.min(PW/hintergrund.w,PH/hintergrund.h),w=hintergrund.w*faktor,h=hintergrund.h*faktor;
       o.unshift(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((PW-w)/2).toFixed(2)} ${((PH-h)/2).toFixed(2)} cm /${bildName(hintergrund.d)} Do Q`)
@@ -1969,17 +1974,17 @@ function pdfDokument(b,blaetter,seitenVorher=0,hintergrund=null){
     o.push(`BT /F1 7.5 Tf 0 0 0 rg ${(PW-MR-pdfBreite("Datum: "+heute,0,7.5)).toFixed(2)} ${MB-26} Td ${pdfStr("Datum: "+heute)} Tj ET`);
     o.push(`BT /F1 7.5 Tf 0 0 0 rg ${(PW-MR-pdfBreite(f2,0,7.5)).toFixed(2)} ${MB-36} Td ${pdfStr(f2)} Tj ET`)});
   // Datei zusammenbauen
-  const logo=logoBytes(),lg=jpegGroesse(logo),enc=new TextEncoder();
   const objs=[];const add=o=>{objs.push(o);return objs.length};
   const latin=t=>{const u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i)&255;return u};
   const cat=add(null),pages=add(null);
   const f1=add(latin("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"));
   const f2=add(latin("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"));
+  const logoStil=add(latin("<< /Type /ExtGState /ca 0.12 /BM /Multiply >>"));
   const im=add([latin(`<< /Type /XObject /Subtype /Image /Width ${lg.w} /Height ${lg.h} /ColorSpace /${lg.c===1?"DeviceGray":lg.c===4?"DeviceCMYK":"DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.length} >>\nstream\n`),logo,latin("\nendstream")]);
   const imgObj=BILDER.map(B=>{const u=dataUrlBytes(B.d),g=jpegGroesse(u);return add([latin(`<< /Type /XObject /Subtype /Image /Width ${g.w} /Height ${g.h} /ColorSpace /${g.c===1?"DeviceGray":"DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode /Length ${u.length} >>\nstream\n`),u,latin("\nendstream")])});
   const xo=`/Logo ${im} 0 R `+imgObj.map((o,i)=>`/Im${i} ${o} 0 R`).join(" ");
   const kids=seiten.map(o=>{const st=latin(o.join("\n"));const c=add([latin(`<< /Length ${st.length} >>\nstream\n`),st,latin("\nendstream")]);
-    return add(latin(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${xo} >> >> /Contents ${c} 0 R >>`))});
+    return add(latin(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${xo} >> /ExtGState << /LogoWasserzeichen ${logoStil} 0 R >> >> /Contents ${c} 0 R >>`))});
   objs[cat-1]=latin(`<< /Type /Catalog /Pages ${pages} 0 R >>`);
   objs[pages-1]=latin(`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`);
   const info=add(latin(`<< /Title ${pdfStr("Ergebnisliste - "+b.name)} /Author ${pdfStr(VEREIN.name)} /Producer (KSV Siemens Bewerbe) >>`));
@@ -2477,7 +2482,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v6";
+const APP_VERSION="team-v7";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

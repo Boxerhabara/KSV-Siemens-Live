@@ -178,7 +178,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v9"></script>
+<script src="ksv-sync.js?v=team-v10"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -188,6 +188,7 @@ const S={bewerbe:{},schuetzen:{},ergebnisse:{},geloescht:{}};
 const UI={view:"bewerbe",bewerbId:null,tab:"wertung",filter:"gesamt",schuetzeEdit:null,erfassSid:null,editErg:null,suche:"",erfMode:"serie",dg:null,dgSerie:null};
 
 const ICO=(()=>{const w=d=>`<svg class="tabico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{
+  urkunde:w('<path d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6M8 7h8M8 11h4"/><circle cx="17" cy="15" r="3"/><path d="m15 17-1 5 3-2 3 2-1-5"/>'),
   pokal:w('<path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3.5 3.5 0 0 0 7.6 10M17 5h2.5v1.5A3.5 3.5 0 0 1 16.4 10"/><path d="M12 14v4M8 21h8M9.5 18h5"/>'),
   ziel:w('<circle cx="12" cy="12" r="8"/><line x1="12" y1="1.5" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="22.5" y2="12"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
   schuetze:w('<circle cx="7.5" cy="6.5" r="3.5"/><path d="M2.5 21v-2.5A5.5 5.5 0 0 1 8 13"/><path d="M14 11.2h7.5v2.6h-4.3l-.8 3.2h-2.4z" fill="currentColor" stroke-width="1.2"/>'),
@@ -576,6 +577,16 @@ function rangiere(rows){
     last=r;return {...r,rang};
   });
 }
+function wertungKlassen(rows){
+  return KLASSEN_ORD.map(k=>({k,rows:rangiere(rows.filter(r=>r.klasse===k))})).filter(klasse=>klasse.rows.length)
+}
+function urkundenTop5(b,kal){
+  return wertungKlassen(auswertung(b,kal)).flatMap(({k,rows})=>rows.filter(r=>r.rang<=5)
+    .map(r=>urkundeEintrag(r.s,r.rang,KLASSEN[k],r.kal)))
+}
+function urkundeEintrag(s,rang,wertung,kal){
+  return {name:[s.vorname,s.nachname].filter(Boolean).join(" ").trim(),rang,wertung,kal}
+}
 
 /* ================= Rendering ================= */
 document.querySelectorAll("header [data-v]").forEach(bt=>bt.onclick=()=>{if(!appReady)return;UI.view=bt.dataset.v;UI.bewerbId=null;location.hash=bt.dataset.v;render()});
@@ -782,22 +793,25 @@ function abschlussHTML(b){const zu=b.status==="abgeschlossen";
 function vWertung(b){
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   if(!kals.includes(UI.kal))UI.kal=kals[0];
-  const all=rangiere(auswertung(b,mitKal?UI.kal:undefined));
+  const all=auswertung(b,mitKal?UI.kal:undefined);
   const kalChips=mitKal?`<div class="chips" style="margin-bottom:6px">${kals.map(k=>`<button class="chip ${UI.kal===k?"on":""}" data-kalfilter="${k}" style="font-weight:700;font-size:15px;padding:7px 16px">${KAL[k]}</button>`).join("")}</div>`:"";
   const offen=ohneNamen(b).length;
   const laufend=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!komplett(b,r)).length;
   const offenHinweis=(laufend?`<div class="info">${laufend} Ergebnis${laufend===1?"":"se"} noch nicht vollständig (Durchgang läuft) – zählt erst nach der letzten Serie.</div>`:"")+(offen?`<div class="notice">${offen} Ergebnis${offen===1?"":"se"} noch ohne Namen – zählt erst nach der Zuordnung. <button class="b g sm" data-tab="antritte">Jetzt zuordnen</button></div>`:"");
   if(!all.length)return offenHinweis+kalChips+`<div class="card info">Noch keine gewerteten Ergebnisse. Unter „Trefferaufnahme“ eintragen.</div>`+abschlussHTML(b);
-  const klassenVorh=KLASSEN_ORD.filter(k=>all.some(r=>r.klasse===k));
+  const klassen=wertungKlassen(all),klassenVorh=klassen.map(({k})=>k);
   const filters=[["gesamt","Gesamt"],["w","Damen"],["m","Herren"],...(all.some(r=>r.geschlecht==="x")?[["x","Inter"]]:[]),...klassenVorh.map(k=>["k:"+k,KLASSEN[k]]),["klassen","Alle Klassen"]];
   if(!filters.some(f=>f[0]===UI.filter))UI.filter="gesamt";
-  let html=offenHinweis+kalChips+`<div class="chips">${filters.map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}</div>`;
+  let html=offenHinweis+kalChips+`<div class="flex">
+    <div class="chips sp">${filters.map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}</div>
+    <button type="button" class="b g" id="urkundenTop5"${mitKal?` data-kaliber="${esc(UI.kal)}" title="Für alle Klassen im gewählten Kaliber"`:''}>${ICO.urkunde}Urkunden Top 5 je Klasse</button></div>`;
   const tbl=(rows,titel,hinweis)=>{
-    rows=rangiere(rows);
     return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">${mitKal?esc(UI.kal||"–")+" · ":""}${esc(titel)}</h3><span class="small muted">${rows.length} Starter</span></div>${hinweis||""}
     <div class="tw"><table><thead><tr><th>Rang</th><th>Name</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td><span class="rank r${r.rang<=3?r.rang:""}">${r.rang}</span></td>
-      <td><b>${esc(sName(r.s))}</b></td>
+      <td><div class="flex"><b>${esc(sName(r.s))}</b><button type="button" class="b g sm"
+        data-urkunde="${esc(r.sid)}" data-rang="${r.rang}" data-wertung="${esc(titel)}" data-kaliber="${esc(r.kal)}"
+        aria-label="Urkunde für ${esc(sName(r.s))}">${ICO.urkunde}Urkunde</button></div></td>
       <td>${esc(r.s?.verein||"")}</td><td><span class="pill">${KLASSEN[r.klasse]}</span></td>
       <td class="n">${r.antritte}</td>
       <td class="n"><b style="font-size:16px">${num(r.wert)}</b></td>
@@ -808,10 +822,9 @@ function vWertung(b){
     const n=rows.filter(r=>!r.gast).length, v=new Set(rows.filter(r=>!r.gast).map(r=>(r.s?.verein||"").trim().toLowerCase())).size;
     return (b.minHinweis!==false&&(n<5||v<2))?`<div class="notice">Laut FFWGK 2.1.1 nicht wertbar für Meistertitel: mind. 5 Startende aus mind. 2 Vereinen nötig (aktuell ${n} Startende, ${v} Verein${v===1?"":"e"}).</div>`:""};
   const f=UI.filter;
-  if(f==="gesamt")html+=tbl(all,"Gesamtwertung");
-  else if(f==="w"||f==="m"||f==="x")html+=tbl(all.filter(r=>r.geschlecht===f&&!r.gast),f==="w"?"Damen – alle Klassen":f==="m"?"Herren – alle Klassen":"Inter");
-  else if(f==="klassen")klassenVorh.forEach(k=>{const r=all.filter(x=>x.klasse===k);html+=tbl(r,KLASSEN[k],k==="G"?"":wertbar(r))});
-  else {const k=f.slice(2);const r=all.filter(x=>x.klasse===k);html+=tbl(r,KLASSEN[k],k==="G"?"":wertbar(r))}
+  if(f==="gesamt")html+=tbl(rangiere(all),"Gesamtwertung");
+  else if(f==="w"||f==="m"||f==="x")html+=tbl(rangiere(all.filter(r=>r.geschlecht===f&&!r.gast)),f==="w"?"Damen – alle Klassen":f==="m"?"Herren – alle Klassen":"Inter");
+  else klassen.filter(({k})=>f==="klassen"||f==="k:"+k).forEach(({k,rows})=>{html+=tbl(rows,KLASSEN[k],k==="G"?"":wertbar(rows))});
   html+=`<div class="right"><button class="b" id="xlsxListe">📊 Ergebnisliste als Excel</button><button class="b g" id="csvWertung">CSV</button><button class="b g" id="txtWertung">Text kopieren</button></div>
   <p class="small muted">Reihung bei Ringgleichheit – ${reihungTexte(b).map(esc).join("<br>")}</p>`;
   return html+abschlussHTML(b);
@@ -1650,7 +1663,7 @@ function listeDaten(b,kal){
   rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e),total:e.total,xs:xSumme(e),tv:trefferVektor(b,e),notiz:e.notiz||""})));
   details.sort((x,y)=>y.total-x.total||vektorCmp(x.tv,y.tv)||x.name.localeCompare(y.name,"de")); // gleiche Reihung wie die Ergebnisliste (GK: FFWGK 8.2.1, KK: ISSF 6.15.1)
   const daten=[...new Set(Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&komplett(b,r)).map(r=>r.datum).filter(Boolean))].sort();
-  const klassen=KLASSEN_ORD.filter(k=>rows.some(r=>r.klasse===k)).map(k=>({k,rows:rangiere(rows.filter(r=>r.klasse===k))}));
+  const klassen=wertungKlassen(rows);
   const anzDG=durchgaenge(b).filter(d=>d.fertig).length;
   return {rows,maxDG,details,daten,klassen,anzDG};
 }
@@ -1676,8 +1689,33 @@ async function importPdfPaket(src){
   catch(error){return await import("data:text/javascript;base64,"+btoa(unescape(encodeURIComponent(src))))}
   finally{URL.revokeObjectURL(url)}
 }
+function pdfJsKompatibilitaet(){
+  // Das PDF.js-Paket verwendet diese Methoden auch auf Geräten mit älterem Browser.
+  const ergaenze=(objekt,key,value)=>{
+    if(typeof objekt[key]!=="function")Object.defineProperty(objekt,key,{value,writable:true,configurable:true})
+  };
+  ergaenze(Map.prototype,"getOrInsert",function(key,value){if(!this.has(key))this.set(key,value);return this.get(key)});
+  ergaenze(Map.prototype,"getOrInsertComputed",function(key,create){if(!this.has(key))this.set(key,create(key));return this.get(key)});
+  ergaenze(Uint8Array.prototype,"toHex",function(){return Array.from(this,byte=>byte.toString(16).padStart(2,"0")).join("")});
+  ergaenze(Uint8Array,"fromBase64",text=>Uint8Array.from(atob(text),zeichen=>zeichen.charCodeAt(0)));
+  ergaenze(Uint8Array.prototype,"toBase64",function(){
+    let binaer="";
+    for(let i=0;i<this.length;i+=16384)binaer+=String.fromCharCode(...this.subarray(i,i+16384));
+    return btoa(binaer)
+  });
+  ergaenze(Math,"sumPrecise",werte=>{
+    let summe=0,korrektur=0;
+    for(const wert of werte){
+      const gesamt=summe+wert;
+      if(Number.isFinite(gesamt))korrektur+=Math.abs(summe)>=Math.abs(wert)?(summe-gesamt)+wert:(wert-gesamt)+summe;
+      summe=gesamt;
+    }
+    return summe+korrektur
+  });
+}
 async function ladePdfjs(){
   if(PDFJS)return PDFJS;
+  pdfJsKompatibilitaet();
   if(!globalThis.pdfjsWorker)globalThis.pdfjsWorker=await importPdfPaket(await pdfPaketText("pdfjsW"));
   const lib=await importPdfPaket(await pdfPaketText("pdfjsL"));
   PDFJS=lib;return lib;
@@ -1769,7 +1807,7 @@ function dataUrlBytes(d){const s=atob(d.split(",")[1]),u=new Uint8Array(s.length
 /* ---- minimaler XLSX-Schreiber (ohne externe Bibliothek) ---- */
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC_T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
-function zipStore(files){ // [{name, data:string}]
+function zipStore(files,type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){ // [{name, data:string|Uint8Array}]
   const enc=new TextEncoder(),parts=[],central=[];let off=0;
   files.forEach(f=>{const nm=enc.encode(f.name),d=f.data instanceof Uint8Array?f.data:enc.encode(f.data),crc=crc32(d);
     const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
@@ -1780,7 +1818,7 @@ function zipStore(files){ // [{name, data:string}]
     central.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length});
   const cs=central.reduce((a,u)=>a+u.length,0);const end=new DataView(new ArrayBuffer(22));
   end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
-  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type});
 }
 const xe=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
 function colName(i){let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
@@ -2016,6 +2054,143 @@ async function pdfListe(b){
   if(aus?.nachbau?.length)return pdfDokument(b,[{nachbau:aus.nachbau},sh1,sh3]);
   return pdfDokument(b,[shA,sh1,sh3].filter(Boolean))
 }
+
+function urkundenDatum(b){
+  const gueltig=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  const tage=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&komplett(b,r)).map(r=>r.datum).filter(gueltig).sort();
+  const start=gueltig(b.start)?b.start:tage[0]||(gueltig(b.ende)?b.ende:"");
+  const ende=gueltig(b.ende)?b.ende:gueltig(b.start)?b.start:tage.at(-1);
+  if(!start)return "Bewerbsdatum nicht eingetragen";
+  const format=new Intl.DateTimeFormat("de-AT",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+  return format.format(new Date(start))+(ende>start?" bis "+format.format(new Date(ende)):"")
+}
+
+async function pdfUrkunden(b,eintraege){
+  const {PDFDocument,StandardFonts,rgb}=await ladePdfLib();
+  const pdf=await PDFDocument.create();
+  pdf.setTitle(eintraege.length===1?"Urkunde – "+eintraege[0].name+" – "+b.name:"Urkunden – "+b.name);
+  pdf.setAuthor(VEREIN.name);
+  const [titel,name,veranstaltung,details,logo]=await Promise.all([
+    pdf.embedFont(StandardFonts.TimesRoman),pdf.embedFont(StandardFonts.TimesRomanBold),
+    pdf.embedFont(StandardFonts.HelveticaBold),pdf.embedFont(StandardFonts.Helvetica),pdf.embedJpg(logoBytes())
+  ]);
+  const aus=ausschreibungVon(b);
+  let hintergrund=null;
+  try{
+    const bild=aus?.originalPdf?(await pdfAusschreibungsHintergrund(dataUrlBytes(aus.originalPdf)))?.d:aus?.nachbau?.[0]?.hg;
+    if(bild)hintergrund=await (bild.startsWith("data:image/png;")?pdf.embedPng(bild):pdf.embedJpg(bild))
+  }catch(error){console.warn("Ausschreibungshintergrund konnte nicht gelesen werden.",error)}
+
+  const breite=595.28,hoehe=841.89,mitte=breite/2;
+  const farbe=hex=>rgb(...hex.match(/../g).map(teil=>parseInt(teil,16)/255));
+  const dunkel=farbe("163638"),petrol=farbe("006A72"),gold=farbe("A07842"),linie=farbe("B5CAC5"),hell=farbe("D7E2DF"),grau=farbe("536A68");
+  const zeichen=new Map([name,veranstaltung,details].map(schrift=>[schrift,new Set(schrift.getCharacterSet())]));
+  const datum=urkundenDatum(b);
+
+  function bildMittig(seite,bild,maxBreite,maxHoehe,y,opacity){
+    const {width,height}=bild.scaleToFit(maxBreite,maxHoehe);
+    seite.drawImage(bild,{x:mitte-width/2,y:y-height/2,width,height,opacity})
+  }
+  function textMittig(seite,text,y,font,size,color,x=mitte){
+    seite.drawText(text,{x:x-font.widthOfTextAtSize(text,size)/2,y,font,size,color})
+  }
+  async function beschriftung(seite,text,y,font,groesse,ton){
+    const wert=String(text).normalize("NFC").replace(/\s+/g," ").trim();
+    if(!wert)return;
+    const maxBreite=460;
+    if([...wert].every(ch=>zeichen.get(font).has(ch.codePointAt(0)))){
+      const size=Math.min(groesse,maxBreite/font.widthOfTextAtSize(wert,1));
+      textMittig(seite,wert,y,font,size,ton);
+      return
+    }
+    // Ersatz für Schriftzeichen außerhalb der eingebauten PDF-Schriften.
+    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),skala=3,pixelGroesse=groesse*skala;
+    const cssFont=size=>`${font===details?"":"bold "}${size}px ${font===name?"serif":"sans-serif"}`;
+    ctx.font=cssFont(pixelGroesse);
+    const size=pixelGroesse*Math.min(1,maxBreite*skala/ctx.measureText(wert).width);
+    ctx.font=cssFont(size);
+    const mass=ctx.measureText(wert),abstand=Math.ceil(size*.25),oben=Math.ceil(mass.actualBoundingBoxAscent||size),unten=Math.ceil(mass.actualBoundingBoxDescent||size*.25);
+    canvas.width=Math.ceil(Math.max(mass.width,mass.actualBoundingBoxRight||0)+abstand*2);
+    canvas.height=oben+unten+abstand*2;
+    ctx.font=cssFont(size);
+    ctx.fillStyle=`rgb(${[ton.red,ton.green,ton.blue].map(v=>Math.round(v*255)).join(",")})`;
+    ctx.fillText(wert,abstand,oben+abstand);
+    const grafik=await pdf.embedPng(canvas.toDataURL("image/png"));
+    const width=canvas.width/skala,height=canvas.height/skala;
+    seite.drawImage(grafik,{x:mitte-width/2,y:y-(unten+abstand)/skala,width,height})
+  }
+
+  for(const eintrag of eintraege){
+    const seite=pdf.addPage([breite,hoehe]);
+    const linienzug=(x1,y1,x2,y2,color=gold,thickness=.7)=>seite.drawLine({start:{x:x1,y:y1},end:{x:x2,y:y2},color,thickness});
+    if(hintergrund)bildMittig(seite,hintergrund,breite,hoehe,hoehe/2,.27);
+    else bildMittig(seite,logo,488,488,412,.055);
+    seite.drawRectangle({x:29,y:29,width:breite-58,height:hoehe-58,borderColor:linie,borderWidth:.9});
+    seite.drawRectangle({x:36,y:36,width:breite-72,height:hoehe-72,borderColor:hell,borderWidth:.5});
+    for(const [x,dx] of [[29,1],[breite-29,-1]])for(const [y,dy] of [[29,1],[hoehe-29,-1]]){
+      linienzug(x,y,x+dx*23,y,petrol,1.7);
+      linienzug(x,y,x,y+dy*23,petrol,1.7)
+    }
+    bildMittig(seite,logo,103,103,741,1);
+    textMittig(seite,VEREIN.name.toUpperCase(),675,veranstaltung,10.5,petrol);
+    linienzug(mitte-89,645,mitte-10,645);linienzug(mitte+10,645,mitte+89,645);
+    seite.drawSvgPath("M 0 0 L 3 3 L 0 6 L -3 3 Z",{x:mitte,y:648,color:gold});
+    textMittig(seite,"URKUNDE",568,titel,57,dunkel);
+    seite.drawSvgPath("M 22 0 H 137 C 149 0 159 10 159 22 C 159 34 149 44 137 44 H 22 C 10 44 0 34 0 22 C 0 10 10 0 22 0 Z",
+      {x:mitte-79.5,y:527,color:farbe("FCF9F1"),borderColor:farbe("C4A575"),borderWidth:.65});
+    const medaille=mitte-47;
+    for(const size of [5.3,2.7])seite.drawCircle({x:medaille,y:508,size,borderColor:gold,borderWidth:1});
+    seite.drawSvgPath("M -4 0 L -6 7 L -2.5 5.3 L -.6 7 L 1.3 1.3 M 4 0 L 6 7 L 2.5 5.3 L .8 7",
+      {x:medaille,y:504,borderColor:gold,borderWidth:1});
+    textMittig(seite,`${eintrag.rang}. Platz`,497,name,24,dunkel,mitte+13);
+    await beschriftung(seite,eintrag.name,405,name,42,dunkel);
+    linienzug(mitte-120,371,mitte+120,371,linie,.75);
+    await beschriftung(seite,b.name,314,veranstaltung,17,petrol);
+    await beschriftung(seite,datum,285,details,13,grau);
+    const wertung=[eintrag.wertung,eintrag.kal?KAL[eintrag.kal]:""].filter(Boolean).join(" · ");
+    await beschriftung(seite,wertung,259,details,11,grau);
+    linienzug(mitte-18,110,mitte+18,110)
+  }
+  return new Blob([await pdf.save()],{type:"application/pdf"})
+}
+
+function urkundeDateiname(b,eintrag){
+  const teil=(text,laenge)=>[...String(text||"").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}-]+/gu,"_")]
+    .slice(0,laenge).join("").replace(/^_+|_+$/g,"");
+  return ["Urkunde",teil(eintrag.name,60)||"Schütze",teil(b.name,55),teil(eintrag.wertung,32),teil(eintrag.kal,10)].filter(Boolean).join("_")+".pdf"
+}
+
+async function zipUrkunden(b,eintraege){
+  const {PDFDocument}=await ladePdfLib();
+  const quelle=await PDFDocument.load(await (await pdfUrkunden(b,eintraege)).arrayBuffer(),{updateMetadata:false});
+  const dateien=[],dateinamen=new Set();
+  for(const [index,eintrag] of eintraege.entries()){
+    const basis=urkundeDateiname(b,eintrag);
+    let name=basis,nummer=2;
+    while(dateinamen.has(name.toLocaleLowerCase("de-AT"))){
+      name=basis.slice(0,-4)+"_"+nummer+".pdf";
+      nummer++;
+    }
+    dateinamen.add(name.toLocaleLowerCase("de-AT"));
+    const urkunde=await PDFDocument.create();
+    const [seite]=await urkunde.copyPages(quelle,[index]);
+    urkunde.addPage(seite);
+    urkunde.setTitle("Urkunde – "+eintrag.name+" – "+b.name);urkunde.setAuthor(VEREIN.name);
+    dateien.push({name,data:await urkunde.save()});
+  }
+  return zipStore(dateien,"application/zip")
+}
+
+async function urkundenAnbieten(button,b,eintraege,datei,sammel=false){
+  if(button.disabled||!eintraege.length)return;
+  button.disabled=true;
+  try{
+    const dokument=await (sammel?zipUrkunden(b,eintraege):pdfUrkunden(b,eintraege));
+    await anbieten(datei,dokument,dokument.type)
+  }catch(error){console.error(error);toast(sammel?"Die Urkunden konnten nicht erstellt werden.":"Die Urkunde konnte nicht erstellt werden.")}
+  finally{button.disabled=false}
+}
+
 function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung) – für Excel und PDF
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   const blocks=kals.map(k=>({k,L:listeDaten(b,mitKal?k:undefined)}));
@@ -2108,6 +2283,17 @@ function bind(){
   if(b){
     on("csvWertung","click",()=>anbieten(dateiname(b)+"_Wertung.csv",wertungCSV(b),"text/csv"));
     on("txtWertung","click",()=>kopieren(wertungText(b)));
+    onAll("[data-urkunde]","click",button=>{
+      const {urkunde,rang,wertung,kaliber:kal}=button.dataset,s=S.schuetzen[urkunde];
+      if(!s)return;
+      const eintrag=urkundeEintrag(s,Number(rang),wertung,kal);
+      return urkundenAnbieten(button,b,[eintrag],urkundeDateiname(b,eintrag))
+    });
+    on("urkundenTop5","click",event=>{
+      const button=event.currentTarget,kal=button.dataset.kaliber;
+      const datei=[dateiname(b),"Urkunden_Top5_je_Klasse",kal].filter(Boolean).join("_")+".zip";
+      return urkundenAnbieten(button,b,urkundenTop5(b,kal),datei,true)
+    });
     on("xlsxListe","click",()=>{try{const blob=excelListe(b);anbieten(dateiname(b)+"_Ergebnisliste.xlsx",blob,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
     on("xlsxAntritte","click",()=>{try{anbieten(dateiname(b)+"_Durchgaenge.xlsx",excelDurchgaenge(b),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
   on("csvAntritte","click",()=>{const l=["Datum;Durchgang;Stand;Nachname;Vorname;Verein;Klasse;Gesamt;X;"+(b.serien||[]).map(s=>s.label).join(";")+";Notiz"];
@@ -2506,7 +2692,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v9";
+const APP_VERSION="team-v10";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

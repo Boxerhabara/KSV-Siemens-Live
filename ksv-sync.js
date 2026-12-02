@@ -547,5 +547,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v9", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup };
+  return { version: "team-v10", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup };
 })();

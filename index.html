@@ -181,7 +181,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v23"></script>
+<script src="ksv-sync.js?v=team-v24"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -2049,7 +2049,7 @@ const PDF_STIL={ // aus den Excel-Stilen: gr, fett, fill, rand, mitte, unter, um
   0:{gr:9,frei:1},1:{gr:15,fett:1,frei:1},2:{gr:9,umbruch:1,frei:1},3:{gr:8.5,fett:1,fill:"0F9ED5",weiss:1,rand:1,umbruch:1},4:{gr:9,rand:1,umbruch:1},5:{gr:9,rand:1,mitte:1},
   6:{gr:9,rand:1,fill:"C8EDFB",umbruch:1},7:{gr:9,rand:1,fill:"C8EDFB",mitte:1},8:{gr:9,rand:1,mitte:1,unter:1},9:{gr:9,rand:1,mitte:1,unter:1,fill:"C8EDFB"},
   10:{gr:7.5,frei:1},11:{gr:11,fett:1,frei:1},12:{gr:8.5,fett:1,fill:"0F9ED5",weiss:1,rand:1,mitte:1,umbruch:1},13:{gr:11,fett:1,mitte:1},14:{gr:12,fett:1,umbruch:1,frei:1},15:{gr:9,fett:1,umbruch:1,frei:1}};
-function pdfDokument(b,blaetter,seitenVorher=0,hintergrund=null){
+function pdfDokument(b,blaetter,seitenVorher=0){
   const PW=595.28,PH=841.89,ML=40,MR=40,MT=78,BW=PW-ML-MR;
   const autor=b.leiter?pdfUmbruch("Autor: "+b.leiter,0,7.5,BW).filter(Boolean):[];
   const MB=62+Math.max(0,autor.length-1)*10;
@@ -2128,10 +2128,6 @@ function pdfDokument(b,blaetter,seitenVorher=0,hintergrund=null){
   const n=seiten.length+seitenVorher,heute=fmtD(today());
   seiten.forEach((o,i)=>{if(ausschreibungsSeiten.has(o))return;
     o.unshift(wasserzeichen);
-    if(hintergrund){
-      const faktor=Math.min(PW/hintergrund.w,PH/hintergrund.h),w=hintergrund.w*faktor,h=hintergrund.h*faktor;
-      o.unshift(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((PW-w)/2).toFixed(2)} ${((PH-h)/2).toFixed(2)} cm /${bildName(hintergrund.d)} Do Q`)
-    }
     o.push(`q 52 0 0 39 ${ML} ${PH-30-39} cm /Logo Do Q`);
     const kn=VEREIN.name;o.push(`BT /F2 12 Tf 0 0 0 rg ${((PW-pdfBreite(kn,1,12))/2).toFixed(2)} ${PH-46} Td ${pdfStr(kn)} Tj ET`);
     o.push(`0.5 w 0.6 0.6 0.6 RG ${ML} ${MB-14} m ${PW-MR} ${MB-14} l S`);
@@ -2170,11 +2166,8 @@ async function pdfListe(b){
   const original=aus?.originalPdf;
   if(original){
     const {PDFDocument}=await ladePdfLib(),bytes=dataUrlBytes(original);
-    const [quelle,hintergrund]=await Promise.all([
-      PDFDocument.load(bytes,{updateMetadata:false}),
-      pdfAusschreibungsHintergrund(bytes).catch(error=>{console.warn("Ausschreibungshintergrund konnte nicht gelesen werden.",error);return null})
-    ]);
-    const ergebnis=pdfDokument(b,[sh1,sh3],quelle.getPageCount(),hintergrund);
+    const quelle=await PDFDocument.load(bytes,{updateMetadata:false});
+    const ergebnis=pdfDokument(b,[sh1,sh3],quelle.getPageCount());
     const pdf=await PDFDocument.load(await ergebnis.arrayBuffer(),{updateMetadata:false});
     const seiten=await pdf.copyPages(quelle,quelle.getPageIndices());
     seiten.forEach((seite,index)=>pdf.insertPage(index,seite));
@@ -2885,7 +2878,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v23";
+const APP_VERSION="team-v24";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

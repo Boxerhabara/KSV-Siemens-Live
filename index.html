@@ -86,6 +86,8 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .tabs button:not([data-tab="einstellungen"]){margin-right:12px}
 @media (max-width:1000px){.tabs{gap:0}.tabs button{padding:9px 6px;font-size:14.5px}.tabs button:not([data-tab="einstellungen"]){margin-right:4px}.tabs button[data-tab="einstellungen"] .tabtxt{display:none}.tabzusatz{display:none}.tabs button[data-tab="einstellungen"] .tabico{margin-right:0;width:1.35em;height:1.35em}.tabico{margin-right:4px}}
 .tabico{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
+.urkunden-spalte,.namensaktion-spalte{text-align:center;width:1%;white-space:nowrap}
+.urkunden-spalte button+button{margin-left:5px}
 .tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .chip{font:inherit;font-size:14px;padding:9px 14px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -95,9 +97,10 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 @media (prefers-color-scheme:dark){.pill{color:#8fd6da}}
 .pill.w{background:var(--warnsoft);color:var(--warn)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.bw{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:var(--card);cursor:pointer}
-.bw:hover{border-color:var(--acc)}
-.bw h4{margin:0 0 4px;font-size:16px}
+.bw{font:inherit;color:var(--ink);text-align:left;border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:var(--card);cursor:pointer}
+.bw:hover,.bw:focus-visible{border-color:var(--acc)}
+.bw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bw .bw-titel{display:block;margin-bottom:4px;font-size:16px;font-weight:700}
 .series{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .series input{text-align:center;font-size:18px;font-variant-numeric:tabular-nums;padding:10px 4px}
 .series input.bad,input.shot.bad{border-color:var(--warn);background:var(--warnsoft);color:var(--warn);font-weight:700;outline-color:var(--warn)}
@@ -178,7 +181,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v10"></script>
+<script src="ksv-sync.js?v=team-v23"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -189,6 +192,7 @@ const UI={view:"bewerbe",bewerbId:null,tab:"wertung",filter:"gesamt",schuetzeEdi
 
 const ICO=(()=>{const w=d=>`<svg class="tabico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{
   urkunde:w('<path d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6M8 7h8M8 11h4"/><circle cx="17" cy="15" r="3"/><path d="m15 17-1 5 3-2 3 2-1-5"/>'),
+  senden:w('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'),
   pokal:w('<path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3.5 3.5 0 0 0 7.6 10M17 5h2.5v1.5A3.5 3.5 0 0 1 16.4 10"/><path d="M12 14v4M8 21h8M9.5 18h5"/>'),
   ziel:w('<circle cx="12" cy="12" r="8"/><line x1="12" y1="1.5" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="22.5" y2="12"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
   schuetze:w('<circle cx="7.5" cy="6.5" r="3.5"/><path d="M2.5 21v-2.5A5.5 5.5 0 0 1 8 13"/><path d="M14 11.2h7.5v2.6h-4.3l-.8 3.2h-2.4z" fill="currentColor" stroke-width="1.2"/>'),
@@ -219,7 +223,8 @@ const WERTUNG="Bester Durchgang zählt";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const today=()=>new Date().toISOString().slice(0,10);
+const datumWien=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"});
+const today=()=>datumWien.format(new Date());
 const fmtD=d=>d?d.split("-").reverse().join(".") : "";
 const num=v=>v==null||isNaN(v)?"–":String(Math.round(v*10)/10).replace(".",",");
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
@@ -238,6 +243,7 @@ const TEAM_PROJEKT={
   url:"https://qvdqjppoqjnrcfqpmjba.supabase.co",
   key:"sb_publishable_icyhHT0iz6wUcu7rKTiKcg_s0YilcAe"
 };
+const URKUNDEN_VERSAND_AKTIV=false;
 const TEAM=globalThis.KSVTeam?new KSVTeam.TeamSync({
   snapshot:()=>structuredClone({...S,konflikte:teamConflicts}),
   apply(daten){COLLS.forEach(k=>S[k]=daten[k]);teamConflicts=daten.konflikte;AENDERUNG++;render(true)},
@@ -309,14 +315,19 @@ const DATEI={h:null,meta:null,gespeichert:-1,laeuft:false,
         const ok=await new Promise(r=>{modal(`<p>Die Datei „${esc(this.h.name)}“ wurde seit deinem letzten Speichern <b>woanders geändert</b> (${new Date(f.lastModified).toLocaleString("de-AT")}), z. B. von einem anderen Gerät.</p><p>Überschreibst du sie, gehen diese Änderungen verloren. Tipp: vorher unter „Daten Import/Export → Erweitert“ zusammenführen.</p><div class="right"><button class="b g" id="cNo">Abbrechen</button><button class="b d" id="cYes">Trotzdem überschreiben</button></div>`,()=>{
           $("#cNo").onclick=()=>{closeModal();r(false)};$("#cYes").onclick=()=>{closeModal();r(true)};$("#modalroot .modal").addEventListener("mousedown",e=>{if(e.target.classList.contains("modal"))r(false)})})});
         if(!ok){this.status("⚠ Datei geändert",true);return false}}
-      const w=await this.h.createWritable();await w.write(this.inhalt());await w.close();
+      const stand=AENDERUNG,inhalt=this.inhalt();
+      const w=await this.h.createWritable();await w.write(inhalt);await w.close();
       let lm=Date.now();try{lm=(await this.h.getFile()).lastModified}catch(e){}
-      this.meta={zeit:new Date().toISOString(),lastModified:lm,name:this.h.name};await IDB.set("dateiMeta",this.meta);this.gespeichert=AENDERUNG;markGespeichert();this.status();try{localStorage.removeItem("ksv_handle_laden")}catch(e){}return true}
+      this.meta={zeit:new Date().toISOString(),lastModified:lm,name:this.h.name};await IDB.set("dateiMeta",this.meta);this.gespeichert=stand;if(AENDERUNG===stand)markGespeichert();this.status();try{localStorage.removeItem("ksv_handle_laden")}catch(e){}return true}
     catch(e){console.error(e);if(e&&e.name==="NotFoundError"){this.status("Datei fehlt",true);await this.vergessen();this.meta=null;try{await IDB.del("dateiMeta")}catch(x){}return "fehlt"}
       else{this.status("⚠ Fehler",true);if(interaktiv)toast("Speichern in die Datei fehlgeschlagen.")}return false}
     finally{this.laeuft=false}},
   async klick(){
-    if(!this.kannDatei()){anbieten("KSV_Datenbank.json",this.inhalt(),"application/json");markGespeichert();return} // iPad/iPhone/Tablet/Online: Teilen-Menü
+    if(!this.kannDatei()){
+      const stand=AENDERUNG;
+      if(await anbieten("KSV_Datenbank.json",this.inhalt(),"application/json")&&AENDERUNG===stand)markGespeichert();
+      return
+    }
     await this.holen();if(!this.h&&!(await this.waehlen()))return; // noch kein Speicherort → fragen
     let r=await this.schreiben(true);
     if(r==="fehlt"){toast("Die Datei gibt es dort nicht mehr – bitte Speicherort wählen.");if(!(await this.waehlen()))return;r=await this.schreiben(true)} // Datei gelöscht/verschoben → neu fragen
@@ -373,6 +384,29 @@ function pruefeDatei(data){
   const hatDaten=data&&["bewerbe","schuetzen","ergebnisse"].some(k=>data[k]&&typeof data[k]==="object");
   if(!data||(data.app&&data.app!=="ksv-bewerbe")||!hatDaten)throw new Error("keine KSV-Bewerbe-Datei");
 }
+function pruefeLokalesBackup(data){
+  pruefeDatei(data);
+  const sammlung=k=>{
+    const liste=data[k];
+    if(!liste||typeof liste!=="object")throw new Error("Unvollständiges Backup: "+k+" fehlt.");
+    const eintraege=Object.values(liste);
+    if(eintraege.some(o=>!o||typeof o!=="object"||typeof o.id!=="string"||!o.id.trim())||
+      new Set(eintraege.map(o=>o.id)).size!==eintraege.length)throw new Error("Ungültige Einträge im Backup: "+k+".");
+    return new Map(eintraege.map(o=>[o.id,o]))
+  };
+  const bewerbe=sammlung("bewerbe"),personen=sammlung("schuetzen"),ergebnisse=sammlung("ergebnisse");
+  if(data.geloescht!=null)sammlung("geloescht");
+  for(const bewerb of bewerbe.values()){
+    if(typeof bewerb.name!=="string"||!bewerb.name.trim()||!Array.isArray(bewerb.serien)||!bewerb.serien.length||
+      bewerb.serien.some(s=>!s||typeof s!=="object")||
+      (bewerb.teilnehmer!=null&&(!Array.isArray(bewerb.teilnehmer)||bewerb.teilnehmer.some(t=>!t||!personen.has(t.sid)))))
+      throw new Error("Ungültiger Bewerb oder fehlende Teilnehmerzuordnung im Backup.");
+  }
+  for(const r of ergebnisse.values()){
+    if(!bewerbe.has(r.bewerbId)||(r.sid&&!personen.has(r.sid))||!Array.isArray(r.serien))
+      throw new Error("Ein Ergebnis im Backup ist keinem gültigen Bewerb oder Schützen zugeordnet.");
+  }
+}
 let backupLaeuft=false;
 async function datenErsetzen(daten,sichern=false){
   if(TEAM.data||TEAM.accountBusy)throw new Error("Lokale Wiederherstellung ist nur ohne gemeinsame Datenbank verfügbar.");
@@ -413,7 +447,7 @@ async function datenErsetzen(daten,sichern=false){
   }
 }
 async function backupLaden(data){
-  pruefeDatei(data);
+  pruefeLokalesBackup(data);
   await datenErsetzen(data,true);
   try{localStorage.setItem("ksv_letztes_backup",JSON.stringify({zeit:new Date().toISOString(),von:data.geraet||"",datei:data.exportiert||""}))}catch(e){}
 }
@@ -497,20 +531,28 @@ function klasseVon(b,sid){
 }
 /* Serien-Eingabe: Summe ("47"), Summe + X ("47xx" = 47 Ringe, davon 2 X) oder Einzelschüsse ("x 10 9 9 8"). x = 10er-Treffer (Innenzehner). */
 function parseSerie(str,se,zehntel){
-  let s=String(str??"").trim().toLowerCase();if(!s)return {leer:true,ok:true};
+  let s=String(str??"").trim().toLowerCase().replace(/−/g,"-");if(!s)return {leer:true,ok:true};
   s=s.replace(/(\d),(\d)/g,"$1.$2");
   const maxR=Number(se.maxRing)||10,minR=Math.min(0,Number(se.minRing)||0),sch=Number(se.schuss)||5,mx=maxSerie(se),mn=minSerie(se);
-  const parts=s.split(/[\s,;+\/]+/).filter(Boolean);let v=0,x=0;
-  if(parts.length>1){
-    if(parts.length>sch)return {ok:false};
-    for(const p of parts){if(/^x+$/.test(p)){x+=p.length;v+=maxR*p.length}else if(/^f+$/.test(p)){}else if(/^-?\d+(\.\d+)?$/.test(p)&&+p<=maxR&&+p>=minR){v+=+p}else return {ok:false}}
+  const parts=s.split(/[\s,;+\/]+/).filter(Boolean),einzel=[];let v=0,x=0;
+  if(!parts.length)return {ok:false};
+  if(parts.length>1||/^[xf]+$/.test(parts[0])){
+    for(const p of parts){
+      if(/^[xf]+$/.test(p)){
+        for(const schuss of p){if(schuss==="x"){x++;v+=maxR}einzel.push(schuss.toUpperCase())}
+      }else if(/^-?\d+(\.\d+)?$/.test(p)&&+p<=maxR&&+p>=minR&&(zehntel||Number.isInteger(+p))){
+        v+=+p;einzel.push(String(+p))
+      }else return {ok:false};
+    }
+    if(einzel.length>sch)return {ok:false};
   }else{
     const m=parts[0].match(/^(x*)(-?\d+(?:\.\d+)?)?(x*)$/);if(!m)return {ok:false};
     x=m[1].length+m[3].length;v=m[2]!=null?+m[2]:maxR*x;
+    if(sch===1)einzel.push(x?"X":String(v));
   }
   v=Math.round(v*10)/10;
   const ok=v>=mn&&v<=mx&&x<=sch&&(minR<0||x*maxR<=v)&&(zehntel||Number.isInteger(v));
-  return {ok,v,x};
+  return {ok,v,x,schuss:ok&&einzel.length===sch?einzel.join(","):""};
 }
 function serText(v,x){return v==null||v===""?"":String(v).replace(".",",")+(x?"x".repeat(x):"")}
 function serAnzeige(v,x){return v==null||v===""?"·":num(v)+(x?`<sup style="color:var(--acc);font-weight:700">${x}x</sup>`:"")}
@@ -526,23 +568,59 @@ function serPaare(b){ // vom Ende her immer 2 Serien derselben Art (z. B. 20-s-S
 const REIHUNG_GK="Bei Ringgleichheit entscheidet laut FFWGK-Regel 8.2.1 die Summe der beiden letzten Serien, sind diese gleich, die beiden davor usw.";
 const REIHUNG_KK="Bei Ringgleichheit gilt für Kleinkaliber die ISSF-Regel 6.15.1: a) mehr Innenzehner, b) höhere Ringzahl der letzten 10 Schuss, dann der 10 Schuss davor usw., c) Schuss für Schuss ab dem letzten Schuss (ein Innenzehner schlägt einen Zehner). Ist danach alles gleich, gilt derselbe Rang (alphabetisch nach Familienname).";
 function reihungTexte(b){const k=kaliberListe(b);const l=[];if(k.some(x=>x!=="KK"))l.push((k.includes("KK")?"Großkaliber: ":"")+REIHUNG_GK);if(k.includes("KK"))l.push((k.some(x=>x!=="KK")?"Kleinkaliber: ":"")+REIHUNG_KK);return l}
-function issfBloecke(b){ // Serienindizes je 10-Schuss-Block, vom Ende her
-  const se=b.serien||[],l=[];let cur=[],n=0;for(let i=se.length-1;i>=0;i--){cur.push(i);n+=Number(se[i].schuss)||5;if(n>=10){l.push(cur);cur=[];n=0}}if(cur.length)l.push(cur);return l}
-function issfSchuesse(b,r){ // Einzelschüsse vom letzten zum ersten (X = 10,5 damit er die 10 schlägt); null wenn nicht vollständig erfasst
-  const out=[];const n=(b.serien||[]).length;for(let i=n-1;i>=0;i--){const t=(r.schuss||[])[i];if(!t)return null;
-    t.split(",").map(x=>x.trim().toLowerCase()).reverse().forEach(x=>out.push(x==="x"?10.5:x==="f"?0:(Number(x)||0)))}return out}
+function issfVektor(b,r){
+  const bloecke=[xSumme(r)],einzel=[];
+  let punkte=0,anzahl=0,vollstaendig=true;
+  const add=(wert,schusszahl)=>{
+    punkte+=wert;anzahl+=schusszahl;
+    if(anzahl===10){bloecke.push(Math.round(punkte*10)/10);punkte=0;anzahl=0}
+  };
+  for(let i=b.serien.length-1;i>=0;i--){
+    const serie=b.serien[i],zahl=Number(serie.schuss)||5,max=Number(serie.maxRing)||10;
+    const schuesse=r.schuss?.[i]?.split(",").map(v=>v.trim().toLowerCase().replace("−","-"));
+    if(schuesse?.length===zahl&&schuesse.every(v=>v==="x"||v==="f"||(v!==""&&Number.isFinite(Number(v))))){
+      for(const schuss of schuesse.reverse()){
+        const wert=schuss==="x"?max:schuss==="f"?0:Number(schuss);
+        add(wert,1);einzel.push(wert+(schuss==="x"?.5:0));
+      }
+    }else{
+      // Alte Serien ohne einzelne Schüsse sind nur bei vollständig enthaltenen Serien vergleichbar.
+      if(anzahl+zahl>10)return bloecke;
+      vollstaendig=false;
+      add(Number(r.serien[i])||0,zahl);
+    }
+  }
+  if(anzahl)bloecke.push(Math.round(punkte*10)/10);
+  return vollstaendig?[...bloecke,...einzel]:bloecke;
+}
 function istISSF(r){return (r&&r.kal)==="KK"}
 function trefferVektor(b,r){const v=r.serien||[];
-  if(istISSF(r))return [xSumme(r),...issfBloecke(b).map(bl=>Math.round(bl.reduce((a,i)=>a+(Number(v[i])||0),0)*10)/10),...(issfSchuesse(b,r)||[])];
+  if(istISSF(r))return issfVektor(b,r);
   return serPaare(b).map(p=>Math.round(p.reduce((a,i)=>a+(Number(v[i])||0),0)*10)/10)}
+function wertungsVektoren(b,ergebnisse){
+  const vektoren=new Map(ergebnisse.map(r=>[r,trefferVektor(b,r)]));
+  const vergleichbar=new Map();
+  for(const r of ergebnisse){
+    if(!istISSF(r))continue;
+    const vektor=vektoren.get(r),gruppe=JSON.stringify([r.total,vektor[0]]);
+    vergleichbar.set(gruppe,Math.min(vergleichbar.get(gruppe)??vektor.length,vektor.length));
+  }
+  // Bei gleichem Ergebnis nur Kriterien verwenden, die für alle Betroffenen verfügbar sind.
+  for(const r of ergebnisse){
+    if(!istISSF(r))continue;
+    const vektor=vektoren.get(r);
+    vektor.length=vergleichbar.get(JSON.stringify([r.total,vektor[0]]));
+  }
+  return vektoren;
+}
 function vektorCmp(a,b){const n=Math.max(a.length,b.length);for(let i=0;i<n;i++){const d=(b[i]||0)-(a[i]||0);if(d)return d}return 0}
 function vektorText(b,a,o,kk){ // Anmerkung: was bei Ringgleichheit entschieden hat
-  if(kk){const B=issfBloecke(b),se=b.serien||[],N=se.reduce((s,x)=>s+(Number(x.schuss)||5),0),n=Math.max(a.length,o.length);
+  if(kk){const N=(b.serien||[]).reduce((s,x)=>s+(Number(x.schuss)||5),0),bloecke=Math.ceil(N/10),n=Math.max(a.length,o.length);
     for(let i=0;i<n;i++){const d=(a[i]||0)-(o[i]||0);if(!d)continue;const w=d>0?"Besser":"Schlechter",z=v=>v===10.5?"X":num(v||0);
       if(i===0)return (d>0?"Mehr":"Weniger")+" Innenzehner ("+num(a[0]||0)+" : "+num(o[0]||0)+")";
-      if(i<=B.length){const bl=B[i-1],sh=bl.reduce((s,k)=>s+(Number(se[k].schuss)||5),0),bis=bl.reduce((s,k)=>Math.max(s,se.slice(0,k+1).reduce((t,x)=>t+(Number(x.schuss)||5),0)),0);
-        return w+" in Schuss "+(bis-sh+1)+"–"+bis+" ("+num(a[i]||0)+" : "+num(o[i]||0)+")"}
-      return w+" im "+(N-(i-B.length-1))+". Schuss ("+z(a[i])+" : "+z(o[i])+")"}
+      if(i<=bloecke){const bis=N-(i-1)*10;
+        return w+" in Schuss "+Math.max(1,bis-9)+"–"+bis+" ("+num(a[i]||0)+" : "+num(o[i]||0)+")"}
+      return w+" im "+(N-(i-bloecke-1))+". Schuss ("+z(a[i])+" : "+z(o[i])+")"}
     return "Gleichstand"}
   const P=serPaare(b),n=Math.max(a.length,o.length);
   for(let i=0;i<n;i++){const d=(a[i]||0)-(o[i]||0);if(d){const nm=(P[i]||[]).map(k=>k+1).join("+");return (d>0?"Besser":"Schlechter")+" in Serie "+nm+" ("+num(a[i]||0)+" : "+num(o[i]||0)+")"}}return "Gleichstand";
@@ -554,17 +632,20 @@ function kaliberListe(b){ // vorkommende Kaliber bei vollständigen Ergebnissen;
   const l=["GK","KK"].filter(k=>fest.includes(k)||vor.has(k));if(vor.has(""))l.push("");return l.length?l:[""];
 }
 function kaliberErlaubt(b){return b.kaliber&&b.kaliber.length?["GK","KK"].filter(k=>b.kaliber.includes(k)):["GK","KK"]}
-function auswertung(b,kal){
-  const erg=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&(kal===undefined||(r.kal||"")===kal));
+function wertbareErgebnisse(b,kal){
+  return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&(kal===undefined||(r.kal||"")===kal)
+    &&r.sid&&S.schuetzen[r.sid]&&komplett(b,r));
+}
+function auswertung(b,kal,erg=wertbareErgebnisse(b,kal),vektoren=wertungsVektoren(b,erg)){
   const per={};
-  erg.forEach(r=>{if(r.sid&&S.schuetzen[r.sid]&&komplett(b,r))(per[r.sid]=per[r.sid]||[]).push(r)});
+  erg.forEach(r=>(per[r.sid]=per[r.sid]||[]).push(r));
   const rows=[];
   Object.keys(per).forEach(sid=>{
     const list=per[sid];
-    const [best]=list.sort((x,y)=>y.total-x.total||vektorCmp(trefferVektor(b,x),trefferVektor(b,y))||
+    const [best]=list.sort((x,y)=>y.total-x.total||vektorCmp(vektoren.get(x),vektoren.get(y))||
       (x.datum||"").localeCompare(y.datum||"")||(x.erstellt||"").localeCompare(y.erstellt||""));
     const s=S.schuetzen[sid];
-    rows.push({sid,s,wert:best.total,tb:best.serien,serienXs:best.xs||[],xs:xSumme(best),tv:trefferVektor(b,best),
+    rows.push({sid,s,wert:best.total,tb:best.serien,serienXs:best.xs||[],xs:xSumme(best),tv:vektoren.get(best),
       antritte:list.length,klasse:klasseVon(b,sid),geschlecht:s?s.geschlecht:"m",gast:!!(teilnahme(b,sid)||{}).gast,kal:best.kal||""});
   });
   rows.sort((x,y)=>y.wert-x.wert||vektorCmp(x.tv,y.tv)||sName(x.s).localeCompare(sName(y.s)));
@@ -586,6 +667,10 @@ function urkundenTop5(b,kal){
 }
 function urkundeEintrag(s,rang,wertung,kal){
   return {name:[s.vorname,s.nachname].filter(Boolean).join(" ").trim(),rang,wertung,kal}
+}
+function gueltigeUrkundenEmail(email){
+  return typeof email==="string"&&email.length<=254&&!/\s/.test(email)&&
+    /^[a-z\d.!#$%&'*+/=?^_`{|}~-]+@[a-z\d](?:[a-z\d.-]*[a-z\d])?\.[a-z\d]+$/i.test(email)
 }
 
 /* ================= Rendering ================= */
@@ -638,8 +723,14 @@ function wachLos(){try{wachLock&&wachLock.release()}catch(e){}wachLock=null}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wachHalten()});
 document.addEventListener("pointerdown",()=>{if(!wachLock)wachHalten()},{passive:true});
 /* ================= Stoppuhr ================= */
-const UHR={modus:"stopp",laeuft:false,start:0,basis:0,dauer:150000,fertig:false,timer:null,bid:null};
-(()=>{try{const s=JSON.parse(localStorage.getItem("ksv_uhr_sound")||"null");UHR.sStart=s?!!s.start:false;UHR.sEnde=s?!!s.ende:true;UHR.ipsc=s?!!s.ipsc:false}catch(e){UHR.sStart=false;UHR.sEnde=true;UHR.ipsc=false}})();
+const UHR={modus:"stopp",laeuft:false,start:0,basis:0,dauer:150000,fertig:false,timer:null,bid:null,
+  sStart:false,sEnde:false,ipsc:false};
+try{
+  const sound=JSON.parse(localStorage.getItem("ksv_uhr_sound")||"null");
+  UHR.sStart=!!sound?.start;
+  UHR.sEnde=!!sound?.ende;
+  UHR.ipsc=!!sound?.ipsc;
+}catch(e){}
 function uhrSoundSpeichern(){try{localStorage.setItem("ksv_uhr_sound",JSON.stringify({start:UHR.sStart,ende:UHR.sEnde,ipsc:UHR.ipsc}))}catch(e){}}
 function uhrZeit(){return UHR.basis+(UHR.laeuft?Date.now()-UHR.start:0)}
 function uhrText(ms,zehntel){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,z=Math.floor(ms/100)%10;return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}${zehntel?`<span class="uhrz">,${z}</span>`:""}`}
@@ -752,12 +843,12 @@ function vBewerbe(){
   const aktiv=list.filter(b=>b.status!=="abgeschlossen"),alt=list.filter(b=>b.status==="abgeschlossen");
   const card=b=>{
     const n=(b.teilnehmer||[]).length;
-    const dgs=durchgaenge(b).length+Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!r.dg).length;
-    return `<div class="bw" data-open="${b.id}"><h4>${esc(b.name)}</h4>
-    <div class="small muted">${esc(PROGRAMME[b.programm]?.name||"Freies Programm")}</div>
-    <div class="small" style="margin-top:6px">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}</div>
-    <div class="flex" style="margin-top:8px"><span class="pill">${n} Teilnehmer</span><span class="pill">${dgs} ${dgs===1?"Durchgang":"Durchgänge"}</span>
-    ${b.umlauf?'<span class="pill">Umlaufbewerb</span>':""}${b.status==="abgeschlossen"?'<span class="pill w">abgeschlossen</span>':""}</div></div>`};
+    const dgs=durchgangAnzahl(b);
+    return `<button type="button" class="bw" data-open="${esc(b.id)}"><span class="bw-titel">${esc(b.name)}</span>
+    <span class="small muted">${esc(PROGRAMME[b.programm]?.name||"Freies Programm")}</span>
+    <span class="small" style="display:block;margin-top:6px">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}</span>
+    <span class="flex" style="margin-top:8px"><span class="pill">${n} Teilnehmer</span><span class="pill">${dgs} ${dgs===1?"Durchgang":"Durchgänge"}</span>
+    ${b.umlauf?'<span class="pill">Umlaufbewerb</span>':""}${b.status==="abgeschlossen"?'<span class="pill w">abgeschlossen</span>':""}</span></button>`};
   return `<div class="flex"><h2 class="sp">Bewerbe</h2><button class="b" id="neuBewerb">+ Neuer Bewerb</button></div>
   ${list.length?"":`<div class="card info">Noch keine Bewerbe angelegt. Lege mit „+ Neuer Bewerb“ den ersten an – z. B. einen Umlaufbewerb über mehrere Monate.</div>`}
   ${aktiv.length?`<div class="grid">${aktiv.map(card).join("")}</div>`:""}
@@ -766,7 +857,7 @@ function vBewerbe(){
 
 function vBewerb(){
   const b=S.bewerbe[UI.bewerbId];
-  const tabs=[["wertung",ICO.pokal+"Rangliste"],["erfassung",ICO.ziel+"Trefferaufnahme"],["teilnehmer",`${ICO.schuetze}Aufstellung (${(b.teilnehmer||[]).length})`],["antritte",`${ICO.liste}Überblick (${durchgaenge(b).filter(d=>d.fertig).length})`],["stoppuhr",ICO.uhr+"Stoppuhr"],["einstellungen",ICO.zahnrad]];
+  const tabs=[["wertung",ICO.pokal+"Rangliste"],["erfassung",ICO.ziel+"Trefferaufnahme"],["teilnehmer",`${ICO.schuetze}Aufstellung (${(b.teilnehmer||[]).length})`],["antritte",`${ICO.liste}Überblick (${durchgangAnzahl(b,true)})`],["stoppuhr",ICO.uhr+"Stoppuhr"],["einstellungen",ICO.zahnrad]];
   let body="";
   if(UI.tab==="wertung")body=vWertung(b);
   else if(UI.tab==="erfassung")body=vErfassung(b);
@@ -804,19 +895,28 @@ function vWertung(b){
   if(!filters.some(f=>f[0]===UI.filter))UI.filter="gesamt";
   let html=offenHinweis+kalChips+`<div class="flex">
     <div class="chips sp">${filters.map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}</div>
-    <button type="button" class="b g" id="urkundenTop5"${mitKal?` data-kaliber="${esc(UI.kal)}" title="Für alle Klassen im gewählten Kaliber"`:''}>${ICO.urkunde}Urkunden Top 5 je Klasse</button></div>`;
+    <button type="button" class="b g" id="urkundenTop5"${mitKal?` data-kaliber="${esc(UI.kal)}" title="Für alle Klassen im gewählten Kaliber"`:''}>${ICO.urkunde}Urkunden Top 5 je Klasse</button>
+    ${UI.filter==="gesamt"?`<button type="button" class="b g" id="urkundenGesamtZip"${mitKal?` data-kaliber="${esc(UI.kal)}"`:""}>${ICO.urkunde}Alle Urkunden</button>`:""}</div>`;
   const tbl=(rows,titel,hinweis)=>{
     return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">${mitKal?esc(UI.kal||"–")+" · ":""}${esc(titel)}</h3><span class="small muted">${rows.length} Starter</span></div>${hinweis||""}
-    <div class="tw"><table><thead><tr><th>Rang</th><th>Name</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
-    ${rows.map(r=>`<tr><td><span class="rank r${r.rang<=3?r.rang:""}">${r.rang}</span></td>
-      <td><div class="flex"><b>${esc(sName(r.s))}</b><button type="button" class="b g sm"
+    <div class="tw"><table><thead><tr><th>Rang</th><th>Name</th><th class="urkunden-spalte">Urkunde</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
+    ${rows.map(r=>{
+      const sendenAktiv=URKUNDEN_VERSAND_AKTIV&&gueltigeUrkundenEmail(r.s?.email);
+      const sendenHinweis=sendenAktiv?`An ${esc(r.s.email)} senden`:
+        URKUNDEN_VERSAND_AKTIV?"Keine gültige E-Mail-Adresse hinterlegt":"E-Mail-Versand noch nicht freigegeben";
+      return `<tr><td><span class="rank r${r.rang<=3?r.rang:""}">${r.rang}</span></td>
+      <td><b>${esc(sName(r.s))}</b></td>
+      <td class="urkunden-spalte"><button type="button" class="b g sm"
         data-urkunde="${esc(r.sid)}" data-rang="${r.rang}" data-wertung="${esc(titel)}" data-kaliber="${esc(r.kal)}"
-        aria-label="Urkunde für ${esc(sName(r.s))}">${ICO.urkunde}Urkunde</button></div></td>
+        aria-label="Urkunde für ${esc(sName(r.s))}">${ICO.urkunde}Urkunde</button><button type="button" class="b g sm"${sendenAktiv?"":" disabled"}
+        data-urkunde-senden="${esc(r.sid)}" data-rang="${r.rang}" data-wertung="${esc(titel)}" data-kaliber="${esc(r.kal)}"
+        title="${sendenHinweis}" aria-label="Urkunde an ${esc(sName(r.s))} senden">${ICO.senden}Senden</button></td>
       <td>${esc(r.s?.verein||"")}</td><td><span class="pill">${KLASSEN[r.klasse]}</span></td>
       <td class="n">${r.antritte}</td>
       <td class="n"><b style="font-size:16px">${num(r.wert)}</b></td>
       <td class="n">${r.xs||0}</td>
-      <td class="ser-small">${r.tb.map((v,i)=>serAnzeige(v,r.serienXs[i])).join(" · ")}</td></tr>`).join("")}
+      <td class="ser-small">${r.tb.map((v,i)=>serAnzeige(v,r.serienXs[i])).join(" · ")}</td></tr>`
+    }).join("")}
     </tbody></table></div></div>`};
   const wertbar=rows=>{
     const n=rows.filter(r=>!r.gast).length, v=new Set(rows.filter(r=>!r.gast).map(r=>(r.s?.verein||"").trim().toLowerCase())).size;
@@ -844,6 +944,10 @@ function durchgaenge(b){
     .sort((x,y)=>x.start.localeCompare(y.start)).map((d,i)=>({...d,nr:i+1})).reverse(); // Nr. fortlaufend nach Startzeit
 }
 function dgTitel(b,nr){return `Durchgang ${nr} – ${esc(b.name)}`}
+function durchgangAnzahl(b,nurFertig=false){
+  return durchgaenge(b).filter(d=>!nurFertig||d.fertig).length+
+    Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!r.dg&&(!nurFertig||komplett(b,r))).length;
+}
 function dgNr(b,id){const d=durchgaenge(b).find(x=>x.id===id);return d?d.nr:null
 }
 function naechsteSerie(b,rows){const n=(b.serien||[]).length;for(let i=0;i<n;i++)if(rows.some(r=>r.serien[i]==null||r.serien[i]===""))return i;return n-1}
@@ -895,7 +999,7 @@ function vDurchgang(b){
   <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th><th></th></tr></thead><tbody>
   ${dg.rows.map((r,ix)=>{const vorher=r.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(r.xs||[])[i])).join(" ");
     return `<tr><td style="font-size:20px;font-weight:700">${esc(r.stand||"–")}</td>
-    <td>${namensZelle(b,r)}</td>
+    ${namensZellen(b,r)}
     <td style="white-space:nowrap;width:1%"><div style="display:flex;flex-direction:row;gap:3px">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${r.id}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
     <td class="ser-small dg-bisher">${vorher}</td>
     <td><div class="flex" style="gap:4px;flex-wrap:nowrap">${(()=>{const sch=Number(b.serien[si].schuss)||5;const alt=String((r.schuss||[])[si]||"").split(",");
@@ -950,10 +1054,17 @@ function vKomplett(b){
 }
 
 function ohneNamen(b){return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!(r.sid&&S.schuetzen[r.sid]))}
-function namensZelle(b,r){
-  const hat=r.sid&&S.schuetzen[r.sid];
-  if(hat&&UI.nameEdit!==r.id)return `<b>${esc(sName(S.schuetzen[r.sid]))}</b> <button class="b g sm" data-namechg="${r.id}" title="Namen ändern">ändern</button>`;
-  return namensAuswahl(b,r)+(hat?` <button class="b g sm" data-namecancel="1">Abbrechen</button><div class="small muted">bisher: ${esc(sName(S.schuetzen[r.sid]))}</div>`:"");
+function namensZellen(b,r,mitAktionsspalte=false){
+  const person=r.sid&&S.schuetzen[r.sid];
+  let inhalt,aendern="";
+  if(person&&UI.nameEdit!==r.id){
+    inhalt=`<b>${esc(sName(person))}</b>`;
+    aendern=`<button class="b g sm" data-namechg="${esc(r.id)}" title="Namen ändern">ändern</button>`;
+  }else{
+    inhalt=namensAuswahl(b,r)+(person?` <button class="b g sm" data-namecancel="1">Abbrechen</button><div class="small muted">bisher: ${esc(sName(person))}</div>`:"");
+  }
+  if(mitAktionsspalte)return `<td>${inhalt}</td><td class="namensaktion-spalte">${aendern}</td>`;
+  return `<td>${inhalt}${aendern?" "+aendern:""}</td>`;
 }
 function belegtImDurchgang(r){ // sid -> Stand anderer Zeilen desselben Durchgangs
   const m={};if(!r||!r.dg)return m;
@@ -989,10 +1100,10 @@ function antrittErlaubt(b,sid,ergebnis){
   toast(`${sName(S.schuetzen[sid])} hat die Höchstzahl von ${limit} ${limit===1?"Durchgang":"Durchgängen"} erreicht.`);
   return false
 }
-function tblAntritte(b,list){
+function tblAntritte(b,list,mitNamensaktion=false){
   list=[...list].sort((x,y)=>(y.datum||"").localeCompare(x.datum||"")||(y.erstellt||"").localeCompare(x.erstellt||""));
-  return `<div class="tw"><table><thead><tr><th>Datum</th><th>Durchgang</th><th>Stand</th><th>Kal.</th><th>Name</th><th>Serien</th><th class="n">Gesamt</th><th>Notiz</th><th></th></tr></thead><tbody>
-  ${list.map(r=>`<tr><td>${fmtD(r.datum)}</td><td>${r.dg?(dgNr(b,r.dg)||"–"):"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${r.kal}</span>`:"–"}</td><td>${namensZelle(b,r)}</td><td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
+  return `<div class="tw"><table><thead><tr><th>Datum</th><th>Durchgang</th><th>Stand</th><th>Kal.</th><th>Name</th>${mitNamensaktion?'<th scope="col" class="namensaktion-spalte">Name ändern</th>':""}<th>Serien</th><th class="n">Gesamt</th><th>Notiz</th><th></th></tr></thead><tbody>
+  ${list.map(r=>`<tr><td>${fmtD(r.datum)}</td><td>${r.dg?(dgNr(b,r.dg)||"–"):"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${r.kal}</span>`:"–"}</td>${namensZellen(b,r,mitNamensaktion)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
   <td class="n"><b>${num(summe(r))}</b>${xSumme(r)?` <span class="small" style="color:var(--acc)">${xSumme(r)}x</span>`:""}${komplett(b,r)?"":`<div><span class="pill w">läuft ${r.serien.filter(v=>v!=null&&v!=="").length}/${b.serien.length}</span></div>`}</td><td class="small">${esc(r.notiz||"")}</td>
   <td class="n" style="white-space:nowrap"><button class="b g sm" data-editerg="${r.id}">Bearbeiten</button> <button class="b d sm" data-delerg="${r.id}">Löschen</button></td></tr>`).join("")}
   </tbody></table></div>`;
@@ -1001,7 +1112,7 @@ function tblAntritte(b,list){
 function vAntritte(b){
   const list=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id);
   if(!list.length)return `<div class="card info">Noch keine Durchgänge.</div>`;
-  return `<div class="card">${tblAntritte(b,list)}</div><div class="right"><button class="b" id="xlsxAntritte">📊 Durchgänge als Excel</button><button class="b g" id="csvAntritte">Durchgänge als CSV</button></div>`;
+  return `<div class="card">${tblAntritte(b,list,true)}</div><div class="right"><button class="b" id="xlsxAntritte">📊 Durchgänge als Excel</button><button class="b g" id="csvAntritte">Durchgänge als CSV</button></div>`;
 }
 function excelDurchgaenge(b){
   const ser=b.serien||[],n=ser.length,dgs=durchgaenge(b).slice().reverse(); // Durchgang 1 zuerst
@@ -1132,14 +1243,34 @@ function bindZeitplan(b){
     planSpeichern(b,pl=>{const p=pl.find(x=>x.id===pid);if(!p)return;if(p.staende.some(s=>s.stand===v)){toast("Stand "+v+" gibt es hier schon.");return}p.staende.push({stand:v,sid:""});p.staende.sort((x,y)=>(Number(x.stand)||999)-(Number(y.stand)||999))});clearDirty()});
   onAll("[data-plandel]","click",e=>{const pid=e.dataset.plandel;bestaetigen("Diese Startzeit aus der Aufstellung löschen? (Ein bereits gestarteter Durchgang bleibt erhalten.)",()=>planSpeichern(b,pl=>{const i=pl.findIndex(x=>x.id===pid);if(i>=0)pl.splice(i,1)}),"Ja, löschen")});
   onAll("[data-planoeffnen]","click",e=>{UI.tab="erfassung";UI.dg=e.dataset.planoeffnen;UI.dgSerie=0;render();window.scrollTo(0,0)});
-  onAll("[data-planstart]","click",e=>{const cur=S.bewerbe[b.id],p=(cur.plan||[]).find(x=>x.id===e.dataset.planstart);if(!p)return;
-    const datum=p.datum||today();if((cur.start&&datum<cur.start)||(cur.ende&&datum>cur.ende)){toast("Das Datum dieser Startzeit liegt außerhalb des Bewerbszeitraums.");return}
-    const go=()=>{const dgid=uid(),now=new Date().toISOString(),n=cur.serien.length,ka=kaliberErlaubt(cur);
-      const ab=new Set();p.staende.forEach((s,i)=>{const sid=s.sid&&!ab.has(s.sid)&&teilnahme(cur,s.sid)?s.sid:"";if(sid)ab.add(sid);
-        const kal=s.kal&&ka.includes(s.kal)?s.kal:(ka.length===1?ka[0]:"");
-        put("ergebnisse",{id:dgid+"-"+i,bewerbId:cur.id,sid,stand:s.stand,dg:dgid,datum,serien:Array(n).fill(null),total:0,notiz:s.notiz||"",erstellt:now,...(kal?{kal}:{})})});
-      planSpeichern(cur,pl=>{const q=pl.find(x=>x.id===p.id);if(q)q.dg=dgid});
-      UI.tab="erfassung";UI.dg=dgid;UI.dgSerie=0;render();window.scrollTo(0,0);toast("Durchgang gestartet – Namen sind schon eingetragen.")};
+  onAll("[data-planstart]","click",e=>{const pid=e.dataset.planstart,p=S.bewerbe[b.id]?.plan?.find(x=>x.id===pid);if(!p)return;
+    const go=()=>{
+      const cur=S.bewerbe[b.id],slot=cur?.plan?.find(x=>x.id===pid);
+      if(!slot)return;
+      const oeffnen=dg=>{UI.tab="erfassung";UI.dg=dg;UI.dgSerie=0;render();window.scrollTo(0,0)};
+      if(slot.dg&&durchgaenge(cur).some(d=>d.id===slot.dg)){oeffnen(slot.dg);return}
+      const datum=slot.datum||today();
+      if(planAusserhalb(cur,datum)){toast("Das Datum dieser Startzeit liegt außerhalb des Bewerbszeitraums.");return}
+      const gemeldet=slot.staende.filter(s=>s.sid);
+      if(gemeldet.some(s=>!S.schuetzen[s.sid]||!teilnahme(cur,s.sid))){toast("Bitte ungültige Zuordnungen in der Aufstellung korrigieren.");return}
+      if(new Set(gemeldet.map(s=>s.sid)).size!==gemeldet.length){toast("Eine Person ist in dieser Startzeit mehrfach eingeteilt.");return}
+      if(gemeldet.some(s=>!antrittErlaubt(cur,s.sid)))return;
+
+      // Dieselbe Startzeit und derselbe Stand erhalten auch offline dieselben IDs.
+      const dgid=slot.dg?"plan-neu-"+slot.dg:"plan-"+cur.id+"-"+slot.id;
+      const now=new Date().toISOString(),n=cur.serien.length,ka=kaliberErlaubt(cur);
+      const vorher=batch;batch=true;
+      try{
+        for(const s of slot.staende){
+          const standId=Array.from(String(s.stand),zeichen=>zeichen.codePointAt(0).toString(16)).join("-");
+          const kal=s.kal&&ka.includes(s.kal)?s.kal:(ka.length===1?ka[0]:"");
+          put("ergebnisse",{id:dgid+"-s-"+standId,bewerbId:cur.id,sid:s.sid||"",stand:s.stand,dg:dgid,
+            datum,serien:Array(n).fill(null),total:0,notiz:s.notiz||"",erstellt:now,...(kal?{kal}:{})});
+        }
+        planSpeichern(cur,pl=>{pl.find(x=>x.id===pid).dg=dgid});
+      }finally{batch=vorher}
+      saveLocal();oeffnen(dgid);toast("Durchgang gestartet – Namen sind schon eingetragen.")
+    };
     const frei=p.staende.filter(s=>!s.sid).length;
     if(frei)bestaetigen(`${frei} Stand/Stände dieser Startzeit sind noch frei. Trotzdem starten? (Freie Stände kannst du in der Trefferaufnahme noch belegen oder entfernen.)`,go,"Ja, starten");else go()});
   on("planXlsx","click",()=>{try{anbieten(`KSV_Aufstellung_${(b.name||"Bewerb").replace(/[^\wäöüÄÖÜß-]+/g,"_")}.xlsx`,planExcel(S.bewerbe[b.id]),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(x){console.error(x);toast("Excel-Export fehlgeschlagen.")}});
@@ -1178,6 +1309,8 @@ function vTeilnehmer(b){
 function vBewerbForm(b){
   const n=!b;b=b||{name:"",programm:"frei",start:today(),ende:"",modus:"best",bestN:2,maxAntritte:"",umlauf:false,zehntel:false,interFallback:false,minHinweis:false,s4:false,waffg:false,status:"offen",serien:Array.from({length:4},(_,i)=>({label:"Serie "+(i+1),schuss:5,maxRing:10})),jahr:""};
   const ser=b.serien||[];
+  const fixiert=Object.values(S.ergebnisse).some(r=>r.bewerbId===b.id);
+  const gesperrt=fixiert?" disabled":"";
   return `<div class="card"><h3 style="margin-top:0">${n?"Neuer Bewerb":"Einstellungen"}</h3>
   <div class="row"><div style="flex:2 1 300px"><label>Name des Bewerbs</label><input id="fName" value="${esc(b.name)}" placeholder="z. B. KSV Herbst-Umlaufbewerb 2026"></div>
   <div><label>Status</label><select id="fStatus"><option value="offen" ${b.status!=="abgeschlossen"?"selected":""}>offen</option><option value="abgeschlossen" ${b.status==="abgeschlossen"?"selected":""}>abgeschlossen</option></select></div></div>
@@ -1192,15 +1325,16 @@ function vBewerbForm(b){
   <div id="fAusVorschau" class="small" style="display:none;margin-top:6px;max-height:170px;overflow:auto;white-space:pre-wrap;background:#fff;border:1px solid #d7dde0;border-radius:8px;padding:8px 10px"></div>
   <p class="small muted" style="margin:4px 0 0">Excel: Der Text erscheint im Blatt „Ausschreibung“. PDF: Die Originalseiten stehen vor der Ergebnisliste. Separat gezeichnete Hintergrundgrafiken der ersten Seite erscheinen auch auf den Ergebnisseiten.</p></div>
 
-  <div class="row" style="margin-top:10px"><div style="flex:2 1 300px"><label>Programm</label><select id="fProg">${Object.entries(PROGRAMME).map(([k,p])=>`<option value="${k}" ${b.programm===k?"selected":""}>${p.name}</option>`).join("")}</select></div></div>
+  <div class="row" style="margin-top:10px"><div style="flex:2 1 300px"><label>Programm</label><select id="fProg"${gesperrt}>${Object.entries(PROGRAMME).map(([k,p])=>`<option value="${k}" ${b.programm===k?"selected":""}>${p.name}</option>`).join("")}</select></div></div>
+  ${fixiert?'<p class="small muted">Das Serienprogramm ist gesperrt, weil bereits Durchgänge vorhanden sind.</p>':""}
   <div style="margin-top:12px"><label>Kategorie (für Wertung und Excel – eine oder beide wählen)</label>
   <div class="flex">${[["GK","Großkaliber"],["KK","Kleinkaliber"]].map(([k,l])=>`<button type="button" class="katbtn ${(b.kaliber||[]).includes(k)?"on":""}" data-katbtn="${k}">${(b.kaliber||[]).includes(k)?"✓ ":""}${l}</button>`).join("")}</div></div>
   <div id="freiBox" style="${b.programm==="frei"||b.programm==="spass"?"":"display:none"}"><h3 id="freiTitel">${b.programm==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)"}</h3>
-    <div class="row"><div><label>Anzahl Serien</label><input type="number" id="fAnz" min="1" max="40" value="${ser.length||4}"></div>
-    <div><label>Schuss je Serie</label><input type="number" id="fSchuss" min="1" value="${ser[0]?.schuss||5}"></div>
-    <div><label>Größter Wert je Schuss</label><input type="number" id="fMaxRing" min="1" value="${ser[0]?.maxRing||10}"></div>
-    <div id="minBox" style="${b.programm==="spass"?"":"display:none"}"><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${ser[0]?.minRing!=null&&ser[0].minRing<0?ser[0].minRing:-10}"></div>
-    <div><label>Bezeichnung</label><input id="fLabel" value="${esc((b.programm==="frei"||b.programm==="spass")&&ser[0]?.label?ser[0].label.replace(/\s*\d+$/,""):"Serie")}"></div></div></div>
+    <div class="row"><div><label>Anzahl Serien</label><input type="number" id="fAnz" min="1" max="40" value="${ser.length||4}"${gesperrt}></div>
+    <div><label>Schuss je Serie</label><input type="number" id="fSchuss" min="1" value="${ser[0]?.schuss||5}"${gesperrt}></div>
+    <div><label>Größter Wert je Schuss</label><input type="number" id="fMaxRing" min="1" value="${ser[0]?.maxRing||10}"${gesperrt}></div>
+    <div id="minBox" style="${b.programm==="spass"?"":"display:none"}"><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${ser[0]?.minRing!=null&&ser[0].minRing<0?ser[0].minRing:-10}"${gesperrt}></div>
+    <div><label>Bezeichnung</label><input id="fLabel" value="${esc((b.programm==="frei"||b.programm==="spass")&&ser[0]?.label?ser[0].label.replace(/\s*\d+$/,""):"Serie")}"${gesperrt}></div></div></div>
   <h3>Umlauf / Wertungsmodus</h3>
   <div class="row"><p class="small muted" style="flex:2 1 280px">${WERTUNG}.</p>
   <div><label>Max. Durchgänge je Person</label><input type="number" id="fMaxA" min="0" value="${esc(b.maxAntritte||"")}" placeholder="unbegrenzt"></div></div>
@@ -1365,7 +1499,7 @@ function teamShowConflicts(selected){
   const record=S[item.collection][item.record]||{};
   const type={bewerbe:"Bewerb",schuetzen:"Person",ergebnisse:"Ergebnis"}[item.collection];
   const name=record.name||(record.nachname?sName(record):record.sid?sName(S.schuetzen[record.sid]):"");
-  const labels={punkte:"Serie",teilnehmer:"Teilnehmer",plan:"Aufstellung",staende:"Stände",sid:"Person",notiz:"Notiz",vorname:"Vorname",nachname:"Nachname",verein:"Verein",geburtsjahr:"Geburtsjahr",status:"Status",bezahlt:"Bezahlt"};
+  const labels={punkte:"Serie",teilnehmer:"Teilnehmer",plan:"Aufstellung",staende:"Stände",sid:"Person",notiz:"Notiz",vorname:"Vorname",nachname:"Nachname",verein:"Verein",geburtsjahr:"Geburtsjahr",wbkNr:"WBK-Nr.",status:"Status",bezahlt:"Bezahlt"};
   const field=item.path.map((part,index)=>typeof part==="object"?part.id:
     item.path[index-1]==="punkte"?String(Number(part)+1):labels[part]||part).join(" › ");
   const shown=KSVTeam.viewConflict({...S,konflikte:teamConflicts},item);
@@ -1418,7 +1552,7 @@ async function teamSave(){
 function teamBackupReview(data,fileName,synced){
   const plan=KSVTeam.planBackup(S,data),revision=AENDERUNG,choices=[];
   let selected=0;
-  const labels={name:"Name",vorname:"Vorname",nachname:"Nachname",geburtsjahr:"Geburtsjahr",verein:"Verein",
+  const labels={name:"Name",vorname:"Vorname",nachname:"Nachname",geburtsjahr:"Geburtsjahr",verein:"Verein",wbkNr:"WBK-Nr.",
     notiz:"Notiz",geschlecht:"Geschlecht",klasse:"Klasse",gast:"Gast",bezahlt:"Bezahlt",status:"Status",
     start:"Beginn",ende:"Ende",programm:"Programm",plan:"Aufstellung",bewerbId:"Bewerb",sid:"Person",
     datum:"Datum",stand:"Stand",total:"Gesamt",serien:"Serien",ausschreibungText:"Ausschreibung"};
@@ -1512,7 +1646,7 @@ function vDaten(){
   <div style="margin-top:8px"><label>⬇ Datei zusammenführen</label><input type="file" id="impFile" style="max-width:360px"></div>
   <div style="margin-top:8px"><button class="b g sm" id="cpJson">Daten in Zwischenablage kopieren</button></div></details>`}
   <h3>Schützen exportieren</h3>
-  <p class="small muted">Alle Personen mit allen Angaben (Name, Geburtsjahr, Alter, Geschlecht, Klasse, Verein, Notiz, Bewerbe, Anzahl Ergebnisse) als Excel-Datei.</p>
+  <p class="small muted">Excel-Liste mit Name, Geburtsjahr, Alter, Geschlecht, Klasse, Verein, Notiz, Bewerben und Anzahl der Ergebnisse.</p>
   <div class="flex"><button class="b" id="xlsxSchuetzen">📊 Alle Schützen als Excel</button></div>
   <h3>Personen per CSV importieren</h3>
   <p class="small muted">Spalten: Nachname;Vorname;Geburtsjahr;Geschlecht (m/w/x);Verein – eine Person pro Zeile.</p>
@@ -1541,8 +1675,10 @@ function schuetzeDialog(s,onSaved){
   <div class="row"><div><label>Vorname</label><input id="dVor" value="${esc(s.vorname)}"></div><div><label>Nachname</label><input id="dNach" value="${esc(s.nachname)}"></div></div>
   <div class="row" style="margin-top:10px"><div><label>Geburtsjahr</label><input type="number" id="dJg" value="${esc(s.geburtsjahr)}" placeholder="z. B. 1975"></div>
   <div><label>Geschlecht</label><select id="dG"><option value="m" ${s.geschlecht==="m"?"selected":""}>männlich</option><option value="w" ${s.geschlecht==="w"?"selected":""}>weiblich</option><option value="x" ${s.geschlecht==="x"?"selected":""}>inter / divers</option></select></div></div>
-  <div class="row" style="margin-top:10px"><div><label>Verein</label><input id="dVer" value="${esc(s.verein)}"></div></div>
-  <div class="row" style="margin-top:10px"><div><label>Notiz</label><input id="dNot" value="${esc(s.notiz||"")}"></div></div>
+  <div class="row" style="margin-top:10px"><div><label>Verein</label><input id="dVer" value="${esc(s.verein)}"></div>
+  <div><label for="dMail">E-Mail für Urkunden</label><input id="dMail" type="email" autocomplete="email" maxlength="254" value="${esc(s.email||"")}"></div></div>
+  <div class="row" style="margin-top:10px"><div><label for="dWbk">WBK-Nr.</label><input id="dWbk" type="text" autocomplete="off" spellcheck="false" value="${esc(s.wbkNr??"")}"></div>
+  <div><label>Notiz</label><input id="dNot" value="${esc(s.notiz||"")}"></div></div>
   <div class="notice" id="dDup" style="display:none;margin-top:10px"></div>
   <div class="right">${!n?`<button class="b d" id="dDel">Löschen</button>`:""}<button class="b g" id="dAbbr">Abbrechen</button><button class="b" id="dOk">Speichern</button></div>`,()=>{
     $("#dVor").focus();
@@ -1557,6 +1693,13 @@ function schuetzeDialog(s,onSaved){
     $("#dOk").onclick=()=>{
       const o={...s,id:s.id||uid(),vorname:$("#dVor").value.trim(),nachname:$("#dNach").value.trim(),geburtsjahr:$("#dJg").value.trim(),geschlecht:$("#dG").value,verein:$("#dVer").value.trim(),notiz:$("#dNot").value.trim()};
       if(!o.nachname&&!o.vorname){toast("Bitte einen Namen eingeben.");return}
+      const email=$("#dMail").value.trim();
+      if(email&&!gueltigeUrkundenEmail(email)){toast("Bitte die E-Mail-Adresse prüfen.");$("#dMail").focus();return}
+      if(email)o.email=email;
+      else delete o.email;
+      const wbkNr=$("#dWbk").value.trim();
+      if(wbkNr)o.wbkNr=wbkNr;
+      else delete o.wbkNr;
       const jg=Number(o.geburtsjahr);if(o.geburtsjahr&&(jg<1900||jg>new Date().getFullYear())){toast("Geburtsjahr prüfen.");return}
       const dup=gleicherName(o,s.id);
       if(dup){const box=$("#dDup");box.innerHTML=`<b>${esc(sName(dup))}</b>${dup.geburtsjahr?` (Jg. ${esc(dup.geburtsjahr)})`:""} ist bereits angelegt – ${n?"die Person wird nicht noch einmal angelegt":"dieser Name ist schon vergeben"}.${n&&onSaved?` <button class="b sm" id="dNimm">Vorhandene Person verwenden</button>`:""}`;box.style.display="";
@@ -1611,19 +1754,20 @@ const IST_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=
 async function anbieten(filename,text,mime){
   const blob=text instanceof Blob?text:new Blob([text],{type:mime});
   if(IST_IOS&&navigator.canShare){ // iPad/iPhone: Teilen-Menü (In Dateien sichern, AirDrop, Mail …)
-    try{const f=new File([blob],filename,{type:mime||blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:filename});return}}
-    catch(e){if(e&&e.name==="AbortError")return}}
+    try{const f=new File([blob],filename,{type:mime||blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:filename});return true}}
+    catch(e){if(e&&e.name==="AbortError")return false}}
   try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast("Datei „"+filename+"“ wird gespeichert.");return}catch(e){}
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast("Datei „"+filename+"“ wird gespeichert.");return true}catch(e){}
   if(typeof text==="string")kopieren(text,"Download nicht möglich – Inhalt wurde in die Zwischenablage kopiert.");else toast("Download nicht möglich.");
+  return false
 }
 async function kopieren(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||"In die Zwischenablage kopiert.")}catch(e){
   modal(`<h3 style="margin-top:0">Zum Kopieren markieren</h3><textarea rows="12" id="cpT">${esc(text)}</textarea><div class="right"><button class="b" id="cpX">Schließen</button></div>`,()=>{$("#cpT").select();$("#cpX").onclick=closeModal})}}
-const csvCell=v=>{v=String(v??"");return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvCell=v=>{v=String(v??"");return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function wertungCSV(b){
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   const head=["Kaliber","Rang","Nachname","Vorname","Verein","Jahrgang","Geschlecht","Klasse","Durchgänge","Wertung","X",...(b.serien||[]).map(s=>s.label)];
-  const lines=[head.join(";")];
+  const lines=[head.map(csvCell).join(";")];
   kals.forEach(k=>rangiere(auswertung(b,mitKal?k:undefined)).forEach(r=>lines.push([mitKal?(k||"–"):"",r.rang,r.s?.nachname,r.s?.vorname,r.s?.verein,r.s?.geburtsjahr,r.geschlecht,KLASSEN[r.klasse],r.antritte,num(r.wert),r.xs||0,...r.tb.map(num)].map(csvCell).join(";"))));
   return "﻿"+lines.join("\r\n");
 }
@@ -1646,13 +1790,14 @@ function trefferZaehlen(b,r){ // aus den Einzelschüssen; null wenn nicht für a
   return c;
 }
 function listeDaten(b,kal){
-  const rows=rangiere(auswertung(b,kal));
+  const ergebnisse=wertbareErgebnisse(b,kal),vektoren=wertungsVektoren(b,ergebnisse);
+  const rows=rangiere(auswertung(b,kal,ergebnisse,vektoren));
   const maxDG=Math.max(1,...rows.map(r=>r.antritte));
-  const chrono=sid=>Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&r.sid===sid&&komplett(b,r)&&(kal===undefined||(r.kal||"")===kal)).sort((x,y)=>(x.datum||"").localeCompare(y.datum||"")||(x.erstellt||"").localeCompare(y.erstellt||""));
+  const chrono=sid=>ergebnisse.filter(r=>r.sid===sid).sort((x,y)=>(x.datum||"").localeCompare(y.datum||"")||(x.erstellt||"").localeCompare(y.erstellt||""));
   const note=(a,o)=>vektorText(b,a.tv||[a.xs],o.tv||[o.xs],a.kal==="KK");
   rows.forEach((r,i)=>{
     r.dgs=chrono(r.sid);
-    let bi=0;r.dgs.forEach((e,k)=>{const be=r.dgs[bi];if(e.total>be.total||(e.total===be.total&&vektorCmp(trefferVektor(b,e),trefferVektor(b,be))<0))bi=k});r.bestIdx=bi;
+    let bi=0;r.dgs.forEach((e,k)=>{const be=r.dgs[bi];if(e.total>be.total||(e.total===be.total&&vektorCmp(vektoren.get(e),vektoren.get(be))<0))bi=k});r.bestIdx=bi;
     const anm=[];const pre=r.dgs.length>1?`DG${bi+1}: `:"";
     const prev=rows[i-1],next=rows[i+1];
     if(next&&next.wert===r.wert)anm.push(pre+note(r,next));else if(prev&&prev.wert===r.wert)anm.push(pre+note(r,prev));
@@ -1660,11 +1805,11 @@ function listeDaten(b,kal){
     r.anm=anm.join("; ");
   });
   const details=[];
-  rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e),total:e.total,xs:xSumme(e),tv:trefferVektor(b,e),notiz:e.notiz||""})));
+  rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e),total:e.total,xs:xSumme(e),tv:vektoren.get(e),notiz:e.notiz||""})));
   details.sort((x,y)=>y.total-x.total||vektorCmp(x.tv,y.tv)||x.name.localeCompare(y.name,"de")); // gleiche Reihung wie die Ergebnisliste (GK: FFWGK 8.2.1, KK: ISSF 6.15.1)
   const daten=[...new Set(Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&komplett(b,r)).map(r=>r.datum).filter(Boolean))].sort();
   const klassen=wertungKlassen(rows);
-  const anzDG=durchgaenge(b).filter(d=>d.fertig).length;
+  const anzDG=durchgangAnzahl(b,true);
   return {rows,maxDG,details,daten,klassen,anzDG};
 }
 function trefferSpalten(details){ // 4er bis 1er nur, wenn mindestens ein solcher Treffer vorkommt
@@ -1753,35 +1898,19 @@ async function pdfZuText(file){ // Zeilen wie im PDF; Leerzeile bei größerem A
 }
 function pdfHintergrundFilter({fnArray,argsArray},O){
   const textOperatoren=new Set([O.showText,O.showSpacedText,O.nextLineShowText,O.nextLineSetSpacingShowText]);
-  const paarungen=new Map([[O.save,O.restore],[O.beginText,O.endText],[O.beginGroup,O.endGroup],
-    [O.paintFormXObjectBegin,O.paintFormXObjectEnd],[O.beginMarkedContent,O.endMarkedContent],
-    [O.beginMarkedContentProps,O.endMarkedContent]]);
-  const klammern=new Map([...paarungen.values()].map(ende=>[ende,[]]));
   const textmodi=[];
-  let textbeginn=-1,grenze=-1,textmodus=0,sichtbarerText=false;
+  let textmodus=0;
   for(let i=0;i<fnArray.length;i++){
     const op=fnArray[i];
-    if(op===O.beginText)textbeginn=i;
-    else if(op===O.endText)textbeginn=-1;
-    else if(op===O.setTextRenderingMode)textmodus=argsArray[i][0];
+    if(op===O.setTextRenderingMode)textmodus=argsArray[i][0];
     else if(op===O.save||op===O.beginGroup||op===O.paintFormXObjectBegin)textmodi.push(textmodus);
     else if(op===O.restore||op===O.endGroup||op===O.paintFormXObjectEnd)textmodus=textmodi.pop()??textmodus;
-    if(!textOperatoren.has(op)||!argsArray[i]?.[0]?.some?.(glyph=>glyph?.unicode?.trim()))continue;
-    if(grenze<0)grenze=textbeginn<0?i:textbeginn;
-    if((textmodus&3)!==3)sichtbarerText=true
-  }
-  // Ein Scan mit unsichtbarer OCR-Schicht kann bereits Autorennamen im Bild tragen.
-  if(!sichtbarerText||grenze<=0)return null;
-  const abschluesse=new Set();
-  for(let i=0;i<fnArray.length;i++){
-    const op=fnArray[i];
-    if(paarungen.has(op))klammern.get(paarungen.get(op)).push(i);
-    else if(klammern.has(op)){
-      const beginn=klammern.get(op).pop();
-      if(beginn<grenze&&i>=grenze)abschluesse.add(i)
+    if((textmodus&3)!==3&&textOperatoren.has(op)&&argsArray[i]?.[0]?.some?.(glyph=>glyph?.unicode?.trim())){
+      return index=>!textOperatoren.has(fnArray[index]);
     }
   }
-  return index=>index<grenze||abschluesse.has(index)
+  // Ein Scan mit unsichtbarer OCR-Schicht kann bereits Autorennamen im Bild tragen.
+  return null;
 }
 async function pdfAusschreibungsHintergrund(bytes){
   const lib=await ladePdfjs(),task=lib.getDocument({data:bytes.slice(),isEvalSupported:false});
@@ -2055,21 +2184,14 @@ async function pdfListe(b){
   return pdfDokument(b,[shA,sh1,sh3].filter(Boolean))
 }
 
-function urkundenDatum(b){
-  const gueltig=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
-  const tage=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&komplett(b,r)).map(r=>r.datum).filter(gueltig).sort();
-  const start=gueltig(b.start)?b.start:tage[0]||(gueltig(b.ende)?b.ende:"");
-  const ende=gueltig(b.ende)?b.ende:gueltig(b.start)?b.start:tage.at(-1);
-  if(!start)return "Bewerbsdatum nicht eingetragen";
-  const format=new Intl.DateTimeFormat("de-AT",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
-  return format.format(new Date(start))+(ende>start?" bis "+format.format(new Date(ende)):"")
-}
-
 async function pdfUrkunden(b,eintraege){
+  const erstelltAm=new Date();
+  const datum=new Intl.DateTimeFormat("de-AT",{dateStyle:"long",timeZone:"Europe/Vienna"}).format(erstelltAm);
   const {PDFDocument,StandardFonts,rgb}=await ladePdfLib();
   const pdf=await PDFDocument.create();
   pdf.setTitle(eintraege.length===1?"Urkunde – "+eintraege[0].name+" – "+b.name:"Urkunden – "+b.name);
   pdf.setAuthor(VEREIN.name);
+  pdf.setCreationDate(erstelltAm);
   const [titel,name,veranstaltung,details,logo]=await Promise.all([
     pdf.embedFont(StandardFonts.TimesRoman),pdf.embedFont(StandardFonts.TimesRomanBold),
     pdf.embedFont(StandardFonts.HelveticaBold),pdf.embedFont(StandardFonts.Helvetica),pdf.embedJpg(logoBytes())
@@ -2085,7 +2207,11 @@ async function pdfUrkunden(b,eintraege){
   const farbe=hex=>rgb(...hex.match(/../g).map(teil=>parseInt(teil,16)/255));
   const dunkel=farbe("163638"),petrol=farbe("006A72"),gold=farbe("A07842"),linie=farbe("B5CAC5"),hell=farbe("D7E2DF"),grau=farbe("536A68");
   const zeichen=new Map([name,veranstaltung,details].map(schrift=>[schrift,new Set(schrift.getCharacterSet())]));
-  const datum=urkundenDatum(b);
+  const rangfarben={
+    1:["976817","FBF4E2","C5A25E"],
+    2:["5C6E82","F1F4F7","A4B1BD"],
+    3:["96582E","FAEEE4","C6916A"]
+  };
 
   function bildMittig(seite,bild,maxBreite,maxHoehe,y,opacity){
     const {width,height}=bild.scaleToFit(maxBreite,maxHoehe);
@@ -2136,19 +2262,18 @@ async function pdfUrkunden(b,eintraege){
     linienzug(mitte-89,645,mitte-10,645);linienzug(mitte+10,645,mitte+89,645);
     seite.drawSvgPath("M 0 0 L 3 3 L 0 6 L -3 3 Z",{x:mitte,y:648,color:gold});
     textMittig(seite,"URKUNDE",568,titel,57,dunkel);
-    seite.drawSvgPath("M 22 0 H 137 C 149 0 159 10 159 22 C 159 34 149 44 137 44 H 22 C 10 44 0 34 0 22 C 0 10 10 0 22 0 Z",
-      {x:mitte-79.5,y:527,color:farbe("FCF9F1"),borderColor:farbe("C4A575"),borderWidth:.65});
-    const medaille=mitte-47;
-    for(const size of [5.3,2.7])seite.drawCircle({x:medaille,y:508,size,borderColor:gold,borderWidth:1});
-    seite.drawSvgPath("M -4 0 L -6 7 L -2.5 5.3 L -.6 7 L 1.3 1.3 M 4 0 L 6 7 L 2.5 5.3 L .8 7",
-      {x:medaille,y:504,borderColor:gold,borderWidth:1});
-    textMittig(seite,`${eintrag.rang}. Platz`,497,name,24,dunkel,mitte+13);
-    await beschriftung(seite,eintrag.name,405,name,42,dunkel);
-    linienzug(mitte-120,371,mitte+120,371,linie,.75);
-    await beschriftung(seite,b.name,314,veranstaltung,17,petrol);
-    await beschriftung(seite,datum,285,details,13,grau);
+    await beschriftung(seite,b.name,505,veranstaltung,34,petrol);
+    const [pokal,abzeichen,rand]=rangfarben[eintrag.rang]||["006A72","ECF6F5","90B7B9"];
+    seite.drawSvgPath("M 27 0 H 157 C 172 0 184 12 184 27 C 184 42 172 54 157 54 H 27 C 12 54 0 42 0 27 C 0 12 12 0 27 0 Z",
+      {x:mitte-92,y:472,color:farbe(abzeichen),borderColor:farbe(rand),borderWidth:.8});
+    seite.drawSvgPath("M 7 3 H 17 V 8 C 17 11 15 13 12 13 C 9 13 7 11 7 8 Z M 7 5 H 3 V 7 C 3 10 5 11 8 11 M 17 5 H 21 V 7 C 21 10 19 11 16 11 M 12 13 V 18 M 9 18 H 15 L 17 21 H 7 Z",
+      {x:mitte-68,y:463,scale:1.5,borderColor:farbe(pokal),borderWidth:1.3});
+    textMittig(seite,`${eintrag.rang}. Platz`,436,name,26,dunkel,mitte+17);
+    await beschriftung(seite,eintrag.name,349,name,42,dunkel);
+    linienzug(mitte-120,315,mitte+120,315,linie,.75);
     const wertung=[eintrag.wertung,eintrag.kal?KAL[eintrag.kal]:""].filter(Boolean).join(" · ");
-    await beschriftung(seite,wertung,259,details,11,grau);
+    await beschriftung(seite,wertung,274,details,11,grau);
+    await beschriftung(seite,"Ausgestellt am "+datum,247,details,13,grau);
     linienzug(mitte-18,110,mitte+18,110)
   }
   return new Blob([await pdf.save()],{type:"application/pdf"})
@@ -2176,19 +2301,71 @@ async function zipUrkunden(b,eintraege){
     const [seite]=await urkunde.copyPages(quelle,[index]);
     urkunde.addPage(seite);
     urkunde.setTitle("Urkunde – "+eintrag.name+" – "+b.name);urkunde.setAuthor(VEREIN.name);
+    urkunde.setCreationDate(quelle.getCreationDate());
     dateien.push({name,data:await urkunde.save()});
   }
   return zipStore(dateien,"application/zip")
 }
 
-async function urkundenAnbieten(button,b,eintraege,datei,sammel=false){
+async function urkundenAnbieten(button,b,eintraege,datei,alsZip=false){
   if(button.disabled||!eintraege.length)return;
   button.disabled=true;
   try{
-    const dokument=await (sammel?zipUrkunden(b,eintraege):pdfUrkunden(b,eintraege));
+    const dokument=await (alsZip?zipUrkunden(b,eintraege):pdfUrkunden(b,eintraege));
     await anbieten(datei,dokument,dokument.type)
-  }catch(error){console.error(error);toast(sammel?"Die Urkunden konnten nicht erstellt werden.":"Die Urkunde konnte nicht erstellt werden.")}
+  }catch(error){console.error(error);toast(alsZip||eintraege.length>1?"Die Urkunden konnten nicht erstellt werden.":"Die Urkunde konnte nicht erstellt werden.")}
   finally{button.disabled=false}
+}
+
+const urkundenVersand=new Map();
+async function urkundeSenden(button,b){
+  if(!URKUNDEN_VERSAND_AKTIV)return;
+  const {urkundeSenden:sid,rang,wertung,kaliber:kal}=button.dataset;
+  const person=S.schuetzen[sid],email=person?.email;
+  if(!gueltigeUrkundenEmail(email)){toast("Bitte zuerst eine E-Mail-Adresse beim Schützen hinterlegen.");return}
+  if(navigator.onLine===false){toast("Für den E-Mail-Versand brauchst du Internet.");return}
+  if(!TEAM.data?.session?.access_token||TEAM.data.session.expiry===0){toast("Bitte für den Datenbankabgleich anmelden, um die Urkunde zu senden.");return}
+  const schluessel=JSON.stringify([b.id,sid,rang,wertung,kal,email]);
+  const auftrag=urkundenVersand.get(schluessel)||{id:uid(),laeuft:false,angefragt:false};
+  if(auftrag.laeuft)return;
+  urkundenVersand.set(schluessel,auftrag);
+  auftrag.laeuft=button.disabled=true;
+  const stand=AENDERUNG;
+  let angefragt=false;
+  try{
+    if(!await TEAM.run()){toast("Bitte zuerst die gemeinsame Datenbank abgleichen.");return}
+    if(AENDERUNG!==stand){toast("Die Daten wurden aktualisiert. Bitte Rang und Empfänger erneut prüfen.");return}
+    const eintrag=urkundeEintrag(person,Number(rang),wertung,kal),pdf=await pdfUrkunden(b,[eintrag]);
+    if(pdf.size>6*1024*1024){toast("Die Urkunde ist für den Versand zu groß.");return}
+    const inhalt=await new Promise((resolve,reject)=>{
+      const leser=new FileReader();
+      leser.onload=()=>resolve(leser.result.split(",")[1]);
+      leser.onerror=()=>reject(leser.error);
+      leser.readAsDataURL(pdf);
+    });
+    if(AENDERUNG!==stand){toast("Die Daten wurden aktualisiert. Bitte Rang und Empfänger erneut prüfen.");return}
+    angefragt=auftrag.angefragt=true;
+    await TEAM.sendCertificate({auftrag:auftrag.id,bewerb:b.id,schuetze:sid,email,dateiname:urkundeDateiname(b,eintrag),pdf:inhalt});
+    urkundenVersand.delete(schluessel);
+    toast("Urkunde an "+email+" gesendet.");
+  }catch(error){
+    const hinweise={
+      setup:"Der E-Mail-Versand ist in Supabase noch nicht eingerichtet.",
+      gmail_auth:"Die Gmail-Verbindung des Absenders muss erneuert werden.",
+      gmail_rejected:"Gmail hat die E-Mail abgelehnt.",
+      changed:"Die gemeinsame Datenbank wurde geändert. Bitte Rang und Empfänger erneut prüfen.",
+      recipient:"Für diesen Bewerb ist online keine passende Empfängeradresse hinterlegt.",
+      forbidden:"Bitte mit einem freigeschalteten Vereinskonto anmelden.",
+      invalid:"Die Urkunde konnte nicht an den Versand übergeben werden."
+    };
+    const meldung=Object.hasOwn(hinweise,error.code)?hinweise[error.code]:
+      error.status===404?hinweise.setup:[401,403].includes(error.status)?hinweise.forbidden:null;
+    if(angefragt&&meldung)urkundenVersand.delete(schluessel);
+    toast(meldung||(!angefragt?"Die Urkunde konnte nicht erstellt werden.":"Versandstatus unklar. Bitte in Gmail unter „Gesendet“ nachsehen."));
+  }finally{
+    if(!auftrag.angefragt)urkundenVersand.delete(schluessel);
+    auftrag.laeuft=button.disabled=false;
+  }
 }
 
 function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung) – für Excel und PDF
@@ -2200,7 +2377,10 @@ function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung
   // Blatt 1: Ergebnisliste (je Kaliber ein Block)
   const nc=maxDG+5,R=[],M=[],H={};
   R.push([{v:"Ergebnisliste „"+b.name+"“",s:1}]);H[0]=24;
-  R.push([{v:`Der Bewerb fand ${datumText(L0.daten)||fmtD(b.start)} statt${L0.anzDG?` (${L0.anzDG} ${L0.anzDG===1?"Durchgang":"Durchgänge"})`:""}. ${(b.serien||[]).length} Serie${(b.serien||[]).length===1?"":"n"} à ${(b.serien||[])[0]?.schuss||5} Schuss, maximal ${maxGesamt(b)} Punkte. Wertung: ${WERTUNG}.${kals.includes("GK")&&kals.includes("KK")?" Großkaliber (GK) und Kleinkaliber (KK) werden getrennt gewertet.":kals.includes("GK")?" Gewertet wird Großkaliber (GK).":kals.includes("KK")?" Gewertet wird Kleinkaliber (KK).":""}`,s:2}]);M.push(`A2:${colName(nc-1)}2`);H[1]=32;
+  const datum=datumText(L0.daten);
+  const zeitraum=datum?`Der Bewerb fand ${datum} statt${L0.anzDG?` (${L0.anzDG} ${L0.anzDG===1?"Durchgang":"Durchgänge"})`:""}. `:
+    b.start?`Bewerbsbeginn am ${fmtD(b.start)}. `:"";
+  R.push([{v:`${zeitraum}${(b.serien||[]).length} Serie${(b.serien||[]).length===1?"":"n"} à ${(b.serien||[])[0]?.schuss||5} Schuss, maximal ${maxGesamt(b)} Punkte. Wertung: ${WERTUNG}.${kals.includes("GK")&&kals.includes("KK")?" Großkaliber (GK) und Kleinkaliber (KK) werden getrennt gewertet.":kals.includes("GK")?" Gewertet wird Großkaliber (GK).":kals.includes("KK")?" Gewertet wird Kleinkaliber (KK).":""}`,s:2}]);M.push(`A2:${colName(nc-1)}2`);H[1]=32;
   blocks.forEach(({k,L})=>{
     R.push([]);
     const k0=R.length;R.push(Object.assign([{v:katName(k),s:12},...Array(nc-1).fill({v:"",s:12})],{neueSeite:k0>3}));M.push(`A${k0+1}:${colName(nc-1)}${k0+1}`);
@@ -2289,14 +2469,21 @@ function bind(){
       const eintrag=urkundeEintrag(s,Number(rang),wertung,kal);
       return urkundenAnbieten(button,b,[eintrag],urkundeDateiname(b,eintrag))
     });
+    onAll("[data-urkunde-senden]","click",button=>urkundeSenden(button,b));
     on("urkundenTop5","click",event=>{
       const button=event.currentTarget,kal=button.dataset.kaliber;
       const datei=[dateiname(b),"Urkunden_Top5_je_Klasse",kal].filter(Boolean).join("_")+".zip";
       return urkundenAnbieten(button,b,urkundenTop5(b,kal),datei,true)
     });
+    on("urkundenGesamtZip","click",event=>{
+      const button=event.currentTarget,kal=button.dataset.kaliber;
+      const eintraege=rangiere(auswertung(b,kal)).map(r=>urkundeEintrag(r.s,r.rang,"Gesamtwertung",r.kal));
+      const datei=[dateiname(b),"Urkunden_Gesamt",kal].filter(Boolean).join("_")+".zip";
+      return urkundenAnbieten(button,b,eintraege,datei,true)
+    });
     on("xlsxListe","click",()=>{try{const blob=excelListe(b);anbieten(dateiname(b)+"_Ergebnisliste.xlsx",blob,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
     on("xlsxAntritte","click",()=>{try{anbieten(dateiname(b)+"_Durchgaenge.xlsx",excelDurchgaenge(b),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
-  on("csvAntritte","click",()=>{const l=["Datum;Durchgang;Stand;Nachname;Vorname;Verein;Klasse;Gesamt;X;"+(b.serien||[]).map(s=>s.label).join(";")+";Notiz"];
+  on("csvAntritte","click",()=>{const l=[["Datum","Durchgang","Stand","Nachname","Vorname","Verein","Klasse","Gesamt","X",...(b.serien||[]).map(s=>s.label),"Notiz"].map(csvCell).join(";")];
       Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id).sort((x,y)=>(x.datum||"").localeCompare(y.datum||"")).forEach(r=>{const s=S.schuetzen[r.sid]||{};
       l.push([fmtD(r.datum),r.dg?dgNr(b,r.dg)||"":"",r.stand||"",s.nachname,s.vorname,s.verein,r.sid?KLASSEN[klasseVon(b,r.sid)]:"(ohne Namen)",num(summe(r)),xSumme(r),...r.serien.map((v,i)=>serText(v,(r.xs||[])[i])),r.notiz].map(csvCell).join(";"))});
       anbieten(dateiname(b)+"_Durchgaenge.csv","﻿"+l.join("\r\n"),"text/csv")});
@@ -2346,7 +2533,13 @@ function bind(){
         ()=>{const ob=batch;batch=true;d.rows.forEach(r=>del("ergebnisse",r.id));batch=ob;saveLocal();if(UI.dg===d.id)UI.dg=null;render(true);toast(`Durchgang ${d.nr} gelöscht.`)},"Ja, Durchgang löschen")});
     onAll("[data-dgopen]","click",e=>{UI.dg=e.dataset.dgopen;UI.dgSerie=null;render();focusDg()});
     on("dgBack","click",()=>{UI.dg=null;UI.dgSerie=null;render()});
-    onAll("[data-dgserie]","click",e=>{UI.dgSerie=Number(e.dataset.dgserie);render();focusDg()});
+    onAll("[data-dgserie]","click",e=>{
+      const serie=Number(e.dataset.dgserie);
+      if(serie===UI.dgAktiv)return;
+      const wechseln=()=>{UI.dgSerie=serie;render();focusDg()};
+      if($(".shot[data-dirty='1']"))bestaetigen("In dieser Serie stehen noch ungespeicherte Schüsse. Möchtest du sie verwerfen und die Serie wechseln?",wechseln,"Verwerfen und wechseln");
+      else wechseln()
+    });
     onAll("[data-standbtn]","click",e=>{const w=standWahl(b),s=e.dataset.standbtn;w.sel.has(s)?w.sel.delete(s):w.sel.add(s);render(true)});
     const mehr=document.querySelector("details.standmehr");
     if(mehr)mehr.addEventListener("toggle",()=>{const w=standWahl(b);w.offen=mehr.open;if(mehr.open){const i=$("#dgExtra");i&&i.focus()}});
@@ -2460,7 +2653,7 @@ function bind(){
     onAll("[data-dgdel]","click",e=>{const r=S.ergebnisse[e.dataset.dgdel];if(!r)return;
       bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Stand ${esc(r.stand||"?")} wirklich aus dem Durchgang löschen?</b><br><br>${r.sid&&S.schuetzen[r.sid]?`Zugeordnet: <b>${esc(sName(S.schuetzen[r.sid]))}</b><br>`:""}Bereits eingetippte, noch nicht gespeicherte Schüsse dieses Stands gehen verloren.`,
         ()=>del("ergebnisse",r.id),"Ja, Stand löschen")});
-    on("eSave","click",()=>{clearDirty();
+    on("eSave","click",()=>{
       const stand=$("#eStand").value.trim();
       const sid=$("#eSid").value;
       if(!sid&&!stand){toast("Bitte Stand-Nr. oder Namen angeben.");$("#eStand").focus();return}
@@ -2472,9 +2665,9 @@ function bind(){
       const ed=UI.editErg&&S.ergebnisse[UI.editErg];
       if(!antrittErlaubt(S.bewerbe[b.id],sid,ed))return;
       const o=ed?{...ed}:{id:uid(),bewerbId:b.id,erstellt:new Date().toISOString()};
-      o.schuss=(o.schuss||[]).map((s,k)=>ed&&ed.serien[k]===vals[k]&&((ed.xs||[])[k]||0)===xs[k]?s:"");
+      o.schuss=ps.map((p,k)=>p.schuss||(ed&&ed.serien[k]===p.v&&(ed.xs?.[k]||0)===p.x?ed.schuss?.[k]||"":""));
       Object.assign(o,{sid,serien:vals,xs,total,stand,datum:$("#eDatum").value||today(),notiz:$("#eNotiz").value.trim()});
-      put("ergebnisse",o);
+      clearDirty();put("ergebnisse",o);
       toast(sid?`${stand?"Stand "+stand+" · ":""}${sName(S.schuetzen[sid])}: ${num(total)} Ringe gespeichert.`:`Stand ${stand}: ${num(total)} Ringe gespeichert – Name kann später zugeordnet werden.`);
       UI.editErg=null;UI.erfassStand="";
       if(!ed){UI.erfassSid="";render();const s=$("#eStand");s&&s.focus()}else render();
@@ -2527,12 +2720,12 @@ function bind(){
   });
   on("geraetName","change",e=>{try{localStorage.setItem("ksv_geraet",e.target.value.trim())}catch(x){}toast("Gerätename gespeichert.")});
   on("expJson","click",async()=>{ // Name mit Datum und Uhrzeit
-    const d0=new Date(),p2=n=>String(n).padStart(2,"0"),name=`KSV_Backup_${d0.getFullYear()}-${p2(d0.getMonth()+1)}-${p2(d0.getDate())}_${p2(d0.getHours())}-${p2(d0.getMinutes())}.json`,inhalt=JSON.stringify(abgleichDaten(),null,1);
+    const stand=AENDERUNG,d0=new Date(),p2=n=>String(n).padStart(2,"0"),name=`KSV_Backup_${d0.getFullYear()}-${p2(d0.getMonth()+1)}-${p2(d0.getDate())}_${p2(d0.getHours())}-${p2(d0.getMinutes())}.json`,inhalt=JSON.stringify(abgleichDaten(),null,1);
     if(!IST_IOS&&window.showSaveFilePicker){ // PC (Chrome/Edge): Speicherort wählen
       try{const h=await showSaveFilePicker({suggestedName:name,id:"ksvbackup",types:[{description:"KSV-Backup",accept:{"application/json":[".json"]}}]});
-        const w=await h.createWritable();await w.write(inhalt);await w.close();markGespeichert();toast("Backup gespeichert: "+h.name);return}
+        const w=await h.createWritable();await w.write(inhalt);await w.close();if(AENDERUNG===stand)markGespeichert();toast("Backup gespeichert: "+h.name);return}
       catch(e){if(e&&e.name==="AbortError")return}}
-    anbieten(name,inhalt,"application/json");markGespeichert()});
+    if(await anbieten(name,inhalt,"application/json")&&AENDERUNG===stand)markGespeichert()});
   on("expJsonDatum","click",()=>{const g=(geraetName()||"Geraet").replace(/[^\wäöüÄÖÜß-]+/g,"_");const d=new Date(),p=n=>String(n).padStart(2,"0");
     anbieten(`KSV_Backup_${g}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.json`,JSON.stringify(abgleichDaten(),null,1),"application/json")});
   on("cpJson","click",()=>kopieren(JSON.stringify(abgleichDaten())));
@@ -2569,7 +2762,7 @@ function bind(){
       return
     }
     const rd=new FileReader();rd.onload=()=>{
-    e.target.value="";let j;try{j=JSON.parse(rd.result);pruefeDatei(j)}catch(x){toast("Das ist keine KSV-Bewerbe-Backup-Datei.");return}
+    e.target.value="";let j;try{j=JSON.parse(rd.result);pruefeLokalesBackup(j)}catch(x){toast(x instanceof SyntaxError?"Das ist keine KSV-Bewerbe-Backup-Datei.":x.message);return}
     const n=(o,k)=>Object.keys(o[k]||{}).length;
     bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Backup laden?</b><br><br>Backup ${j.geraet?`von „${esc(j.geraet)}“ `:""}${j.exportiert?"vom <b>"+new Date(j.exportiert).toLocaleString("de-AT")+"</b>":""}<br>
       <table style="margin:8px 0"><tbody><tr><td></td><td class="n"><b>im Backup</b></td><td class="n">jetzt hier</td></tr>
@@ -2671,18 +2864,18 @@ function bindForm(b){
     const start=beginn.value,schluss=ende.value;
     ende.setCustomValidity(start&&schluss&&schluss<start?"Das Ende muss am oder nach dem Beginn liegen.":"");
     if(!ende.reportValidity())return;
-    const prog=$("#fProg").value;
+    const aktuell=b&&S.bewerbe[b.id];
+    const fixiert=aktuell&&Object.values(S.ergebnisse).some(r=>r.bewerbId===b.id);
+    const prog=fixiert?aktuell.programm:$("#fProg").value;
     let serien;
-    if(prog==="frei"||prog==="spass"){const n=Math.min(40,Math.max(1,Number($("#fAnz").value)||1)),sch=Math.max(1,Number($("#fSchuss").value)||5),mr=Math.max(1,Number($("#fMaxRing").value)||10),lb=$("#fLabel").value.trim()||"Serie";
+    if(fixiert)serien=aktuell.serien;
+    else if(prog==="frei"||prog==="spass"){const n=Math.min(40,Math.max(1,Number($("#fAnz").value)||1)),sch=Math.max(1,Number($("#fSchuss").value)||5),mr=Math.max(1,Number($("#fMaxRing").value)||10),lb=$("#fLabel").value.trim()||"Serie";
       const minR=prog==="spass"?Math.min(-1,Math.round(Number($("#fMinRing").value)||-10)):0;
       serien=Array.from({length:n},(_,i)=>prog==="spass"?{label:lb+" "+(i+1),schuss:sch,maxRing:mr,minRing:minR}:{label:lb+" "+(i+1),schuss:sch,maxRing:mr})}
     else serien=PROGRAMME[prog].serien;
-    const alt=b&&b.serien?JSON.stringify(b.serien):null;
-    const hatErg=b&&Object.values(S.ergebnisse).some(r=>r.bewerbId===b.id);
-    if(hatErg&&alt!==JSON.stringify(serien)&&serien.length!==b.serien.length){toast("Programm mit anderer Serienanzahl kann nach erfassten Ergebnissen nicht geändert werden.");return}
     const maxAntritte=$("#fMaxA").value;
     const o={...(b?S.bewerbe[b.id]:{id:uid(),teilnehmer:[],erstellt:new Date().toISOString(),ausschreibungText:ausschreibung||null}),name,programm:prog,serien,
-      kaliber:[...document.querySelectorAll(".katbtn.on")].map(x=>x.dataset.katbtn),start,ende:schluss,jahr:"",status:$("#fStatus").value,zehntel:false,
+      kaliber:[...document.querySelectorAll(".katbtn.on")].map(x=>x.dataset.katbtn),start,ende:schluss,jahr:"",status:$("#fStatus").value,zehntel:fixiert?!!aktuell.zehntel:false,
       modus:"best",maxAntritte,umlauf:!!schluss||!!maxAntritte&&maxAntritte!=="1",
       kategorie:b?.kategorie||"",leiter:($("#fLeiter")?.value||"").trim(),schuetzenmeister:($("#fSM")?.value||"").trim(),team:b?.team||"",beschreibung:b?.beschreibung||"",waffg:b?b.waffg:false,
       interFallback:b?b.interFallback:false,s4:b?b.s4:false,minHinweis:b?b.minHinweis:false};
@@ -2692,7 +2885,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v10";
+const APP_VERSION="team-v23";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

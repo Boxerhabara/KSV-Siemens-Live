@@ -76,6 +76,8 @@ globalThis.KSVTeam = (() => {
         return Object.fromEntries(keys(b, a).map(key => {
           const value = key === "geaendert" && path.length === 0
             ? [a[key], b[key]].filter(Boolean).sort().at(-1)
+            : key === "erstellt" && path.length === 0 && get(old, key) === undefined
+              ? [a[key], b[key]].filter(Boolean).sort()[0]
             : combine(get(old, key), get(a, key), get(b, key), [...path, key], addConflict);
           return [key, value];
         }).filter(([, value]) => value !== undefined));
@@ -104,9 +106,16 @@ globalThis.KSVTeam = (() => {
           } else if (equal(a, old)) {
             value = b;
           } else {
-            value = collection === "ergebnisse"
-              ? ergebnis(combine(resultat(old), resultat(a), resultat(b), [], add))
-              : combine(old, a, b, [], add);
+            if (collection === "ergebnisse") {
+              const links = resultat(a), rechts = resultat(b);
+              let vorher = resultat(old);
+              if (!vorher && links && rechts && id.startsWith("plan-") && a.dg === b.dg) {
+                vorher = { punkte: Object.fromEntries(keys(links.punkte, rechts.punkte).map(index => [index, [null, 0, ""]])) };
+              }
+              value = ergebnis(combine(vorher, links, rechts, [], add));
+            } else {
+              value = combine(old, a, b, [], add);
+            }
           }
         }
         if (value !== undefined) Object.defineProperty(output[collection], id, { value, enumerable: true, configurable: true, writable: true });
@@ -390,9 +399,9 @@ globalThis.KSVTeam = (() => {
       this.timer = setTimeout(() => this.run(), delay);
     }
 
-    async request(settings, path, body, session) {
+    async request(settings, path, body, session, timeoutMs = 15000) {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const headers = { apikey: settings.key, "Content-Type": "application/json" };
         if (session) headers.Authorization = "Bearer " + session.access_token;
@@ -426,6 +435,17 @@ globalThis.KSVTeam = (() => {
 
     rpc(settings, session, action, body) {
       return this.request(settings, "/rest/v1/rpc/ksv_team_" + action, body, session);
+    }
+
+    async sendCertificate(urkunde) {
+      const data = this.data;
+      if (!data?.session?.access_token || this.accountBusy) {
+        throw Object.assign(new Error("Anmeldung nötig"), { code: "forbidden" });
+      }
+      const response = await this.request(data.settings, "/functions/v1/urkunde-senden", {
+        ...urkunde, workspace: data.workspace, revision: data.revision
+      }, data.session, 30000);
+      if (response.status !== "sent") throw new Error("Unklarer Versandstatus");
     }
 
     async login(settings, password) {
@@ -547,5 +567,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v10", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup };
+  return { version: "team-v23", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup };
 })();

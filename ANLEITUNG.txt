@@ -134,3 +134,47 @@ Im gemeinsamen Betrieb
     die App wieder online öffnen und prüfen, ob beide Einträge auf beiden
     Geräten erscheinen. Danach denselben Testwert auf beiden Geräten
     unterschiedlich bearbeiten und die Konfliktanzeige prüfen.
+
+
+Urkunden direkt per E-Mail senden
+--------------------------------
+In der Rangliste steht bei jeder Person neben „Urkunde“ der ausgegraute Button
+„Senden“. Nach der Freigabe ist er für Personen mit gültiger E-Mail-Adresse
+anklickbar. Für den Versand sind Internet und eine Anmeldung an der gemeinsamen
+Datenbank nötig. Freigeschaltete Vereinskonten senden über das in Supabase
+eingerichtete Postfach. Die App-Freigabe erfolgt nach der Einrichtung über
+URKUNDEN_VERSAND_AKTIV in index.html.
+
+Einmalige Einrichtung
+  1. Im Supabase SQL Editor die Datei supabase-urkundenversand.sql ausführen,
+     nachdem die gemeinsame KSV-Datenbank eingerichtet wurde.
+  2. In Google Cloud die Gmail API aktivieren und einen OAuth-Client vom Typ
+     „Web application“ anlegen. Wenn nur das eigene Google-Konto den Versand
+     freigibt, ist „Personal“ die passende Einstellung, sofern Google sie
+     für das Projekt anbietet. Im Modus „Testing“ können Freigaben nach
+     sieben Tagen ablaufen.
+  3. Für die einmalige Gmail-Freigabe im Client die Weiterleitungs-URL
+     https://developers.google.com/oauthplayground eintragen. Im OAuth
+     Playground die eigenen Client-Daten wählen, die Option „Offline“
+     verwenden und den Zugriff https://www.googleapis.com/auth/gmail.send
+     mit dem vorgesehenen Gmail-Konto erlauben. Danach den Autorisierungscode
+     gegen die Tokens eintauschen.
+  4. In Supabase unter Edge Functions → Secrets die Werte direkt hinterlegen.
+
+     URKUNDEN_ABSENDER = freigegebene Gmail-Adresse
+     GMAIL_CLIENT_ID = OAuth-Client-ID aus Google Cloud
+     GMAIL_CLIENT_SECRET = OAuth-Client-Secret aus Google Cloud
+     GMAIL_REFRESH_TOKEN = Refresh Token für diese Gmail-Adresse
+
+     Diese Zugangsdaten gehören ausschließlich in die Supabase-Secrets.
+  5. Unter Edge Functions „urkunde-senden“ anlegen und den Inhalt aus
+     supabase/functions/urkunde-senden/index.ts übernehmen. Die Prüfung
+     des Supabase-Anmeldetokens aktiv lassen.
+  6. index.html, ksv-sync.js und sw.js gemeinsam auf der Website aktualisieren.
+
+Bei einem späteren Wechsel des Gmail-Postfachs dieses einmal freigeben und
+in Supabase die Absenderadresse und den zugehörigen Refresh Token ersetzen.
+Bei einem unklaren Versandstatus in Gmail unter „Gesendet“ nachsehen.
+
+Gmail-Freigabe: https://developers.google.com/workspace/gmail/api/auth/web-server
+Edge Function anlegen: https://supabase.com/docs/guides/functions/quickstart-dashboard

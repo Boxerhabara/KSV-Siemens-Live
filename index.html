@@ -181,7 +181,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v24"></script>
+<script src="ksv-sync.js?v=team-v25"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1896,42 +1896,6 @@ async function pdfZuText(file){ // Zeilen wie im PDF; Leerzeile bei größerem A
   while(zeilen.length&&!zeilen[zeilen.length-1].t)zeilen.pop();
   return zeilen;
 }
-function pdfHintergrundFilter({fnArray,argsArray},O){
-  const textOperatoren=new Set([O.showText,O.showSpacedText,O.nextLineShowText,O.nextLineSetSpacingShowText]);
-  const textmodi=[];
-  let textmodus=0;
-  for(let i=0;i<fnArray.length;i++){
-    const op=fnArray[i];
-    if(op===O.setTextRenderingMode)textmodus=argsArray[i][0];
-    else if(op===O.save||op===O.beginGroup||op===O.paintFormXObjectBegin)textmodi.push(textmodus);
-    else if(op===O.restore||op===O.endGroup||op===O.paintFormXObjectEnd)textmodus=textmodi.pop()??textmodus;
-    if((textmodus&3)!==3&&textOperatoren.has(op)&&argsArray[i]?.[0]?.some?.(glyph=>glyph?.unicode?.trim())){
-      return index=>!textOperatoren.has(fnArray[index]);
-    }
-  }
-  // Ein Scan mit unsichtbarer OCR-Schicht kann bereits Autorennamen im Bild tragen.
-  return null;
-}
-async function pdfAusschreibungsHintergrund(bytes){
-  const lib=await ladePdfjs(),task=lib.getDocument({data:bytes.slice(),isEvalSupported:false});
-  try{
-    const doc=await task.promise,seite=await doc.getPage(1),groesse=seite.getViewport({scale:1});
-    const viewport=seite.getViewport({scale:1600/Math.max(groesse.width,groesse.height)});
-    const canvas=document.createElement("canvas");
-    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-    const optionen={canvas,viewport,annotationMode:lib.AnnotationMode.DISABLE};
-    await seite.render({...optionen,operationsFilter:()=>false}).promise;
-    // getOperatorList() kann anders optimiert sein als die Liste, auf deren Indizes der Renderfilter arbeitet.
-    const [renderzustand]=seite._intentStates?.values()||[];
-    const liste=renderzustand?.operatorList;
-    const filter=liste?.lastChunk?pdfHintergrundFilter(liste,lib.OPS):null;
-    if(!filter)return null;
-    await seite.render({...optionen,operationsFilter:filter}).promise;
-    const pixel=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
-    if(!pixel.some((wert,index)=>index%4!==3&&wert!==255))return null;
-    return {d:canvas.toDataURL("image/jpeg",0.94),w:viewport.width,h:viewport.height}
-  }finally{await task.destroy()}
-}
 function dataUrlBytes(d){const s=atob(d.split(",")[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 /* ---- minimaler XLSX-Schreiber (ohne externe Bibliothek) ---- */
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -2189,13 +2153,6 @@ async function pdfUrkunden(b,eintraege){
     pdf.embedFont(StandardFonts.TimesRoman),pdf.embedFont(StandardFonts.TimesRomanBold),
     pdf.embedFont(StandardFonts.HelveticaBold),pdf.embedFont(StandardFonts.Helvetica),pdf.embedJpg(logoBytes())
   ]);
-  const aus=ausschreibungVon(b);
-  let hintergrund=null;
-  try{
-    const bild=aus?.originalPdf?(await pdfAusschreibungsHintergrund(dataUrlBytes(aus.originalPdf)))?.d:aus?.nachbau?.[0]?.hg;
-    if(bild)hintergrund=await (bild.startsWith("data:image/png;")?pdf.embedPng(bild):pdf.embedJpg(bild))
-  }catch(error){console.warn("Ausschreibungshintergrund konnte nicht gelesen werden.",error)}
-
   const breite=595.28,hoehe=841.89,mitte=breite/2;
   const farbe=hex=>rgb(...hex.match(/../g).map(teil=>parseInt(teil,16)/255));
   const dunkel=farbe("163638"),petrol=farbe("006A72"),gold=farbe("A07842"),linie=farbe("B5CAC5"),hell=farbe("D7E2DF"),grau=farbe("536A68");
@@ -2242,8 +2199,7 @@ async function pdfUrkunden(b,eintraege){
   for(const eintrag of eintraege){
     const seite=pdf.addPage([breite,hoehe]);
     const linienzug=(x1,y1,x2,y2,color=gold,thickness=.7)=>seite.drawLine({start:{x:x1,y:y1},end:{x:x2,y:y2},color,thickness});
-    if(hintergrund)bildMittig(seite,hintergrund,breite,hoehe,hoehe/2,.27);
-    else bildMittig(seite,logo,488,488,412,.055);
+    bildMittig(seite,logo,488,488,412,.055);
     seite.drawRectangle({x:29,y:29,width:breite-58,height:hoehe-58,borderColor:linie,borderWidth:.9});
     seite.drawRectangle({x:36,y:36,width:breite-72,height:hoehe-72,borderColor:hell,borderWidth:.5});
     for(const [x,dx] of [[29,1],[breite-29,-1]])for(const [y,dy] of [[29,1],[hoehe-29,-1]]){
@@ -2878,7 +2834,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v24";
+const APP_VERSION="team-v25";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

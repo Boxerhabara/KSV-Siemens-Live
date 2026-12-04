@@ -180,7 +180,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v35"></script>
+<script src="ksv-sync.js?v=team-v36"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -2867,8 +2867,10 @@ function bind(){
   });
   on("teamRestoreBackup","click",teamLetzteSicherung);
   on("teamRestoreFile","change",async e=>{
-    const f=e.target.files[0];if(!f)return;
-    const request=++backupRequest;e.target.value="";
+    const f=e.target.files[0];
+    e.target.value="";delete e.target.dataset.dirty;
+    if(!f)return;
+    const request=++backupRequest;
     try{
       const daten=await backupDateiLesen(f);
       if(!daten||request!==backupRequest||UI.view!=="daten")return;
@@ -3013,7 +3015,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v35";
+const APP_VERSION="team-v36";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

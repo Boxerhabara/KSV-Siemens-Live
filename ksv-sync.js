@@ -607,9 +607,14 @@ globalThis.KSVTeam = (() => {
 
     restore(nextState, target) {
       return this.onlineOperation(async data => {
-        if (data.revision < 0 || data.revision !== target.revision || data.workspace !== target.workspace ||
-            data.pending || data.flight || !equal(data.base, this.app.snapshot()) || this.app.draftOpen()) {
-          throw new Error("Der Stand hat sich geändert. Bitte abgleichen und die Vorschau erneut öffnen.");
+        if (data.revision < 0 || data.revision !== target.revision || data.workspace !== target.workspace) {
+          throw new Error("Der gemeinsame Stand hat sich seit der Vorschau geändert. Bitte öffne die Vorschau erneut.");
+        }
+        if (data.pending || data.flight || !equal(data.base, this.app.snapshot())) {
+          throw new Error("Auf diesem Gerät warten Änderungen auf den Abgleich. Bitte gleiche sie vor dem Austausch ab.");
+        }
+        if (this.app.draftOpen()) {
+          throw new Error("Bitte schließe die offenen Eingaben ab und wähle das Backup erneut.");
         }
         let response;
         try {
@@ -752,5 +757,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v35", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm };
+  return { version: "team-v36", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm };
 })();

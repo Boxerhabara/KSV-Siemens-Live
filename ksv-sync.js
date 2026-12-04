@@ -18,6 +18,28 @@ globalThis.KSVTeam = (() => {
   const empty = () => Object.fromEntries(dataCollections.map(key => [key, {}]));
   const boxed = value => value === undefined ? { vorhanden: false } : { vorhanden: true, wert: value };
   const unbox = value => value.vorhanden ? value.wert : undefined;
+  const programmFelder = ["programm", "serien", "zehntel"];
+  const programmGleich = (a, b) => programmFelder.every(key => equal(get(a, key), get(b, key)));
+  function ergebnisPasstProgramm(ergebnis, bewerb) {
+    if (!Array.isArray(bewerb?.serien)) return false;
+    return Array.isArray(ergebnis.serien) && ergebnis.serien.length <= bewerb.serien.length &&
+      ergebnis.serien.every((wert, index) => {
+        if (wert == null || wert === "") return true;
+        const definition = bewerb.serien[index], schuss = Number(definition?.schuss) || 5;
+        const min = Math.min(0, Number(definition?.minRing) || 0) * schuss;
+        const max = (Number(definition?.maxRing) || 10) * schuss;
+        return (typeof wert === "number" || (typeof wert === "string" && /^-?\d+(\.\d+)?$/.test(wert))) &&
+          Number(wert) >= min && Number(wert) <= max;
+      });
+  }
+  function mitProgramm(bewerb, quelle) {
+    const angepasst = { ...bewerb };
+    for (const key of programmFelder) {
+      if (Object.hasOwn(quelle, key)) angepasst[key] = quelle[key];
+      else delete angepasst[key];
+    }
+    return angepasst;
+  }
 
   function indexList(list, key) {
     if (!Array.isArray(list)) return null;
@@ -134,6 +156,28 @@ globalThis.KSVTeam = (() => {
         }
       }
     }
+    // Ein Programm bleibt mit den Ergebnissen verknüpft, die darunter erfasst wurden.
+    const belegteBewerbe = new Set(Object.values(output.ergebnisse).map(r => r.bewerbId));
+    for (const id of belegteBewerbe) {
+      const bewerb = get(output.bewerbe, id), alt = get(base.bewerbe, id);
+      const links = get(local.bewerbe, id), rechts = get(remote.bewerbe, id);
+      if (!bewerb || !links || !rechts || programmGleich(links, rechts)) continue;
+      const erhalten = r => r.bewerbId === id && !!get(output.ergebnisse, r.id);
+      const belegteVersionen = [local, remote].filter(state => Object.values(state.ergebnisse).some(erhalten));
+      const habenNeueSerien = state => Object.values(state.ergebnisse).some(r => erhalten(r) &&
+        !equal(resultat(r).punkte, resultat(get(base.ergebnisse, r.id))?.punkte));
+      const neueSerien = belegteVersionen.filter(habenNeueSerien);
+      const basisHatErgebnisse = Object.values(base.ergebnisse).some(erhalten);
+      const quelle = basisHatErgebnisse && alt ? alt : get((neueSerien[0] ?? belegteVersionen[0])?.bewerbe, id);
+      if (!quelle) continue;
+      if (neueSerien.some(state => !programmGleich(quelle, get(state.bewerbe, id)))) {
+        throw Object.assign(new Error("Auf beiden Geräten wurden Ergebnisse mit unterschiedlichen Serienprogrammen erfasst."), { code: "serienprogramm_konflikt" });
+      }
+      output.bewerbe[id] = mitProgramm(bewerb, quelle);
+      for (const item of Object.values(newConflicts)) {
+        if (item.collection === "bewerbe" && item.record === id && programmFelder.includes(item.path[0])) delete newConflicts[item.id];
+      }
+    }
     Object.assign(output.konflikte, newConflicts);
     return output;
   }
@@ -177,6 +221,10 @@ globalThis.KSVTeam = (() => {
       }
     }
     const next = replaceAt(source, item.path, replacement);
+    if (item.collection === "bewerbe" && stored && next && !programmGleich(stored, next) &&
+        Object.values(state.ergebnisse).some(r => r.bewerbId === item.record)) {
+      throw new Error("Das Serienprogramm kann bei vorhandenen Ergebnissen nicht überschrieben werden.");
+    }
     return { ...state, [item.collection]: next === undefined
       ? Object.fromEntries(Object.entries(state[item.collection]).filter(([id]) => id !== item.record))
       : { ...state[item.collection], [item.record]: item.collection === "ergebnisse" ? ergebnis(next) : next } };
@@ -330,9 +378,9 @@ globalThis.KSVTeam = (() => {
         }
         next.plan = [...schedule.values()];
       }
-      if (current && existingResults.has(id) && current.serien?.length !== item.serien.length) {
+      if (current && existingResults.has(id) && !programmGleich(current, next)) {
         protectedPrograms.add(id);
-        next = { ...next, serien: current.serien, programm: current.programm, zehntel: current.zehntel };
+        next = mitProgramm(next, current);
       }
       const select = current ? choose("Bewerb · " + item.name, current, { ...next, erstellt: current.erstellt ?? item.erstellt }) : () => next;
       queue("bewerbe", current, choices => ({ ...select(choices), teilnehmer: [...participantChoices.values()].map(resolve => resolve(choices)) }));
@@ -345,12 +393,13 @@ globalThis.KSVTeam = (() => {
       const current = get(state.ergebnisse, item.id);
       const bewerbId = findEvent(item.bewerbId), sid = item.sid ? findPerson(item.sid) : "";
       if (!bewerbId || (item.sid && !sid) || (!current && get(state.geloescht, "ergebnisse~" + item.id)) ||
-          (protectedPrograms.has(bewerbId) && item.serien.length !== state.bewerbe[bewerbId].serien?.length)) {
+          protectedPrograms.has(bewerbId)) {
         skipped++;
         continue;
       }
       const next = { ...current, ...item, bewerbId, sid };
       const event = get(state.bewerbe, bewerbId) ?? ownEvents.get(bewerbId);
+      if (event.serien && !ergebnisPasstProgramm(next, ownEvents.get(bewerbId) ?? event)) { skipped++; continue; }
       const title = ["Ergebnis", event.name, sid && personTitle(sid), item.datum, item.stand && "Stand " + item.stand].filter(Boolean).join(" · ");
       queue("ergebnisse", current, current ? choose(title, current, { ...next, erstellt: current.erstellt ?? item.erstellt }) : () => next);
     }
@@ -361,10 +410,21 @@ globalThis.KSVTeam = (() => {
         if (conflicts.some((_, i) => choices[i] !== "aktuell" && choices[i] !== "backup")) {
           throw new Error("Bitte zuerst alle unterschiedlichen Einträge prüfen.");
         }
-        return updates.flatMap(({ kind, current, resolve }) => {
+        const changes = updates.flatMap(({ kind, current, resolve }) => {
           const record = resolve(choices);
           return equal(current, record) ? [] : [{ kind, record }];
         });
+        const geaenderteBewerbe = new Map(changes.filter(entry => entry.kind === "bewerbe").map(entry => [entry.record.id, entry.record]));
+        for (const { kind, record } of changes) {
+          if (kind !== "ergebnisse") continue;
+          const event = geaenderteBewerbe.get(record.bewerbId) ?? get(state.bewerbe, record.bewerbId);
+          const backupEvent = ownEvents.get(record.bewerbId);
+          if ((event?.serien && !ergebnisPasstProgramm(record, event)) ||
+              (backupEvent && !programmGleich(event, { ...event, ...backupEvent }))) {
+            throw new Error("Ein Backup-Ergebnis passt nicht zum gewählten Serienprogramm. Bitte die Auswahl für den Bewerb prüfen.");
+          }
+        }
+        return changes;
       }
     };
   }
@@ -409,11 +469,12 @@ globalThis.KSVTeam = (() => {
           method: "POST", headers, body: JSON.stringify(body), signal: controller.signal,
           cache: "no-store", credentials: "omit", redirect: "error"
         });
-        const result = await response.json();
+        const result = response.status === 204 ? {} : await response.json();
         if (!response.ok) {
           const error = new Error("Anfrage fehlgeschlagen");
           error.status = response.status;
           error.code = result.code || result.error_code;
+          error.detail = result.message;
           throw error;
         }
         return result;
@@ -453,12 +514,13 @@ globalThis.KSVTeam = (() => {
       if (this.running) await this.running;
       const session = await this.auth(settings, "password", { email: settings.email, password });
       const shared = await this.rpc(settings, session, "read", { known_revision: -1 });
-      if (shared.version !== 1 || typeof shared.workspace !== "string" || (this.data && this.data.workspace !== shared.workspace)) {
+      if (shared.version !== 1 || typeof shared.workspace !== "string" ||
+          (this.data && this.data.workspace !== shared.workspace && !this.isRestored(shared))) {
         throw new Error("Die gemeinsame Datenbank konnte nicht bestätigt werden.");
       }
       const previous = this.data;
       this.data = previous ? { ...previous, settings, session }
-        : { settings, session, workspace: shared.workspace, revision: -1, base: empty(), flight: null };
+        : { settings, session, workspace: shared.workspace, lineage: shared.lineage, revision: -1, base: empty(), flight: null };
       try {
         await this.app.persist();
       } catch (error) {
@@ -470,7 +532,7 @@ globalThis.KSVTeam = (() => {
     }
 
     async signOut() {
-      if (!this.data) return;
+      if (!this.data) return true;
       if (this.running) await this.running;
       const oldSession = this.data.session;
       this.data.session = null;
@@ -481,6 +543,104 @@ globalThis.KSVTeam = (() => {
         throw error;
       }
       this.say("Anmeldung nötig");
+      if (!oldSession) return true;
+      if (!this.app.online()) return false;
+      try {
+        const session = oldSession.expiry < Date.now()
+          ? await this.auth(this.data.settings, "refresh_token", { refresh_token: oldSession.refresh_token })
+          : oldSession;
+        await this.request(this.data.settings, "/auth/v1/logout?scope=local", {}, session);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    isRestored(shared) {
+      const { workspace, lineage, revision } = this.data;
+      return shared.version === 1 && typeof shared.workspace === "string" && shared.workspace !== workspace &&
+        shared.lineage === (lineage ?? workspace) && Number.isSafeInteger(shared.revision) && shared.revision > revision;
+    }
+
+    async adoptRestored(shared, savedCopy) {
+      if (!this.isRestored(shared) || !isObject(shared.state) || dataCollections.some(key => !isObject(shared.state[key]))) {
+        throw new Error("Der neue gemeinsame Stand konnte nicht bestätigt werden.");
+      }
+      const data = this.data, local = this.app.snapshot();
+      if (this.app.draftOpen()) {
+        this.say("Neuer gemeinsamer Stand · Bitte offene Eingabe abschließen");
+        return false;
+      }
+      const dirty = data.pending || data.flight || !equal(data.base, local);
+      if (dirty && !equal(local, savedCopy)) {
+        this.restoreConflict = true;
+        this.say("Gemeinsamer Stand ersetzt · Lokale Änderungen sind noch auf diesem Gerät");
+        return false;
+      }
+      const next = { ...data, workspace: shared.workspace, lineage: shared.lineage,
+        revision: shared.revision, base: shared.state, flight: null, pending: false };
+      await this.app.persist({ data: next, state: shared.state });
+      this.data = next;
+      this.restoreConflict = false;
+      this.app.apply(structuredClone(shared.state));
+      this.say("Neuer gemeinsamer Stand übernommen");
+      return true;
+    }
+
+    async onlineOperation(action) {
+      if (this.accountBusy) throw new Error("Die App verarbeitet bereits eine Datenbank-Aktion.");
+      this.accountBusy = true;
+      try {
+        if (this.running) await this.running;
+        const data = this.data;
+        if (!data?.session || !this.app.online()) throw new Error("Bitte online mit der gemeinsamen Datenbank anmelden.");
+        if (data.session.expiry < Date.now() + 30000) {
+          data.session = await this.auth(data.settings, "refresh_token", { refresh_token: data.session.refresh_token });
+          await this.app.persist();
+        }
+        return await action(data);
+      } finally {
+        this.accountBusy = false;
+        this.kick(0);
+      }
+    }
+
+    restore(nextState, target) {
+      return this.onlineOperation(async data => {
+        if (data.revision < 0 || data.revision !== target.revision || data.workspace !== target.workspace ||
+            data.pending || data.flight || !equal(data.base, this.app.snapshot()) || this.app.draftOpen()) {
+          throw new Error("Der Stand hat sich geändert. Bitte abgleichen und die Vorschau erneut öffnen.");
+        }
+        let response;
+        try {
+          response = await this.rpc(data.settings, data.session, "restore", {
+            expected_revision: target.revision, target_workspace: target.workspace, next_state: nextState
+          });
+        } catch (error) {
+          if (error.status && error.status < 500) throw error;
+          throw new Error("Der Server hat den Austausch noch nicht bestätigt. Die App prüft beim nächsten Abgleich den gemeinsamen Stand.");
+        }
+        if (response.accepted === false) throw new Error("Der gemeinsame Stand wurde inzwischen geändert. Bitte öffne die Vorschau erneut.");
+        if (response.accepted !== true || !this.isRestored(response) || response.revision !== target.revision + 1) {
+          throw new Error("Der Austausch konnte noch nicht bestätigt werden. Die App prüft den gemeinsamen Stand beim nächsten Abgleich.");
+        }
+        try {
+          return await this.adoptRestored({ ...response, state: nextState });
+        } catch (error) {
+          throw new Error("Gemeinsamer Stand ersetzt und Sicherung erstellt. Dieses Gerät konnte ihn noch nicht speichern.", { cause: error });
+        }
+      });
+    }
+
+    readRestoreBackup() {
+      return this.onlineOperation(data => this.rpc(data.settings, data.session, "restore_backup", {}));
+    }
+
+    useRestored(savedCopy) {
+      return this.onlineOperation(async data => {
+        const shared = await this.rpc(data.settings, data.session, "read", { known_revision: -1 });
+        return this.adoptRestored(shared, savedCopy);
+      });
     }
 
     run() {
@@ -488,9 +648,15 @@ globalThis.KSVTeam = (() => {
       if (this.accountBusy) return Promise.resolve(false);
       if (!this.running) {
         this.running = this.sync().catch(error => {
-          if (error.status === 401 || error.status === 403 || error.code === "refresh_token_not_found" || error.code === "refresh_token_already_used") {
+          if (error.code === "PT403") {
+            this.say("Konto mit Lesezugriff · Änderungen sind nur auf diesem Gerät gespeichert");
+          } else if (error.status === 401 || error.status === 403 || error.code === "refresh_token_not_found" || error.code === "refresh_token_already_used") {
             if (this.data.session) this.data.session.expiry = 0;
             this.say("Anmeldung nötig");
+          } else if (error.code === "serienprogramm_konflikt") {
+            this.say("Abgleich angehalten · unterschiedliche Serienprogramme mit Ergebnissen");
+          } else if (error.code === "22023") {
+            this.say("Abgleich angehalten · der Server hat ungültige Daten abgelehnt");
           } else if (error.status === 413) {
             this.say("Datenstand zu groß für den Server");
           } else {
@@ -516,10 +682,24 @@ globalThis.KSVTeam = (() => {
           const flight = data.flight;
           // Persist before every retry. A response can be lost after the server commits.
           await this.app.persist();
-          const ack = await this.rpc(data.settings, data.session, "commit", {
-            expected_revision: data.revision, target_workspace: data.workspace,
-            change_id: flight.id, next_state: flight.state
-          });
+          let ack;
+          try {
+            ack = await this.rpc(data.settings, data.session, "commit", {
+              expected_revision: data.revision, target_workspace: data.workspace,
+              change_id: flight.id, next_state: flight.state
+            });
+          } catch (error) {
+            if (error.code === "PT409") {
+              const shared = await this.rpc(data.settings, data.session, "read", { known_revision: -1 });
+              return this.adoptRestored(shared);
+            }
+            // Bei einer ausdrücklich abgelehnten Änderung darf der nächste Versuch den korrigierten Stand senden.
+            if (error.code === "22023" || error.code === "PT403") {
+              data.flight = null;
+              try { await this.app.persist(); } catch (writeError) { data.flight = flight; throw writeError; }
+            }
+            throw error;
+          }
           if (ack.workspace !== data.workspace || ack.version !== 1 || typeof ack.accepted !== "boolean") {
             throw new Error("Unerwartete Antwort der gemeinsamen Datenbank.");
           }
@@ -532,6 +712,7 @@ globalThis.KSVTeam = (() => {
           await this.app.persist();
         }
         const shared = await this.rpc(data.settings, data.session, "read", { known_revision: data.revision });
+        if (this.isRestored(shared)) return this.adoptRestored(shared);
         if (shared.workspace !== data.workspace || shared.version !== 1 || !Number.isSafeInteger(shared.revision)
             || shared.revision < data.revision) throw new Error("Die gemeinsame Datenbank wurde geändert.");
         if (shared.revision !== data.revision) {
@@ -556,8 +737,12 @@ globalThis.KSVTeam = (() => {
             await this.app.persist();
             if (!equal(this.app.snapshot(), data.base)) continue;
           }
-          this.say("Abgeglichen");
+          this.say(shared.can_write === false ? "Abgeglichen · Lesezugriff" : "Abgeglichen");
           return true;
+        }
+        if (shared.can_write === false) {
+          this.say("Konto mit Lesezugriff · Änderungen sind nur auf diesem Gerät gespeichert");
+          return false;
         }
         data.flight = { id: newId(), state: current };
       }
@@ -567,5 +752,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v25", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup };
+  return { version: "team-v34", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm };
 })();

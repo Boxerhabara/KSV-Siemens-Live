@@ -41,8 +41,9 @@ WICHTIG im Betrieb
 • Immer über das KSV-Symbol am Home-Bildschirm öffnen – NICHT über Safari.
   (Die Home-Bildschirm-App hat ihren eigenen Datenspeicher.)
 • Die Daten liegen nur auf diesem iPad. Nach jedem Schießtag:
-  „Daten Import/Export“ → „Backup erstellen“ → „In Dateien sichern“
-  (oder AirDrop/Mail). Diese Datei ist deine Sicherung.
+  „Daten Import/Export“ → „Backup erstellen“. Ein Sicherungspasswort festlegen,
+  „Verschlüsseln“ und „Sicherung speichern“ wählen. Im Teilen-Menü „In Dateien
+  sichern“ wählen. Das Passwort wird zum späteren Laden benötigt.
 • Excel-Export: „Rangliste“ → „Ergebnisliste als Excel“ → das Teilen-Menü öffnet
   sich → „In Dateien sichern“, per Mail senden oder AirDrop an den PC.
 • Abwechselnd am PC und am iPad ohne gemeinsame Datenbank arbeiten (Backup):
@@ -60,15 +61,16 @@ WICHTIG im Betrieb
 • „💾 Speichern“ (oben, auf jeder Seite, ohne gemeinsame Datenbank):
   - Am PC (Chrome/Edge): Beim ersten Mal den Speicherort wählen, z. B.
     KSV_Datenbank.json im Ordner „Bewerbe“ oder im Google-Drive-Ordner.
-    Danach überschreibt jeder Klick diese Datei ohne Nachfrage – auch nach
-    einem Neustart (Chrome fragt dann evtl. einmal kurz „Bearbeiten erlauben?“).
+    Beim nächsten Klick das Sicherungspasswort festlegen, „Verschlüsseln“ und
+    „Sicherung speichern“ wählen. Die Datei wird dann aktualisiert.
     Neben dem Knopf steht „✓ Uhrzeit“ des letzten Speicherns. Gibt es die Datei
     nicht mehr (gelöscht/verschoben), fragt die App nach einem neuen Ort.
     Wurde die Datei inzwischen woanders geändert (anderes Gerät), fragt die
     App nach, bevor sie etwas überschreibt.
-  - Am iPad/iPhone/Tablet: Der Knopf öffnet das Teilen-Menü →
-    „In Dateien sichern“ → KSV_Datenbank.json (vorhandene ersetzen).
-  - Die Datei kann jederzeit mit „Backup laden“ wieder eingespielt werden.
+  - Am iPad/iPhone/Tablet öffnet „Sicherung speichern“ das Teilen-Menü →
+    „In Dateien sichern“ → KSV_Datenbank.json.
+  - „Backup laden“ öffnet die Datei mit dem gewählten Passwort. Ältere,
+    unverschlüsselte Sicherungen können weiterhin geladen werden.
 • Das KSV-Symbol NICHT vom Home-Bildschirm löschen, ohne vorher eine
   Sicherung zu machen – damit würden auch die Daten gelöscht.
 
@@ -126,24 +128,35 @@ Im gemeinsamen Betrieb
     aktuellen Eintrag behalten oder den Eintrag aus der Datei übernehmen.
     Prüfe die Vorschau und bestätige mit „Backup übernehmen“. Nach dem lokalen
     Speichern stößt die App den Abgleich an.
-  • „Backup erstellen“ exportiert eine Datei. Die gemeinsame
-    Datenbank führt zusätzlich eine Versionshistorie (ksv_private.history).
-    Der Projektadministrator kann ältere Stände im SQL Editor einsehen und
-    sollte die Größe der Datenbank im Projekt überwachen.
+    Vorhandene Ergebnisse schützen das zugehörige Serienprogramm.
+  • Für einen vollständigen Austausch unter „Daten Import/Export“ den Bereich
+    „Gemeinsamen Stand wiederherstellen“ öffnen. Zuerst auf allen Geräten die
+    letzten Eingaben abgleichen. Dann die vollständige Backup-Datei wählen,
+    die Vorschau prüfen und mit dem Wort „ersetzen“ bestätigen. Der Server
+    sichert den bisherigen gemeinsamen Stand in demselben Vorgang.
+    Unter „Sicherung vor letztem Austausch herunterladen“ lässt sich diese
+    Sicherung innerhalb von 30 Tagen als verschlüsselte Datei aufheben.
+    Geräte mit offenen Offline-Änderungen zeigen eine Schaltfläche an, um
+    zuerst ihre lokale Kopie zu sichern und dann den neuen Stand zu übernehmen.
+    Dafür brauchen alle Geräte die aktualisierte Website. Der Administrator
+    führt vor der ersten Nutzung die aktualisierte supabase-ksv-sync.sql aus.
+  • „Backup erstellen“ exportiert eine passwortgeschützte Datei. Die gemeinsame
+    Datenbank bewahrt vollständige Stände der letzten 30 Tage auf. Alte Stände
+    werden beim nächsten Speichern bereinigt und bei aktiviertem Supabase Cron
+    zusätzlich täglich. Die aktualisierte SQL-Datei richtet diese Regeln ein.
+  • Nach dem Abmelden bleibt die lokale Kopie für die Offline-Nutzung verfügbar.
+    Auf einem geteilten Gerät kannst du sie mit „Vereinsdaten von diesem Gerät
+    entfernen“ löschen, sobald die letzten Änderungen abgeglichen sind.
   • Zum Testen auf beiden Geräten unterschiedliche Einträge offline speichern,
     die App wieder online öffnen und prüfen, ob beide Einträge auf beiden
     Geräten erscheinen. Danach denselben Testwert auf beiden Geräten
     unterschiedlich bearbeiten und die Konfliktanzeige prüfen.
 
 
-Urkunden direkt per E-Mail senden
---------------------------------
-In der Rangliste steht bei jeder Person neben „Urkunde“ der ausgegraute Button
-„Senden“. Nach der Freigabe ist er für Personen mit gültiger E-Mail-Adresse
-anklickbar. Für den Versand sind Internet und eine Anmeldung an der gemeinsamen
-Datenbank nötig. Freigeschaltete Vereinskonten senden über das in Supabase
-eingerichtete Postfach. Die App-Freigabe erfolgt nach der Einrichtung über
-URKUNDEN_VERSAND_AKTIV in index.html.
+Vorbereiteter E-Mail-Versand für Urkunden
+----------------------------------------
+In der Rangliste werden Urkunden als Datei heruntergeladen. Die technische
+Einrichtung unten beschreibt den vorbereiteten E-Mail-Versand in Supabase.
 
 Einmalige Einrichtung
   1. Im Supabase SQL Editor die Datei supabase-urkundenversand.sql ausführen,
@@ -170,7 +183,6 @@ Einmalige Einrichtung
   5. Unter Edge Functions „urkunde-senden“ anlegen und den Inhalt aus
      supabase/functions/urkunde-senden/index.ts übernehmen. Die Prüfung
      des Supabase-Anmeldetokens aktiv lassen.
-  6. index.html, ksv-sync.js und sw.js gemeinsam auf der Website aktualisieren.
 
 Bei einem späteren Wechsel des Gmail-Postfachs dieses einmal freigeben und
 in Supabase die Absenderadresse und den zugehörigen Refresh Token ersetzen.

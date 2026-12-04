@@ -87,7 +87,6 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 @media (max-width:1000px){.tabs{gap:0}.tabs button{padding:9px 6px;font-size:14.5px}.tabs button:not([data-tab="einstellungen"]){margin-right:4px}.tabs button[data-tab="einstellungen"] .tabtxt{display:none}.tabzusatz{display:none}.tabs button[data-tab="einstellungen"] .tabico{margin-right:0;width:1.35em;height:1.35em}.tabico{margin-right:4px}}
 .tabico{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
 .urkunden-spalte,.namensaktion-spalte{text-align:center;width:1%;white-space:nowrap}
-.urkunden-spalte button+button{margin-left:5px}
 .tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .chip{font:inherit;font-size:14px;padding:9px 14px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -181,7 +180,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v25"></script>
+<script src="ksv-sync.js?v=team-v34"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -192,7 +191,6 @@ const UI={view:"bewerbe",bewerbId:null,tab:"wertung",filter:"gesamt",schuetzeEdi
 
 const ICO=(()=>{const w=d=>`<svg class="tabico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{
   urkunde:w('<path d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6M8 7h8M8 11h4"/><circle cx="17" cy="15" r="3"/><path d="m15 17-1 5 3-2 3 2-1-5"/>'),
-  senden:w('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'),
   pokal:w('<path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3.5 3.5 0 0 0 7.6 10M17 5h2.5v1.5A3.5 3.5 0 0 1 16.4 10"/><path d="M12 14v4M8 21h8M9.5 18h5"/>'),
   ziel:w('<circle cx="12" cy="12" r="8"/><line x1="12" y1="1.5" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="22.5" y2="12"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
   schuetze:w('<circle cx="7.5" cy="6.5" r="3.5"/><path d="M2.5 21v-2.5A5.5 5.5 0 0 1 8 13"/><path d="M14 11.2h7.5v2.6h-4.3l-.8 3.2h-2.4z" fill="currentColor" stroke-width="1.2"/>'),
@@ -225,7 +223,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const datumWien=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Vienna",year:"numeric",month:"2-digit",day:"2-digit"});
 const today=()=>datumWien.format(new Date());
-const fmtD=d=>d?d.split("-").reverse().join(".") : "";
+const fmtD=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d.split("-").reverse().join("."):"";
 const num=v=>v==null||isNaN(v)?"–":String(Math.round(v*10)/10).replace(".",",");
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
 const sName=s=>s?`${s.nachname} ${s.vorname}`.trim():"(unbekannt)";
@@ -243,11 +241,13 @@ const TEAM_PROJEKT={
   url:"https://qvdqjppoqjnrcfqpmjba.supabase.co",
   key:"sb_publishable_icyhHT0iz6wUcu7rKTiKcg_s0YilcAe"
 };
-const URKUNDEN_VERSAND_AKTIV=false;
 const TEAM=globalThis.KSVTeam?new KSVTeam.TeamSync({
   snapshot:()=>structuredClone({...S,konflikte:teamConflicts}),
   apply(daten){COLLS.forEach(k=>S[k]=daten[k]);teamConflicts=daten.konflikte;AENDERUNG++;render(true)},
-  async persist(){if(!(await saveLocal(false)))throw new Error("Gerätespeicher nicht verfügbar")},
+  async persist(ersatz){
+    const speichern=async()=>{if(!(await saveLocal(false,ersatz)))throw new Error("Gerätespeicher nicht verfügbar")};
+    await (ersatz?mitGesperrterAnsicht(speichern):speichern())
+  },
   online:()=>navigator.onLine!==false,
   draftOpen:()=>!!$("#modalroot .modal")||!!$("#app [data-dirty='1']")||UI.bewerbId==="__neu",
   status:()=>teamStatus()
@@ -299,12 +299,11 @@ const DATEI={h:null,meta:null,gespeichert:-1,laeuft:false,
     const el=document.getElementById("speichStat"),bt=document.getElementById("speichBtn");if(!el)return;
     if(t===undefined){t=this.meta&&this.meta.zeit?"✓ "+new Date(this.meta.zeit).toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"}):"";warn=false}
     el.textContent=t||"";el.classList.toggle("warn",!!warn);
-    if(bt)bt.title=this.kannDatei()?(this.meta&&this.meta.name?`Speichert in „${this.meta.name}“ (überschreibt die Datei). Jeder Klick überschreibt die Datei.`:"Speicherort für die Datenbank wählen"):"Datenbank als Datei sichern (Teilen-Menü)"},
-  inhalt(){return JSON.stringify(abgleichDaten(),null,1)},
+    if(bt)bt.title=this.kannDatei()?(this.meta&&this.meta.name?`Verschlüsselte Sicherung in „${this.meta.name}“ speichern`:"Speicherort für die verschlüsselte Sicherung wählen"):"Verschlüsselte Sicherung teilen"},
   async waehlen(){try{const h=await showSaveFilePicker({suggestedName:(this.meta&&this.meta.name)||"KSV_Datenbank.json",id:"ksvdatenbank",types:[{description:"KSV-Datenbank",accept:{"application/json":[".json"]}}]});
       this.h=h;if(!(this.meta&&this.meta.name===h.name))this.meta={name:h.name};await IDB.set("dateiMeta",this.meta);try{await IDB.set("dateiHandle",h)}catch(e){console.warn("Datei-Verknüpfung nicht merkbar",e)}return true}catch(e){if(!(e&&e.name==="AbortError")){console.error(e);toast("Speicherort konnte nicht gewählt werden.")}return false}},
-  async schreiben(interaktiv){ // interaktiv = vom Button (darf nachfragen), sonst automatisch beim Seitenwechsel
-    if(this.laeuft)return false;await this.holen();if(!this.h)return false;this.laeuft=true;
+  async schreiben(interaktiv,inhalt,stand){
+    if(this.laeuft||!this.h)return false;this.laeuft=true;
     try{let p=await this.h.queryPermission({mode:"readwrite"});
       if(p!=="granted"){if(!interaktiv){this.status("💾 antippen",true);return false}p=await this.h.requestPermission({mode:"readwrite"});if(p!=="granted"){this.status("kein Zugriff",true);return false}}
       // Gibt es die Datei noch? Wenn nicht → beim Klick neu nach dem Ort fragen
@@ -315,33 +314,34 @@ const DATEI={h:null,meta:null,gespeichert:-1,laeuft:false,
         const ok=await new Promise(r=>{modal(`<p>Die Datei „${esc(this.h.name)}“ wurde seit deinem letzten Speichern <b>woanders geändert</b> (${new Date(f.lastModified).toLocaleString("de-AT")}), z. B. von einem anderen Gerät.</p><p>Überschreibst du sie, gehen diese Änderungen verloren. Tipp: vorher unter „Daten Import/Export → Erweitert“ zusammenführen.</p><div class="right"><button class="b g" id="cNo">Abbrechen</button><button class="b d" id="cYes">Trotzdem überschreiben</button></div>`,()=>{
           $("#cNo").onclick=()=>{closeModal();r(false)};$("#cYes").onclick=()=>{closeModal();r(true)};$("#modalroot .modal").addEventListener("mousedown",e=>{if(e.target.classList.contains("modal"))r(false)})})});
         if(!ok){this.status("⚠ Datei geändert",true);return false}}
-      const stand=AENDERUNG,inhalt=this.inhalt();
       const w=await this.h.createWritable();await w.write(inhalt);await w.close();
       let lm=Date.now();try{lm=(await this.h.getFile()).lastModified}catch(e){}
       this.meta={zeit:new Date().toISOString(),lastModified:lm,name:this.h.name};await IDB.set("dateiMeta",this.meta);this.gespeichert=stand;if(AENDERUNG===stand)markGespeichert();this.status();try{localStorage.removeItem("ksv_handle_laden")}catch(e){}return true}
     catch(e){console.error(e);if(e&&e.name==="NotFoundError"){this.status("Datei fehlt",true);await this.vergessen();this.meta=null;try{await IDB.del("dateiMeta")}catch(x){}return "fehlt"}
       else{this.status("⚠ Fehler",true);if(interaktiv)toast("Speichern in die Datei fehlgeschlagen.")}return false}
     finally{this.laeuft=false}},
-  async klick(){
-    if(!this.kannDatei()){
-      const stand=AENDERUNG;
-      if(await anbieten("KSV_Datenbank.json",this.inhalt(),"application/json")&&AENDERUNG===stand)markGespeichert();
-      return
-    }
-    await this.holen();if(!this.h&&!(await this.waehlen()))return; // noch kein Speicherort → fragen
-    let r=await this.schreiben(true);
-    if(r==="fehlt"){toast("Die Datei gibt es dort nicht mehr – bitte Speicherort wählen.");if(!(await this.waehlen()))return;r=await this.schreiben(true)} // Datei gelöscht/verschoben → neu fragen
-    if(r===true)toast("Gespeichert in „"+this.h.name+"“ ✓")},
+  async klick(neuerOrt=false){
+    if(this.kannDatei()&&!neuerOrt)await this.holen();
+    return backupExportDialog("Dateisicherung",async(inhalt,stand)=>{
+      if(!this.kannDatei())return backupDateiAnbieten("KSV_Datenbank.json",inhalt,stand,false);
+      if((!this.h||neuerOrt)&&!(await this.waehlen()))return false;
+      const erfolg=await this.schreiben(true,inhalt,stand);
+      if(erfolg==="fehlt"){toast("Datei fehlt. Wähle beim nächsten Speichern einen neuen Ort.");return false}
+      if(erfolg===true){render(true);toast("Gespeichert in „"+this.h.name+"“ ✓")}
+      return erfolg===true;
+    });
+  },
 };
 
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK)||"null");if(j)COLLS.forEach(k=>S[k]=j[k]||{})}catch(e){}}
 function merkeTeamSpeicher(){try{localStorage.setItem("ksv_team_connected","1")}catch(e){}}
 function hatTeamSpeicher(){try{return localStorage.getItem("ksv_team_connected")==="1"}catch(e){return false}}
 let SPEICHER_WARN=0;
-function saveLocal(auto=true){
+function saveLocal(auto=true,ersatz){
   if(IDB_OK){
     if(TEAM.data&&auto)TEAM.data.pending=true;
-    const snap=JSON.stringify(S),shared=TEAM.data?structuredClone({data:TEAM.data,konflikte:teamConflicts}):null;
+    const snap=JSON.stringify(ersatz?Object.fromEntries(COLLS.map(k=>[k,ersatz.state[k]])):S);
+    const shared=TEAM.data?structuredClone({data:ersatz?.data??TEAM.data,konflikte:ersatz?.state.konflikte??teamConflicts}):null;
     if(shared){teamWrites++;if(auto){TEAM.say(navigator.onLine?"Abgleich wartet":"Offline");TEAM.kick()}else teamStatus()}
     idbKette=idbKette.then(()=>IDB.tx("readwrite",st=>{
       if(shared)st.put(shared,"ksv_team_sync");
@@ -380,9 +380,110 @@ function gleicherName(p,ohneId){return Object.values(S.schuetzen).find(x=>x.id!=
 const personKey=p=>[(p.nachname||"").trim().toLowerCase(),(p.vorname||"").trim().toLowerCase(),String(p.geburtsjahr||"").trim()].join("|");
 function geraetName(){try{return localStorage.getItem("ksv_geraet")||""}catch(e){return ""}}
 function abgleichDaten(){return {app:"ksv-bewerbe",version:2,typ:"abgleich",geraet:geraetName(),exportiert:new Date().toISOString(),...S,...(TEAM.data?{konflikte:teamConflicts}:{})}}
+const BACKUP_FORMAT="ksv-bewerbe-verschluesselt";
+function backupBase64(bytes){
+  let text="";
+  for(let i=0;i<bytes.length;i+=16384)text+=String.fromCharCode(...bytes.subarray(i,i+16384));
+  return btoa(text);
+}
+const backupBytes=text=>Uint8Array.from(atob(text),zeichen=>zeichen.charCodeAt(0));
+async function backupSchluessel(passwort,salz,zweck){
+  const enc=new TextEncoder();
+  const material=await crypto.subtle.importKey("raw",enc.encode(passwort),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salz,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,[zweck]);
+}
+async function backupVerschluesseln(daten,passwort){
+  const salz=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await backupSchluessel(passwort,salz,"encrypt");
+  const geheim=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(daten)));
+  return JSON.stringify({app:BACKUP_FORMAT,version:1,salz:backupBase64(salz),iv:backupBase64(iv),daten:backupBase64(new Uint8Array(geheim))});
+}
+async function backupEntschluesseln(datei,passwort){
+  if(datei.version!==1||typeof datei.salz!=="string"||typeof datei.iv!=="string"||typeof datei.daten!=="string")
+    throw new Error("Unbekanntes Format der verschlüsselten Backup-Datei.");
+  try{
+    const salz=backupBytes(datei.salz),iv=backupBytes(datei.iv);
+    if(salz.length!==16||iv.length!==12)throw new Error();
+    const key=await backupSchluessel(passwort,salz,"decrypt");
+    const offen=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,backupBytes(datei.daten));
+    return JSON.parse(new TextDecoder().decode(offen));
+  }catch(error){throw new Error("Das Passwort ist falsch oder die Sicherung ist beschädigt.")}
+}
+function backupExportDialog(titel,speichern,aktion="Sicherung speichern",daten=abgleichDaten){
+  if(!globalThis.crypto?.subtle){toast("Für verschlüsselte Sicherungen die App über HTTPS oder lokal in einem aktuellen Browser öffnen.");return}
+  modal(`<h3>${esc(titel)}</h3><form id="backupPassForm" autocomplete="off">
+    <p>Wähle ein eigenes Sicherungspasswort mit mindestens 12 Zeichen. Du brauchst es später zum Laden.</p>
+    <label for="backupPass">Sicherungspasswort</label><input id="backupPass" type="password" minlength="12" required autocomplete="new-password">
+    <label for="backupPassWdh">Sicherungspasswort wiederholen</label><input id="backupPassWdh" type="password" required autocomplete="new-password">
+    <p id="backupPassInfo" class="small" role="status"></p><div class="right">
+    <button type="button" class="b g" id="backupPassAbbr">Abbrechen</button><button class="b" id="backupPassWeiter">Verschlüsseln</button></div></form>`,()=>{
+    const form=$("#backupPassForm"),knopf=$("#backupPassWeiter"),info=$("#backupPassInfo");
+    let fertig,stand;
+    $("#backupPassAbbr").onclick=closeModal;
+    form.onsubmit=async ev=>{
+      ev.preventDefault();
+      if(fertig!==undefined){
+        knopf.disabled=true;
+        try{if(await speichern(fertig,stand)&&form.isConnected)closeModal()}
+        catch(error){info.textContent="Sicherung konnte nicht gespeichert werden."}
+        finally{knopf.disabled=false}
+        return
+      }
+      const pass=$("#backupPass"),wdh=$("#backupPassWdh"),wort=pass.value;
+      if(wort.length<12||wort!==wdh.value){info.textContent="Bitte mindestens 12 Zeichen eingeben und das Passwort genau wiederholen.";return}
+      knopf.disabled=true;stand=AENDERUNG;
+      try{
+        fertig=await backupVerschluesseln(daten(),wort);
+        pass.value=wdh.value="";pass.disabled=wdh.disabled=true;
+        info.textContent="Sicherung verschlüsselt.";
+        knopf.textContent=aktion;
+      }catch(error){info.textContent="Die Sicherung konnte nicht verschlüsselt werden."}
+      finally{knopf.disabled=false}
+    };
+  })
+}
+async function backupDateiAnbieten(name,inhalt,stand,mitPicker=true){
+  if(mitPicker&&!IST_IOS&&window.showSaveFilePicker){
+    try{
+      const handle=await showSaveFilePicker({suggestedName:name,id:"ksvbackup",types:[{description:"Verschlüsselte KSV-Sicherung",accept:{"application/json":[".json"]}}]});
+      const writer=await handle.createWritable();await writer.write(inhalt);await writer.close();
+      if(AENDERUNG===stand)markGespeichert();
+      toast("Verschlüsselte Sicherung gespeichert.");return true;
+    }catch(error){if(error.name==="AbortError")return false}
+  }
+  const fertig=await anbieten(name,inhalt,"application/json");
+  if(fertig&&AENDERUNG===stand)markGespeichert();
+  return fertig;
+}
+async function backupDateiLesen(datei){
+  const inhalt=JSON.parse(await datei.text());
+  if(inhalt?.app!==BACKUP_FORMAT)return inhalt;
+  if(!globalThis.crypto?.subtle)throw new Error("Dieser Browser kann verschlüsselte Sicherungen hier nicht öffnen.");
+  return new Promise(resolve=>modal(`<h3>Verschlüsselte Sicherung laden</h3><p>${esc(datei.name)}</p>
+    <form id="backupLesForm"><label for="backupLesPass">Sicherungspasswort</label><input id="backupLesPass" type="password" required autocomplete="off">
+    <p id="backupLesInfo" class="small" role="status"></p><div class="right">
+    <button type="button" id="backupLesAbbr" class="b g">Abbrechen</button><button class="b" id="backupLesWeiter">Entschlüsseln</button></div></form>`,()=>{
+    const form=$("#backupLesForm"),knopf=$("#backupLesWeiter"),pass=$("#backupLesPass"),hintergrund=$("#modalroot .modal");
+    $("#backupLesAbbr").onclick=()=>{closeModal();resolve(null)};
+    hintergrund.addEventListener("mousedown",ev=>{if(ev.target===hintergrund)resolve(null)});
+    form.onsubmit=async ev=>{
+      ev.preventDefault();knopf.disabled=true;
+      try{const daten=await backupEntschluesseln(inhalt,pass.value);if(form.isConnected){pass.value="";closeModal();resolve(daten)}}
+      catch(error){if(form.isConnected)$("#backupLesInfo").textContent=error.message}
+      finally{knopf.disabled=false}
+    }
+  }));
+}
 function pruefeDatei(data){
   const hatDaten=data&&["bewerbe","schuetzen","ergebnisse"].some(k=>data[k]&&typeof data[k]==="object");
   if(!data||(data.app&&data.app!=="ksv-bewerbe")||!hatDaten)throw new Error("keine KSV-Bewerbe-Datei");
+  for(const k of COLLS){
+    if(data[k]==null)continue;
+    if(typeof data[k]!=="object"||Object.values(data[k]).some(o=>!o||typeof o!=="object"||
+      typeof o.id!=="string"||!/^[-\w~]+$/.test(o.id)||["__proto__","prototype","constructor"].includes(o.id))){
+      throw new Error("Ungültige Einträge im Backup: "+k+".");
+    }
+  }
 }
 function pruefeLokalesBackup(data){
   pruefeDatei(data);
@@ -405,6 +506,8 @@ function pruefeLokalesBackup(data){
   for(const r of ergebnisse.values()){
     if(!bewerbe.has(r.bewerbId)||(r.sid&&!personen.has(r.sid))||!Array.isArray(r.serien))
       throw new Error("Ein Ergebnis im Backup ist keinem gültigen Bewerb oder Schützen zugeordnet.");
+    if(globalThis.KSVTeam&&!KSVTeam.ergebnisPasstProgramm(r,bewerbe.get(r.bewerbId)))
+      throw new Error("Ein Ergebnis im Backup passt nicht zum Serienprogramm.");
   }
 }
 let backupLaeuft=false;
@@ -464,7 +567,7 @@ function abgleich(data){
       const loc=S[t.coll][t.rid];if(loc&&zeitVon(loc)<=t.zeit){delRaw(t.coll,t.rid);st.del++}
     });
     // 2. Personen (gleiche Person mit anderer ID wird zusammengeführt)
-    const map={};
+    const map=Object.create(null),programmeGeschuetzt=new Set(Object.values(S.ergebnisse).map(r=>r.bewerbId));
     Object.values(data.schuetzen||{}).forEach(p=>{
       if(!p||!p.id)return;const t=tot("schuetzen",p.id);if(t&&t>=zeitVon(p)){st.alt++;return}
       const loc=S.schuetzen[p.id];
@@ -477,7 +580,7 @@ function abgleich(data){
       put("schuetzen",{...p},true);st.neu++;
     });
     const mid=id=>map[id]||id;
-    const tnVereint=(alt,neu)=>{const m={};(alt||[]).forEach(t=>m[t.sid]=t);(neu||[]).forEach(t=>m[t.sid]=t);return Object.values(m)};
+    const tnVereint=(alt,neu)=>{const m=new Map();[...(alt||[]),...(neu||[])].forEach(t=>m.set(t.sid,t));return [...m.values()]};
     // 3. Bewerbe (Felder: neuerer Stand gewinnt; Teilnehmerlisten werden vereint)
     Object.values(data.bewerbe||{}).forEach(b=>{
       if(!b||!b.id)return;const t=tot("bewerbe",b.id);if(t&&t>=zeitVon(b)){st.alt++;return}
@@ -485,7 +588,7 @@ function abgleich(data){
       const loc=S.bewerbe[b.id];
       if(!loc){put("bewerbe",{...b,teilnehmer:tnVereint([],tn)},true);st.neu++;return}
       const neuer=zeitVon(b)>zeitVon(loc);
-      const basis=neuer?{...b}:{...loc};
+      const basis=neuer?(programmeGeschuetzt.has(b.id)?{...b,serien:loc.serien,programm:loc.programm,zehntel:loc.zehntel}:{...b}):{...loc};
       basis.teilnehmer=neuer?tnVereint(loc.teilnehmer,tn):tnVereint(tn,loc.teilnehmer);
       const tnNeu=basis.teilnehmer.length!==(loc.teilnehmer||[]).length;
       if(neuer||tnNeu){put("bewerbe",basis,true);st.akt++}
@@ -493,7 +596,10 @@ function abgleich(data){
     // 4. Ergebnisse (jede Zeile eines Durchgangs einzeln: neuerer Stand gewinnt)
     Object.values(data.ergebnisse||{}).forEach(r=>{
       if(!r||!r.id)return;const t=tot("ergebnisse",r.id);if(t&&t>=zeitVon(r)){st.alt++;return}
-      const rr={...r,sid:r.sid?mid(r.sid):""};const loc=S.ergebnisse[r.id];
+      const rr={...r,sid:r.sid?mid(r.sid):""};const loc=S.ergebnisse[r.id],event=S.bewerbe[r.bewerbId];
+      const ausDatei=Object.values(data.bewerbe||{}).find(b=>b.id===r.bewerbId);
+      if(!event||(rr.sid&&!S.schuetzen[rr.sid])||(globalThis.KSVTeam&&
+        (!KSVTeam.ergebnisPasstProgramm(rr,event)||(ausDatei&&!KSVTeam.programmGleich(event,ausDatei))))){st.alt++;return}
       if(!loc){put("ergebnisse",rr,true);st.neu++}else if(zeitVon(r)>zeitVon(loc)){put("ergebnisse",rr,true);st.akt++}else if(zeitVon(r)<zeitVon(loc))st.alt++
     });
   }finally{batch=false;saveLocal();render(true)}
@@ -555,7 +661,7 @@ function parseSerie(str,se,zehntel){
   return {ok,v,x,schuss:ok&&einzel.length===sch?einzel.join(","):""};
 }
 function serText(v,x){return v==null||v===""?"":String(v).replace(".",",")+(x?"x".repeat(x):"")}
-function serAnzeige(v,x){return v==null||v===""?"·":num(v)+(x?`<sup style="color:var(--acc);font-weight:700">${x}x</sup>`:"")}
+function serAnzeige(v,x){return v==null||v===""?"·":num(v)+(Number(x)?`<sup style="color:var(--acc);font-weight:700">${num(x)}x</sup>`:"")}
 function xSumme(r){return (r.xs||[]).reduce((a,v)=>a+(Number(v)||0),0)}
 function minSerie(se){return (Number(se.schuss)||5)*Math.min(0,Number(se.minRing)||0)}
 function maxSerie(se){return (Number(se.schuss)||5)*(Number(se.maxRing)||10)}
@@ -900,23 +1006,16 @@ function vWertung(b){
   const tbl=(rows,titel,hinweis)=>{
     return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">${mitKal?esc(UI.kal||"–")+" · ":""}${esc(titel)}</h3><span class="small muted">${rows.length} Starter</span></div>${hinweis||""}
     <div class="tw"><table><thead><tr><th>Rang</th><th>Name</th><th class="urkunden-spalte">Urkunde</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
-    ${rows.map(r=>{
-      const sendenAktiv=URKUNDEN_VERSAND_AKTIV&&gueltigeUrkundenEmail(r.s?.email);
-      const sendenHinweis=sendenAktiv?`An ${esc(r.s.email)} senden`:
-        URKUNDEN_VERSAND_AKTIV?"Keine gültige E-Mail-Adresse hinterlegt":"E-Mail-Versand noch nicht freigegeben";
-      return `<tr><td><span class="rank r${r.rang<=3?r.rang:""}">${r.rang}</span></td>
+    ${rows.map(r=>`<tr><td><span class="rank r${r.rang<=3?r.rang:""}">${r.rang}</span></td>
       <td><b>${esc(sName(r.s))}</b></td>
       <td class="urkunden-spalte"><button type="button" class="b g sm"
         data-urkunde="${esc(r.sid)}" data-rang="${r.rang}" data-wertung="${esc(titel)}" data-kaliber="${esc(r.kal)}"
-        aria-label="Urkunde für ${esc(sName(r.s))}">${ICO.urkunde}Urkunde</button><button type="button" class="b g sm"${sendenAktiv?"":" disabled"}
-        data-urkunde-senden="${esc(r.sid)}" data-rang="${r.rang}" data-wertung="${esc(titel)}" data-kaliber="${esc(r.kal)}"
-        title="${sendenHinweis}" aria-label="Urkunde an ${esc(sName(r.s))} senden">${ICO.senden}Senden</button></td>
+        aria-label="Urkunde für ${esc(sName(r.s))}">${ICO.urkunde}Urkunde</button></td>
       <td>${esc(r.s?.verein||"")}</td><td><span class="pill">${KLASSEN[r.klasse]}</span></td>
       <td class="n">${r.antritte}</td>
       <td class="n"><b style="font-size:16px">${num(r.wert)}</b></td>
       <td class="n">${r.xs||0}</td>
-      <td class="ser-small">${r.tb.map((v,i)=>serAnzeige(v,r.serienXs[i])).join(" · ")}</td></tr>`
-    }).join("")}
+      <td class="ser-small">${r.tb.map((v,i)=>serAnzeige(v,r.serienXs[i])).join(" · ")}</td></tr>`).join("")}
     </tbody></table></div></div>`};
   const wertbar=rows=>{
     const n=rows.filter(r=>!r.gast).length, v=new Set(rows.filter(r=>!r.gast).map(r=>(r.s?.verein||"").trim().toLowerCase())).size;
@@ -980,42 +1079,43 @@ function vDurchgang(b){
     <div class="card"><div class="flex"><h3 class="sp" style="margin:0">Neuer ${dgTitel(b,alle.length+1)}</h3><span class="pill">${alle.length} ${alle.length===1?"Durchgang":"Durchgänge"} bisher · ${fertig.length} abgeschlossen</span></div>
     <p class="small muted">Alle Schützen eines Durchgangs schießen gleichzeitig. Nach jeder Serie werden die Ringe aller Stände eingetragen und gespeichert – dann folgt die nächste Serie.</p>
     ${standWahlHTML(b)}
-    <div class="row" style="margin-top:12px"><div><label>Datum${b.start||b.ende?` <span class="muted">(${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"})</span>`:""}</label><input type="date" id="dgDatum" ${b.start?`min="${b.start}"`:""} ${b.ende?`max="${b.ende}"`:""} value="${(()=>{let d=today();if(b.start&&d<b.start)d=b.start;if(b.ende&&d>b.ende)d=b.ende;return d})()}"></div>
+    <div class="row" style="margin-top:12px"><div><label>Datum${b.start||b.ende?` <span class="muted">(${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"})</span>`:""}</label><input type="date" id="dgDatum" ${b.start?`min="${esc(b.start)}"`:""} ${b.ende?`max="${esc(b.ende)}"`:""} value="${esc((()=>{let d=today();if(b.start&&d<b.start)d=b.start;if(b.ende&&d>b.ende)d=b.ende;return d})())}"></div>
     <div style="flex:0 0 auto"><button class="b" id="dgStart">Durchgang starten</button></div></div>
     <p class="small muted">Die Namen ordnest du im Durchgang direkt je Stand zu – jederzeit, auch erst nach der letzten Serie.</p></div>
     ${offen.length?`<div class="card"><h3 style="margin-top:0">Laufende Durchgänge</h3>${offen.map(d=>`<div class="flex" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${d.rows.map(r=>`Stand ${esc(r.stand||"?")}: ${r.sid&&S.schuetzen[r.sid]?`<u>${esc(sName(S.schuetzen[r.sid]))}</u>`:"<i>ohne Namen</i>"}`).join(" · ")}
-      <div class="small muted">nächste: ${esc((b.serien[naechsteSerie(b,d.rows)]||{}).label||"")} (Serie ${naechsteSerie(b,d.rows)+1} von ${b.serien.length})</div></div><button class="b sm" data-dgopen="${d.id}">Fortsetzen</button><button class="b d sm" data-dgloesch="${d.id}" style="margin-left:6px">LÖSCHEN</button></div>`).join("")}</div>`:""}
-    ${fertig.length?`<div class="card"><h3 style="margin-top:0">Abgeschlossene Durchgänge (${fertig.length})</h3>${fertig.map(d=>`<div class="flex" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="sp small"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${d.rows.map(r=>`${esc(r.stand)}: ${r.sid&&S.schuetzen[r.sid]?`<u>${esc(sName(S.schuetzen[r.sid]))}</u>`:"<i>ohne Namen</i>"} <b>${num(summe(r))}</b>`).join(" · ")}</div><button class="b g sm" data-dgopen="${d.id}">Öffnen</button><button class="b d sm" data-dgloesch="${d.id}" style="margin-left:6px">LÖSCHEN</button></div>`).join("")}</div>`:""}`;
+      <div class="small muted">nächste: ${esc((b.serien[naechsteSerie(b,d.rows)]||{}).label||"")} (Serie ${naechsteSerie(b,d.rows)+1} von ${b.serien.length})</div></div><button class="b sm" data-dgopen="${esc(d.id)}">Fortsetzen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`).join("")}</div>`:""}
+    ${fertig.length?`<div class="card"><h3 style="margin-top:0">Abgeschlossene Durchgänge (${fertig.length})</h3>${fertig.map(d=>`<div class="flex" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="sp small"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${d.rows.map(r=>`${esc(r.stand)}: ${r.sid&&S.schuetzen[r.sid]?`<u>${esc(sName(S.schuetzen[r.sid]))}</u>`:"<i>ohne Namen</i>"} <b>${num(summe(r))}</b>`).join(" · ")}</div><button class="b g sm" data-dgopen="${esc(d.id)}">Öffnen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`).join("")}</div>`:""}`;
   }
   const n=b.serien.length;
   let si=UI.dgSerie;if(si==null||si<0||si>=n)si=naechsteSerie(b,dg.rows);
   UI.dgAktiv=si;
-  const step=b.zehntel?"0.1":"1",mx=maxSerie(b.serien[si]);
+  const serie=b.serien[si],schuss=Number(serie.schuss)||5;
+  const minRing=Math.min(0,Number(serie.minRing)||0),maxRing=Number(serie.maxRing)||10;
   return `<div class="card">
   <div class="flex"><button class="b g" id="dgBack" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Übersicht</button><h3 class="sp" style="margin:0">${dgTitel(b,dg.nr)} <span class="muted small" style="font-weight:400">· ${fmtD(dg.datum)}</span></h3>${dg.fertig?'<span class="pill">vollständig ✓</span>':'<span class="pill w">läuft</span>'}</div>
   <label style="margin-top:12px">Serie wählen</label>
   <div class="chips">${b.serien.map((s,i)=>{const done=dg.rows.every(r=>r.serien[i]!=null&&r.serien[i]!=="");return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
-  <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(b.serien[si].label)}</div><span class="muted small">${b.serien[si].schuss||5} Schuss · je Schuss ${Number(b.serien[si].minRing)<0?`${b.serien[si].minRing} bis ${b.serien[si].maxRing||10} Punkte`:`max. ${b.serien[si].maxRing||10} Ringe`}</span></div>
+  <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · je Schuss ${minRing<0?`${num(minRing)} bis ${num(maxRing)} Punkte`:`max. ${num(maxRing)} Ringe`}</span></div>
   <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th><th></th></tr></thead><tbody>
   ${dg.rows.map((r,ix)=>{const vorher=r.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(r.xs||[])[i])).join(" ");
     return `<tr><td style="font-size:20px;font-weight:700">${esc(r.stand||"–")}</td>
     ${namensZellen(b,r)}
-    <td style="white-space:nowrap;width:1%"><div style="display:flex;flex-direction:row;gap:3px">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${r.id}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
+    <td style="white-space:nowrap;width:1%"><div style="display:flex;flex-direction:row;gap:3px">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${esc(r.id)}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
     <td class="ser-small dg-bisher">${vorher}</td>
-    <td><div class="flex" style="gap:4px;flex-wrap:nowrap">${(()=>{const sch=Number(b.serien[si].schuss)||5;const alt=String((r.schuss||[])[si]||"").split(",");
-      return Array.from({length:sch},(_,k)=>`<input type="text" autocomplete="off" class="shot" id="sh_${r.id}_${si}_${k}" data-rid="${r.id}" data-k="${k}" inputmode="${padAn()?"none":Number(b.serien[si].minRing)<0?"text":"numeric"}" maxlength="3" value="${esc(String(alt[k]||"").replace(/^x$/,"X").replace(/^f$/,"F"))}" style="text-align:center;font-size:19px;padding:8px 1px;width:39px">`).join("")})()}
-      <button class="b g" data-rowx="${r.id}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:8px;font-weight:700">X</button>
-      <button class="b d" data-rowx="${r.id}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:28px;font-weight:700">F</button>
+    <td><div class="flex" style="gap:4px;flex-wrap:nowrap">${(()=>{const alt=String((r.schuss||[])[si]||"").split(",");
+      return Array.from({length:schuss},(_,k)=>`<input type="text" autocomplete="off" class="shot" id="sh_${esc(r.id)}_${si}_${k}" data-rid="${esc(r.id)}" data-k="${k}" inputmode="${padAn()?"none":minRing<0?"text":"numeric"}" maxlength="3" value="${esc(String(alt[k]||"").replace(/^x$/,"X").replace(/^f$/,"F"))}" style="text-align:center;font-size:19px;padding:8px 1px;width:39px">`).join("")})()}
+      <button class="b g" data-rowx="${esc(r.id)}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:8px;font-weight:700">X</button>
+      <button class="b d" data-rowx="${esc(r.id)}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:28px;font-weight:700">F</button>
       </div>
       ${r.serien[si]!=null&&r.serien[si]!==""&&!(r.schuss||[])[si]?`<div class="small muted">gespeichert: ${serAnzeige(r.serien[si],(r.xs||[])[si])} (ohne Einzelschüsse)</div>`:""}</td>
-    <td class="n"><b id="dgsum_${r.id}">${num(summe(r))}</b><div class="small" style="color:var(--acc)" id="dgx_${r.id}">${xSumme(r)?xSumme(r)+"x":""}</div></td>
-    <td class="n">${r.serien.every(v=>v==null||v==="")?`<button class="b d sm" data-dgdel="${r.id}" title="Stand aus dem Durchgang entfernen" style="min-width:32px;padding:8px 8px">×</button>`:""}</td></tr>`}).join("")}
+    <td class="n"><b id="dgsum_${esc(r.id)}">${num(summe(r))}</b><div class="small" style="color:var(--acc)" id="dgx_${esc(r.id)}">${xSumme(r)?xSumme(r)+"x":""}</div></td>
+    <td class="n">${r.serien.every(v=>v==null||v==="")?`<button class="b d sm" data-dgdel="${esc(r.id)}" title="Stand aus dem Durchgang entfernen" style="min-width:32px;padding:8px 8px">×</button>`:""}</td></tr>`}).join("")}
   </tbody></table></div>
   <div id="dgWarn"></div><div id="dgWarnName"></div>
   ${padAn()?padHTML(b,si):""}
   <div class="flex" style="margin-top:12px"><div class="flex sp"><input id="dgAddStand" type="number" min="1" placeholder="Stand Nr." style="width:110px"><button class="b g sm" id="dgAdd">+ Stand hinzufügen</button></div>
   <button class="b" id="dgSave" style="font-size:16px;padding:10px 20px">Serie ${si+1} speichern${si<n-1?" → weiter":""}</button></div>
-  <p class="small muted">${padAn()?"<b>Ziffernblock:</b> Feld antippen, dann je Schuss eine Taste (X, 10 … 1, F für 0) – der Cursor springt automatisch weiter. „Nächster Stand ↵“ springt zum nächsten Schützen. ":""}Eingabe je Schuss: 0–10, x (Innenzehner = 10 Ringe) oder F (Fehlschuss = 0)${Number(b.serien[si].minRing)<0?`, im Spaß-Programm auch Minuspunkte bis ${b.serien[si].minRing} (lila „−“-Taste schaltet das Vorzeichen um)`:""}. Nach jedem Wert springt der Cursor zum nächsten Schuss desselben Teilnehmers (nach „1“ wartet er auf die 0). Werte über 10 werden als Warnung markiert und nicht gespeichert. Mit Enter oder Tab geht es weiter zum nächsten Stand. Gespeichert wird erst mit „Serie … speichern“. Leere Felder bleiben offen und können später nachgetragen werden. Bereits gespeicherte Serien lassen sich über „Serie wählen“ korrigieren.</p>
+  <p class="small muted">${padAn()?"<b>Ziffernblock:</b> Feld antippen, dann je Schuss eine Taste (X, 10 … 1, F für 0) – der Cursor springt automatisch weiter. „Nächster Stand ↵“ springt zum nächsten Schützen. ":""}Eingabe je Schuss: 0–10, x (Innenzehner = 10 Ringe) oder F (Fehlschuss = 0)${minRing<0?`, im Spaß-Programm auch Minuspunkte bis ${num(minRing)} (lila „−“-Taste schaltet das Vorzeichen um)`:""}. Nach jedem Wert springt der Cursor zum nächsten Schuss desselben Teilnehmers (nach „1“ wartet er auf die 0). Werte über 10 werden als Warnung markiert und nicht gespeichert. Mit Enter oder Tab geht es weiter zum nächsten Stand. Gespeichert wird erst mit „Serie … speichern“. Leere Felder bleiben offen und können später nachgetragen werden. Bereits gespeicherte Serien lassen sich über „Serie wählen“ korrigieren.</p>
   </div>`;
 }
 function vKomplett(b){
@@ -1033,8 +1133,8 @@ function vKomplett(b){
   <div class="row">
     <div style="flex:0 0 110px"><label>Stand Nr.</label><input type="number" min="1" inputmode="numeric" id="eStand" value="${esc(standWert)}" placeholder="–"></div>
     <div style="flex:2 1 240px"><label>Schütze/Schützin</label>
-      <select id="eSid"><option value="">– später zuordnen –</option>${tn.map(s=>`<option value="${s.id}" ${s.id===sid?"selected":""}>${esc(sName(s))}${s.verein?" ("+esc(s.verein)+")":""}</option>`).join("")}</select></div>
-    <div><label>Datum</label><input type="date" id="eDatum" value="${edit?edit.datum:today()}"></div>
+      <select id="eSid"><option value="">– später zuordnen –</option>${tn.map(s=>`<option value="${esc(s.id)}" ${s.id===sid?"selected":""}>${esc(sName(s))}${s.verein?" ("+esc(s.verein)+")":""}</option>`).join("")}</select></div>
+    <div><label>Datum</label><input type="date" id="eDatum" value="${esc(edit?edit.datum:today())}"></div>
     <div style="flex:0 0 auto"><button class="b g" id="schnellNeu" title="Neuen Teilnehmer sofort anlegen">+ Neuer Teilnehmer</button></div>
   </div>
   ${sid?`<p class="small muted">Klasse: <b>${KLASSEN[klasseVon(b,sid)]}</b> · bisherige Durchgänge: ${vorh.length}${maxA?" / "+maxA:""}${vorh.length?" · bisher bestes: "+num(Math.max(...vorh.map(r=>r.total))):""}</p>`:""}
@@ -1072,16 +1172,16 @@ function belegtImDurchgang(r){ // sid -> Stand anderer Zeilen desselben Durchgan
 }
 function namensAuswahl(b,r){
   const belegt=belegtImDurchgang(r);
-  const opt=s=>belegt[s.id]?`<option value="${s.id}" disabled style="color:#c62828;font-weight:600">🔴 ${esc(sName(s))} – bereits Stand ${esc(belegt[s.id])}</option>`:`<option value="${s.id}">🟢 ${esc(sName(s))}</option>`;
+  const opt=s=>belegt[s.id]?`<option value="${esc(s.id)}" disabled style="color:#c62828;font-weight:600">🔴 ${esc(sName(s))} – bereits Stand ${esc(belegt[s.id])}</option>`:`<option value="${esc(s.id)}">🟢 ${esc(sName(s))}</option>`;
   const tnIds=new Set((b.teilnehmer||[]).map(t=>t.sid));
   const tn=[...tnIds].map(id=>S.schuetzen[id]).filter(Boolean).sort((x,y)=>sName(x).localeCompare(sName(y)));
   const rest=Object.values(S.schuetzen).filter(s=>!tnIds.has(s.id)).sort((x,y)=>sName(x).localeCompare(sName(y)));
   const weitereOffen=UI.weitere===r.id;
-  return `<select data-assign="${r.id}" style="width:132px;border-color:var(--warn)"><option value="">Name wählen</option>
+  return `<select data-assign="${esc(r.id)}" style="width:132px;border-color:var(--warn)"><option value="">Name wählen</option>
   ${tn.length?`<optgroup label="Gemeldete Teilnehmer">${tn.map(opt).join("")}</optgroup>`:""}
   ${rest.length&&!weitereOffen?`<option value="__weitere">▸ Nicht gemeldete (${rest.length}) …</option>`:""}
   <option value="__neu">+ Neue Person anlegen …</option>${r.sid?`<option value="__weg">– Zuordnung entfernen –</option>`:""}</select>
-  ${weitereOffen?`<div style="margin-top:6px;max-width:132px"><select data-assign="${r.id}" style="width:132px"><option value="">Schütze wählen</option>${rest.map(opt).join("")}</select>
+  ${weitereOffen?`<div style="margin-top:6px;max-width:132px"><select data-assign="${esc(r.id)}" style="width:132px"><option value="">Schütze wählen</option>${rest.map(opt).join("")}</select>
   <div class="small muted" style="margin-top:3px">wird automatisch gemeldet · <button class="b g sm" data-weiterezu="1">schließen</button></div></div>`:""}`;
 }
 function zuordnen(bid,rid,sid){
@@ -1103,9 +1203,9 @@ function antrittErlaubt(b,sid,ergebnis){
 function tblAntritte(b,list,mitNamensaktion=false){
   list=[...list].sort((x,y)=>(y.datum||"").localeCompare(x.datum||"")||(y.erstellt||"").localeCompare(x.erstellt||""));
   return `<div class="tw"><table><thead><tr><th>Datum</th><th>Durchgang</th><th>Stand</th><th>Kal.</th><th>Name</th>${mitNamensaktion?'<th scope="col" class="namensaktion-spalte">Name ändern</th>':""}<th>Serien</th><th class="n">Gesamt</th><th>Notiz</th><th></th></tr></thead><tbody>
-  ${list.map(r=>`<tr><td>${fmtD(r.datum)}</td><td>${r.dg?(dgNr(b,r.dg)||"–"):"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${r.kal}</span>`:"–"}</td>${namensZellen(b,r,mitNamensaktion)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
+  ${list.map(r=>`<tr><td>${fmtD(r.datum)}</td><td>${r.dg?(dgNr(b,r.dg)||"–"):"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${esc(r.kal)}</span>`:"–"}</td>${namensZellen(b,r,mitNamensaktion)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
   <td class="n"><b>${num(summe(r))}</b>${xSumme(r)?` <span class="small" style="color:var(--acc)">${xSumme(r)}x</span>`:""}${komplett(b,r)?"":`<div><span class="pill w">läuft ${r.serien.filter(v=>v!=null&&v!=="").length}/${b.serien.length}</span></div>`}</td><td class="small">${esc(r.notiz||"")}</td>
-  <td class="n" style="white-space:nowrap"><button class="b g sm" data-editerg="${r.id}">Bearbeiten</button> <button class="b d sm" data-delerg="${r.id}">Löschen</button></td></tr>`).join("")}
+  <td class="n" style="white-space:nowrap"><button class="b g sm" data-editerg="${esc(r.id)}">Bearbeiten</button> <button class="b d sm" data-delerg="${esc(r.id)}">Löschen</button></td></tr>`).join("")}
   </tbody></table></div>`;
 }
 
@@ -1181,25 +1281,25 @@ function vZeitplan(b,tn){
     return `<div class="planslot${gestartet?" planlauf":""}${planAusserhalb(b,p.datum)?" planwarn":""}">
     <div class="flex" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
       <div><label>Startzeit ${pi+1}</label><div class="flex" style="gap:6px;align-items:center">
-        <input type="text" class="plandat ${planAusserhalb(b,p.datum)?"ausserhalb":""}" data-plandatum="${p.id}" value="${p.datum?fmtD(p.datum):""}" placeholder="TT.MM.JJJJ" maxlength="10" autocomplete="off" style="width:130px">
-        <button type="button" class="pickbtn kalbtn" data-plankalender="${p.id}" title="Datum aus dem Kalender wählen" aria-label="Kalender">📅</button>
-        <input type="text" class="planzeit" data-planzeit="${p.id}" value="${esc(p.zeit||"")}" placeholder="hh:mm" maxlength="5" autocomplete="off" style="width:96px">
-        <span class="pickwrap" title="Uhrzeit aus der Liste wählen"><span class="pickbtn">🕒 ▾</span><select class="pickover" data-planzeitwahl="${p.id}" aria-label="Uhrzeit aus der Liste wählen"><option value="">Uhrzeit wählen</option>${(()=>{const z=[];for(let m=9*60;m<=19*60;m+=15){const v=`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;z.push(`<option ${v===p.zeit?"selected":""}>${v}</option>`)}return z.join("")})()}</select></span></div>
+        <input type="text" class="plandat ${planAusserhalb(b,p.datum)?"ausserhalb":""}" data-plandatum="${esc(p.id)}" value="${p.datum?fmtD(p.datum):""}" placeholder="TT.MM.JJJJ" maxlength="10" autocomplete="off" style="width:130px">
+        <button type="button" class="pickbtn kalbtn" data-plankalender="${esc(p.id)}" title="Datum aus dem Kalender wählen" aria-label="Kalender">📅</button>
+        <input type="text" class="planzeit" data-planzeit="${esc(p.id)}" value="${esc(p.zeit||"")}" placeholder="hh:mm" maxlength="5" autocomplete="off" style="width:96px">
+        <span class="pickwrap" title="Uhrzeit aus der Liste wählen"><span class="pickbtn">🕒 ▾</span><select class="pickover" data-planzeitwahl="${esc(p.id)}" aria-label="Uhrzeit aus der Liste wählen"><option value="">Uhrzeit wählen</option>${(()=>{const z=[];for(let m=9*60;m<=19*60;m+=15){const v=`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;z.push(`<option ${v===p.zeit?"selected":""}>${v}</option>`)}return z.join("")})()}</select></span></div>
 </div>
       <div class="small muted sp" style="padding-bottom:10px">${p.datum?wochentag(p.datum)+", ":""}${belegt} von ${(p.staende||[]).length} Ständen belegt</div>
-      ${gestartet?`<button class="b g" data-planoeffnen="${p.dg}">✓ Durchgang läuft – öffnen</button>`:`<button class="b" data-planstart="${p.id}" ${belegt?"":"disabled"}>▶ Durchgang starten</button>`}
-      <button class="b d sm" data-plandel="${p.id}" title="Startzeit löschen">🗑</button>
+      ${gestartet?`<button class="b g" data-planoeffnen="${esc(p.dg)}">✓ Durchgang läuft – öffnen</button>`:`<button class="b" data-planstart="${esc(p.id)}" ${belegt?"":"disabled"}>▶ Durchgang starten</button>`}
+      <button class="b d sm" data-plandel="${esc(p.id)}" title="Startzeit löschen">🗑</button>
     </div>
     ${planAusserhalb(b,p.datum)?`<div class="small" style="color:#c25e00;margin-top:6px">⚠ Datum liegt außerhalb des Bewerbszeitraums (${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"})</div>`:""}
     <div class="tw" style="margin-top:6px"><table class="plantab"><thead><tr><th style="width:56px">Stand</th><th>Schütze</th><th style="width:1%">Kaliber</th><th>Notiz</th><th style="width:44px"></th></tr></thead><tbody>
-    ${(p.staende||[]).map((s,si)=>`<tr><td><b>${esc(s.stand)}</b></td><td><select data-planwahl="${p.id}|${si}" ${gestartet?"disabled":""} style="max-width:420px">
+    ${(p.staende||[]).map((s,si)=>`<tr><td><b>${esc(s.stand)}</b></td><td><select data-planwahl="${esc(p.id)}|${si}" ${gestartet?"disabled":""} style="max-width:420px">
       <option value="">— frei —</option>${tn.map(x=>{const hier=(p.staende||[]).some((z,zi)=>zi!==si&&z.sid===x.s.id);const sonst=wo(x.s.id).filter((_,i)=>true);const other=plan.filter(q=>q.id!==p.id&&(q.staende||[]).some(z=>z.sid===x.s.id)).map(q=>q.zeit||"").filter(Boolean);
-        return `<option value="${x.s.id}" ${s.sid===x.s.id?"selected":""} ${hier?"disabled":""}>${hier?"🔴 ":eingeteilt.has(x.s.id)&&s.sid!==x.s.id?"🟡 ":"🟢 "}${esc(sName(x.s))}${hier?" – schon in dieser Startzeit":other.length?` (auch ${other.join(", ")})`:""}</option>`}).join("")}</select></td>
-      <td style="white-space:nowrap"><div style="display:flex;gap:3px">${kaliberErlaubt(b).map(k=>{const an=(s.kal||(kaliberErlaubt(b).length===1?kaliberErlaubt(b)[0]:""))===k;return `<label class="kalbox ${an?"on":""}"><input type="checkbox" data-plankal="${p.id}|${si}|${k}" ${an?"checked":""} ${gestartet?"disabled":""}> ${k}</label>`}).join("")}</div></td>
-      <td><input class="plannotiz" data-plannotiz="${p.id}|${si}" value="${esc(s.notiz||"")}" placeholder="z. B. Leihwaffe" maxlength="120" autocomplete="off" ${gestartet?"disabled":""}></td>
-      <td>${gestartet?"":`<button class="b d sm" data-planstanddel="${p.id}|${si}" title="Stand entfernen" style="min-width:32px;padding:8px">×</button>`}</td></tr>`).join("")}
+        return `<option value="${esc(x.s.id)}" ${s.sid===x.s.id?"selected":""} ${hier?"disabled":""}>${hier?"🔴 ":eingeteilt.has(x.s.id)&&s.sid!==x.s.id?"🟡 ":"🟢 "}${esc(sName(x.s))}${hier?" – schon in dieser Startzeit":other.length?` (auch ${esc(other.join(", "))})`:""}</option>`}).join("")}</select></td>
+      <td style="white-space:nowrap"><div style="display:flex;gap:3px">${kaliberErlaubt(b).map(k=>{const an=(s.kal||(kaliberErlaubt(b).length===1?kaliberErlaubt(b)[0]:""))===k;return `<label class="kalbox ${an?"on":""}"><input type="checkbox" data-plankal="${esc(p.id)}|${si}|${k}" ${an?"checked":""} ${gestartet?"disabled":""}> ${k}</label>`}).join("")}</div></td>
+      <td><input class="plannotiz" data-plannotiz="${esc(p.id)}|${si}" value="${esc(s.notiz||"")}" placeholder="z. B. Leihwaffe" maxlength="120" autocomplete="off" ${gestartet?"disabled":""}></td>
+      <td>${gestartet?"":`<button class="b d sm" data-planstanddel="${esc(p.id)}|${si}" title="Stand entfernen" style="min-width:32px;padding:8px">×</button>`}</td></tr>`).join("")}
     </tbody></table></div>
-    ${gestartet?"":`<div class="flex" style="gap:6px;margin-top:6px"><input placeholder="Stand Nr." data-planstandneu="${p.id}" style="width:110px"><button class="b g sm" data-planstandadd="${p.id}">+ Stand</button></div>`}
+    ${gestartet?"":`<div class="flex" style="gap:6px;margin-top:6px"><input placeholder="Stand Nr." data-planstandneu="${esc(p.id)}" style="width:110px"><button class="b g sm" data-planstandadd="${esc(p.id)}">+ Stand</button></div>`}
   </div>`}).join("")}
   ${plan.length?`<p class="small muted" style="margin-top:8px">🟢 noch nicht eingeteilt · 🟡 schon in einer anderen Startzeit · 🔴 schon in dieser Startzeit</p>`:""}
   </div>`;
@@ -1238,7 +1338,7 @@ function bindZeitplan(b){
   onAll("[data-plannotiz]","keydown",(e,ev)=>{if(ev.key==="Enter"){ev.preventDefault();e.blur()}});
   onAll("[data-planstanddel]","click",e=>{const [pid,si]=e.dataset.planstanddel.split("|");const pp=(S.bewerbe[b.id].plan||[]).find(x=>x.id===pid),st=pp&&pp.staende[Number(si)];if(!st)return;
     const wer=st.sid&&S.schuetzen[st.sid]?` (eingeteilt: ${esc(sName(S.schuetzen[st.sid]))})`:"";
-    bestaetigen(`Stand ${st.stand}${wer} wirklich aus dieser Startzeit löschen?`,()=>planSpeichern(b,pl=>{const p=pl.find(x=>x.id===pid);if(p)p.staende.splice(Number(si),1)}),"Ja, löschen")});
+    bestaetigen(`Stand ${esc(st.stand)}${wer} wirklich aus dieser Startzeit löschen?`,()=>planSpeichern(b,pl=>{const p=pl.find(x=>x.id===pid);if(p)p.staende.splice(Number(si),1)}),"Ja, löschen")});
   onAll("[data-planstandadd]","click",e=>{const pid=e.dataset.planstandadd,inp=document.querySelector(`[data-planstandneu="${pid}"]`),v=(inp?.value||"").trim();if(!v){toast("Bitte eine Standnummer eingeben.");return}
     planSpeichern(b,pl=>{const p=pl.find(x=>x.id===pid);if(!p)return;if(p.staende.some(s=>s.stand===v)){toast("Stand "+v+" gibt es hier schon.");return}p.staende.push({stand:v,sid:""});p.staende.sort((x,y)=>(Number(x.stand)||999)-(Number(y.stand)||999))});clearDirty()});
   onAll("[data-plandel]","click",e=>{const pid=e.dataset.plandel;bestaetigen("Diese Startzeit aus der Aufstellung löschen? (Ein bereits gestarteter Durchgang bleibt erhalten.)",()=>planSpeichern(b,pl=>{const i=pl.findIndex(x=>x.id===pid);if(i>=0)pl.splice(i,1)}),"Ja, löschen")});
@@ -1283,27 +1383,25 @@ function vTeilnehmer(b){
   const sub=UI.tnSub==="teilnehmer"?"teilnehmer":"aufstellung";
   const subnav=`<div class="subtabs"><button class="subtab ${sub==="aufstellung"?"on":""}" data-tnsub="aufstellung">${ICO.liste}Aufstellung</button><button class="subtab ${sub==="teilnehmer"?"on":""}" data-tnsub="teilnehmer">${ICO.schuetze}Teilnehmer (${tn.length})</button></div>`;
   if(sub==="aufstellung")return subnav+vZeitplan(b,tn);
-  const html=`<div class="card"><div class="flex"><h3 class="sp" style="margin:0">Teilnehmer hinzufügen</h3><button class="b" id="tnNeu">+ Neue Person anlegen &amp; melden</button></div>
+  return subnav+`<div class="card"><div class="flex"><h3 class="sp" style="margin:0">Teilnehmer hinzufügen</h3><button class="b" id="tnNeu">+ Neue Person anlegen &amp; melden</button></div>
   <p class="small muted">Teilnehmer können jederzeit – auch während eines laufenden Bewerbs – nachgemeldet werden.</p>
   <input id="tnSuche" placeholder="Aus der Schützenliste suchen …" value="${esc(UI.suche)}">
   ${(()=>{const mk=UI.tnMark||(UI.tnMark=new Set());[...mk].forEach(id=>{if(!S.schuetzen[id]||teilnahme(b,id))mk.delete(id)});
     const alleMk=frei.length&&frei.every(s=>mk.has(s.id));
     return pick.length?`<div class="selbar" style="margin-top:8px">${mk.size?`<b>${mk.size} markiert</b><button class="b" id="tnMarkMelden">✓ Markierte melden (${mk.size})</button><button class="b g" id="tnMarkLeer">Markierung aufheben</button>`:`<span class="small muted">Tipp: Schützen antippen zum Markieren, dann alle auf einmal melden.</span>`}${frei.length?`<button class="b g" id="tnMarkAlle" style="margin-left:auto">`:"<span hidden>"}${alleMk?"Keine markieren":`Alle ${frei.length} markieren`}${frei.length?"</button>":"</span>"}</div>
   <p class="small" style="margin:6px 0 0">🟢 verfügbar (${frei.length}) · 🔴 bereits gemeldet (${pick.length-frei.length})</p>
-  <div class="list-pick" id="tnPick" data-keepscroll style="margin-top:6px">${pick.map(s=>teilnahme(b,s.id)?`<div class="pickrow pickbelegt"><input type="checkbox" class="pickcb" tabindex="-1" disabled style="visibility:hidden"><span class="pickname">🔴 <span class="tnrot">${esc(sName(s))}</span> <span class="muted small">${esc(s.verein||"")} · Jg. ${esc(s.geburtsjahr||"?")} · ${s.geschlecht==="w"?"w":s.geschlecht==="x"?"Inter":"m"}</span></span><span class="pill pickgem">Angemeldet</span></div>`:`<div class="pickrow" data-marktn="${s.id}"><input type="checkbox" class="pickcb" tabindex="-1" ${mk.has(s.id)?"checked":""}><span class="pickname">🟢 <span class="tngruen">${esc(sName(s))}</span> <span class="muted small">${esc(s.verein||"")} · Jg. ${esc(s.geburtsjahr||"?")} · ${s.geschlecht==="w"?"w":s.geschlecht==="x"?"Inter":"m"}</span></span><span class="pill pickadd" data-addtn="${s.id}">Anmelden</span></div>`).join("")}</div>`:`<p class="small muted">${Object.keys(S.schuetzen).length?"Keine Personen gefunden.":"Die Schützenliste ist noch leer."}</p>`})()}
+  <div class="list-pick" id="tnPick" data-keepscroll style="margin-top:6px">${pick.map(s=>teilnahme(b,s.id)?`<div class="pickrow pickbelegt"><input type="checkbox" class="pickcb" tabindex="-1" disabled style="visibility:hidden"><span class="pickname">🔴 <span class="tnrot">${esc(sName(s))}</span> <span class="muted small">${esc(s.verein||"")} · Jg. ${esc(s.geburtsjahr||"?")} · ${s.geschlecht==="w"?"w":s.geschlecht==="x"?"Inter":"m"}</span></span><span class="pill pickgem">Angemeldet</span></div>`:`<div class="pickrow" data-marktn="${esc(s.id)}"><input type="checkbox" class="pickcb" tabindex="-1" ${mk.has(s.id)?"checked":""}><span class="pickname">🟢 <span class="tngruen">${esc(sName(s))}</span> <span class="muted small">${esc(s.verein||"")} · Jg. ${esc(s.geburtsjahr||"?")} · ${s.geschlecht==="w"?"w":s.geschlecht==="x"?"Inter":"m"}</span></span><span class="pill pickadd" data-addtn="${esc(s.id)}">Anmelden</span></div>`).join("")}</div>`:`<p class="small muted">${Object.keys(S.schuetzen).length?"Keine Personen gefunden.":"Die Schützenliste ist noch leer."}</p>`})()}
   </div>
-  <!--GEMELDET--><div class="card"><div class="flex"><h3 class="sp" style="margin:0">Gemeldet (${tn.length})</h3>${tn.length?`<span class="small" style="display:flex;align-items:center;gap:6px;color:${tn.every(x=>x.t.bezahlt)?"#2e7d32":"var(--muted)"}">${ICO.geld}Bezahlt: <b>${tn.filter(x=>x.t.bezahlt).length}</b> von ${tn.length}</span>`:""}</div><div style="height:8px"></div>
+  <div class="card"><div class="flex"><h3 class="sp" style="margin:0">Gemeldet (${tn.length})</h3>${tn.length?`<span class="small" style="display:flex;align-items:center;gap:6px;color:${tn.every(x=>x.t.bezahlt)?"#2e7d32":"var(--muted)"}">${ICO.geld}Bezahlt: <b>${tn.filter(x=>x.t.bezahlt).length}</b> von ${tn.length}</span>`:""}</div><div style="height:8px"></div>
   ${tn.length?`<div class="tw"><table class="tngem"><thead><tr><th>Name</th><th>Verein</th><th>Jg.</th><th>Klasse</th><th>Startet in Klasse</th><th>Gast</th><th class="bezth" title="Bezahlt">${ICO.geld}<span class="beztxt">Bezahlt</span></th><th class="tnmeld">Gemeldet</th><th></th></tr></thead><tbody>
   ${tn.map(({t,s})=>`<tr><td><b>${esc(sName(s))}</b></td><td>${esc(s.verein||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
   <td><span class="pill">${KLASSEN[klasseVon(b,s.id)]}</span></td>
-  <td><select data-klasse="${s.id}" style="min-width:120px"><option value="">automatisch</option>${KLASSEN_ORD.filter(k=>k!=="G").map(k=>`<option value="${k}" ${t.klasse===k?"selected":""}>${KLASSEN[k]}</option>`).join("")}</select></td>
-  <td><label style="display:inline-flex;padding:8px;margin:-8px;cursor:pointer"><input type="checkbox" data-gast="${s.id}" ${t.gast?"checked":""} style="width:24px;height:24px;margin:0;accent-color:var(--acc)"></label></td>
-  <td style="text-align:center"><label style="display:inline-flex;padding:8px;margin:-8px;cursor:pointer" title="Bezahlt"><input type="checkbox" data-bezahlt="${s.id}" ${t.bezahlt?"checked":""} style="width:24px;height:24px;margin:0;accent-color:#2e7d32"></label></td>
+  <td><select data-klasse="${esc(s.id)}" style="min-width:120px"><option value="">automatisch</option>${KLASSEN_ORD.filter(k=>k!=="G").map(k=>`<option value="${k}" ${t.klasse===k?"selected":""}>${KLASSEN[k]}</option>`).join("")}</select></td>
+  <td><label style="display:inline-flex;padding:8px;margin:-8px;cursor:pointer"><input type="checkbox" data-gast="${esc(s.id)}" ${t.gast?"checked":""} style="width:24px;height:24px;margin:0;accent-color:var(--acc)"></label></td>
+  <td style="text-align:center"><label style="display:inline-flex;padding:8px;margin:-8px;cursor:pointer" title="Bezahlt"><input type="checkbox" data-bezahlt="${esc(s.id)}" ${t.bezahlt?"checked":""} style="width:24px;height:24px;margin:0;accent-color:#2e7d32"></label></td>
   <td class="small tnmeld">${fmtD(t.gemeldet)}</td>
-  <td><button class="b d sm" data-deltn="${s.id}">Entfernen</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Noch niemand gemeldet.</p>`}
+  <td><button class="b d sm" data-deltn="${esc(s.id)}">Entfernen</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Noch niemand gemeldet.</p>`}
   <p class="small muted">„Startet in Klasse“: z. B. Senioren 2 auf eigenen Wunsch in Senioren 1 (FFWGK 2.1.7). Gäste werden in einer eigenen Klasse geführt (2.1.6).</p></div>`;
-  const [hinzu,gemeldet]=html.split("<!--GEMELDET-->");
-  return subnav+gemeldet+hinzu; // „Gemeldet“ zuerst, darunter „Teilnehmer hinzufügen“
 }
 
 function vBewerbForm(b){
@@ -1331,9 +1429,9 @@ function vBewerbForm(b){
   <div class="flex">${[["GK","Großkaliber"],["KK","Kleinkaliber"]].map(([k,l])=>`<button type="button" class="katbtn ${(b.kaliber||[]).includes(k)?"on":""}" data-katbtn="${k}">${(b.kaliber||[]).includes(k)?"✓ ":""}${l}</button>`).join("")}</div></div>
   <div id="freiBox" style="${b.programm==="frei"||b.programm==="spass"?"":"display:none"}"><h3 id="freiTitel">${b.programm==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)"}</h3>
     <div class="row"><div><label>Anzahl Serien</label><input type="number" id="fAnz" min="1" max="40" value="${ser.length||4}"${gesperrt}></div>
-    <div><label>Schuss je Serie</label><input type="number" id="fSchuss" min="1" value="${ser[0]?.schuss||5}"${gesperrt}></div>
-    <div><label>Größter Wert je Schuss</label><input type="number" id="fMaxRing" min="1" value="${ser[0]?.maxRing||10}"${gesperrt}></div>
-    <div id="minBox" style="${b.programm==="spass"?"":"display:none"}"><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${ser[0]?.minRing!=null&&ser[0].minRing<0?ser[0].minRing:-10}"${gesperrt}></div>
+    <div><label>Schuss je Serie</label><input type="number" id="fSchuss" min="1" value="${esc(ser[0]?.schuss||5)}"${gesperrt}></div>
+    <div><label>Größter Wert je Schuss</label><input type="number" id="fMaxRing" min="1" value="${esc(ser[0]?.maxRing||10)}"${gesperrt}></div>
+    <div id="minBox" style="${b.programm==="spass"?"":"display:none"}"><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${esc(ser[0]?.minRing!=null&&ser[0].minRing<0?ser[0].minRing:-10)}"${gesperrt}></div>
     <div><label>Bezeichnung</label><input id="fLabel" value="${esc((b.programm==="frei"||b.programm==="spass")&&ser[0]?.label?ser[0].label.replace(/\s*\d+$/,""):"Serie")}"${gesperrt}></div></div></div>
   <h3>Umlauf / Wertungsmodus</h3>
   <div class="row"><p class="small muted" style="flex:2 1 280px">${WERTUNG}.</p>
@@ -1357,11 +1455,11 @@ function vSchuetzen(){
   const sel=UI.sSel||(UI.sSel=new Set());[...sel].forEach(id=>{if(!S.schuetzen[id])sel.delete(id)});
   const alleAn=list.length&&list.every(s=>sel.has(s.id));
   const th=(k,l,cls)=>`<th class="sortth ${cls||""}" data-ssort="${k}">${l}<span class="sortpfeil">${so.k===k?(so.d>0?" ▲":" ▼"):" ↕"}</span></th>`;
-  return `<div class="flex"><h2 class="sp">Schützen</h2><button class="b" id="sNeu">+ Neue Person</button></div>
+  return `<div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b g" id="xlsxSchuetzen">📊 Schützen Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
   <div class="card"><input id="sSuche" placeholder="Suchen nach Name, Verein oder Notiz …" value="${esc(UI.suche)}">
   <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
   ${list.length?`<div class="tw" style="margin-top:8px"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
-  ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${s.id}"><td class="cbcol" data-cbcell="${s.id}"><input type="checkbox" data-ssel="${s.id}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
+  ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
   <td>${GES[s.geschlecht]||GES.m}</td><td><span class="pill">${KLASSEN[kl(s)]}</span></td>
   <td class="n">${nb(s)}</td><td class="small">${esc(s.notiz||"")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Keine Personen.</p>`}</div>`;
 }
@@ -1420,7 +1518,7 @@ function teamPanel(){
       `<p class="small">Änderungen werden auf diesem Gerät gespeichert. Sobald Internet verfügbar ist, gleicht die App sie automatisch ab.</p>
         <p class="small" role="status" id="teamMessage">${esc(TEAM.data?TEAM.message:"Noch nicht verbunden")}</p>
         <div class="sync-actions"><button class="b sm" id="teamLogin">${TEAM.data?"Anmeldung erneuern":"Gemeinsame Datenbank verbinden"}</button>
-        ${TEAM.data?'<button class="b g sm" id="teamNow">Jetzt abgleichen</button><button class="b g sm" id="teamOut">Online abmelden</button><button class="b g sm" id="teamConflicts" hidden></button>':""}</div>`}
+        ${TEAM.data?'<button class="b g sm" id="teamNow">Jetzt abgleichen</button><button class="b g sm" id="teamOut">Online abmelden</button><button class="b g sm" id="teamConflicts" hidden></button><button class="b g sm" id="teamNeuerStand" hidden>Lokale Änderungen sichern und neuen Stand übernehmen</button><button class="b d sm" id="teamLokaleKopie" hidden>Vereinsdaten von diesem Gerät entfernen</button>':""}</div>`}
     </section>`;
 }
 
@@ -1440,6 +1538,8 @@ function teamStatus(){
   const button=$("#teamConflicts");
   if(button){button.hidden=!count;button.textContent=count===1?"1 Konflikt prüfen":count+" Konflikte prüfen"}
   const out=$("#teamOut");if(out)out.disabled=!TEAM.data.session;
+  const neu=$("#teamNeuerStand");if(neu)neu.hidden=!session||!TEAM.restoreConflict;
+  const geraet=$("#teamLokaleKopie");if(geraet)geraet.hidden=!!session;
   const stat=$("#speichStat");stat.textContent="";stat.classList.remove("warn");
   $("#speichBtn").title="Auf diesem Gerät speichern und gemeinsame Datenbank abgleichen";
   ungespHinweis();
@@ -1458,6 +1558,7 @@ function zurTeamAnmeldung(event){
 }
 
 function teamLogin(){
+  if(TEAM.accountBusy)return;
   const settings=TEAM.data?.settings;
   modal(`<h3 style="margin-top:0">Gemeinsame Datenbank verbinden</h3>
     <form id="teamLoginForm" autocomplete="on">
@@ -1489,6 +1590,78 @@ function teamLogin(){
         submit.disabled=false;
       }finally{TEAM.accountBusy=false;teamStatus();TEAM.kick(0)}
     }
+  });
+}
+
+async function mitGesperrterAnsicht(aktion){
+  const bedienung=[$("header"),$("#app"),$("#uhrMini")].filter(Boolean).map(el=>[el,el.inert]);
+  bedienung.forEach(([el])=>{el.inert=true});
+  try{return await aktion()}
+  finally{bedienung.forEach(([el,vorher])=>{el.inert=vorher})}
+}
+
+function teamWiederherstellungsFehler(error){
+  if(error.status===404||error.code==="PGRST202")return "Bitte zuerst die aktualisierte Supabase-Einrichtung anwenden.";
+  if(error.status===403||error.status===401)return "Bitte mit einem Vereinskonto mit Schreibberechtigung anmelden.";
+  if(error.code==="22023")return error.detail||"Das Backup enthält ungültige Daten oder Zuordnungen.";
+  return error.message;
+}
+
+function teamWiederherstellungVorschau(datei,name){
+  pruefeLokalesBackup(datei);
+  const ziel={workspace:TEAM.data.workspace,revision:TEAM.data.revision};
+  const neu=Object.fromEntries(COLLS.map(k=>[k,Object.fromEntries(Object.values(datei[k]||{}).map(o=>[o.id,o]))]));
+  neu.konflikte=datei.konflikte??{};
+  if(typeof neu.konflikte!=="object"||Array.isArray(neu.konflikte))throw new Error("Ungültige Abgleichkonflikte in der Backup-Datei.");
+  const zahl=(daten,k)=>Object.keys(daten[k]).length;
+  const zeilen=[["Bewerbe","bewerbe"],["Schützen","schuetzen"],["Ergebnisse","ergebnisse"]]
+    .map(([titel,k])=>`<tr><td>${titel}</td><td class="n">${zahl(S,k)}</td><td class="n">${zahl(neu,k)}</td></tr>`).join("");
+  modal(`<h3>Gemeinsamen Stand aus Backup laden</h3><p>${esc(name)}</p>
+    <div class="tw"><table><thead><tr><th></th><th>Aktuell</th><th>Aus dem Backup</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+    <p>Der Austausch gilt für alle Geräte. Die App sichert den bisherigen gemeinsamen Stand automatisch.</p>
+    <form id="teamRestoreForm" autocomplete="off"><label for="teamRestoreWort">Tippe zur Bestätigung „ersetzen“ ein</label>
+    <input id="teamRestoreWort" required autocapitalize="off" spellcheck="false">
+    <div class="right"><button type="button" class="b g" id="teamRestoreAbbr">Abbrechen</button><button class="b d" id="teamRestoreOk" disabled>Gemeinsamen Stand ersetzen</button></div></form>`,()=>{
+    const wort=$("#teamRestoreWort"),knopf=$("#teamRestoreOk");
+    const bestaetigt=()=>wort.value.trim().toLowerCase()==="ersetzen";
+    wort.oninput=()=>{knopf.disabled=!bestaetigt()};
+    $("#teamRestoreAbbr").onclick=closeModal;
+    $("#teamRestoreForm").onsubmit=async ev=>{
+      ev.preventDefault();if(!bestaetigt())return;
+      closeModal();
+      try{
+        const geladen=await mitGesperrterAnsicht(()=>TEAM.restore(neu,ziel));
+        toast(geladen?"Bisheriger Stand gesichert. Neuer gemeinsamer Stand übernommen.":TEAM.message)
+      }catch(error){toast(teamWiederherstellungsFehler(error))}
+    };
+  });
+}
+
+async function teamLetzteSicherung(){
+  try{
+    const kopie=await TEAM.readRestoreBackup();
+    if(UI.view!=="daten")return;
+    if(!kopie.state){toast("Es gibt noch keine verfügbare Sicherung vor einem Austausch.");return}
+    const zeit=new Date(kopie.saved_at).toISOString();
+    const name="KSV_Vor_Austausch_"+zeit.slice(0,19).replace(/:/g,"-")+".json";
+    backupExportDialog("Sicherung vor dem letzten Austausch",inhalt=>backupDateiAnbieten(name,inhalt,null),
+      "Sicherung speichern",()=>({app:"ksv-bewerbe",version:2,exportiert:zeit,...kopie.state}));
+  }catch(error){toast(teamWiederherstellungsFehler(error))}
+}
+
+function teamNeuenStandUebernehmen(){
+  let kopie;
+  backupExportDialog("Lokale Änderungen sichern",async inhalt=>{
+    if(!await backupDateiAnbieten("KSV_Lokale_Aenderungen_"+today()+".json",inhalt,null))return false;
+    closeModal();
+    try{
+      const geladen=await mitGesperrterAnsicht(()=>TEAM.useRestored(kopie));
+      toast(geladen?"Lokale Kopie gesichert. Neuer gemeinsamer Stand übernommen.":TEAM.message)
+    }catch(error){toast(teamWiederherstellungsFehler(error))}
+    return true;
+  },"Sicherung speichern und Stand übernehmen",()=>{
+    kopie=TEAM.app.snapshot();
+    return {...abgleichDaten(),...kopie};
   });
 }
 
@@ -1569,7 +1742,7 @@ function teamBackupReview(data,fileName,synced){
       <p class="small">${esc(fileName)}</p>
       <p>Neu in der Datenbank: <b>${n.bewerbe} Bewerbe · ${n.schuetzen} Personen · ${n.teilnehmer} Meldungen · ${n.ergebnisse} Ergebnisse</b></p>
       ${synced?"":'<p class="small muted">Die Vorschau verwendet den zuletzt geladenen Stand. Der nächste Abgleich prüft Änderungen von anderen Geräten.</p>'}
-      ${plan.skipped?`<p class="small muted">Übersprungen wegen Löschung, fehlender Zuordnung oder abweichender Serienzahl: ${plan.skipped}</p>`:""}
+      ${plan.skipped?`<p class="small muted">Übersprungen wegen Löschung, fehlender Zuordnung oder abweichendem Serienprogramm: ${plan.skipped}</p>`:""}
       ${plan.protectedPrograms?`<p class="small muted">Bei ${plan.protectedPrograms} Bewerb(en) gilt wegen vorhandener Ergebnisse weiterhin das bestehende Serienprogramm.</p>`:""}
       ${item?`<p><b>${decided} von ${items.length} Unterschieden entschieden</b></p>
         <label for="backupDifference">Eintrag prüfen</label><select id="backupDifference">${items.map((entry,i)=>
@@ -1601,7 +1774,8 @@ function teamBackupReview(data,fileName,synced){
           toast("Der Datenstand wurde geändert. Bitte prüfe die Auswahl erneut.");
           return
         }
-        const changes=plan.changes(choices);
+        let changes;
+        try{changes=plan.changes(choices)}catch(error){toast(error.message);return}
         closeModal();
         if(!changes.length){toast("Das Backup hat keine Änderungen übernommen.");return}
         const oldBatch=batch;batch=true;
@@ -1629,25 +1803,27 @@ function vDaten(){
   <div class="card"><p>Speicherort: <b>${TEAM.data?"Dieses Gerät und gemeinsame Datenbank":"Nur dieser Browser (lokal)"}</b></p>
   <p class="small muted">${n[0]} Bewerbe · ${n[1]} Personen · ${n[2]} Ergebnisse</p>
   <label style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;font-size:15px"><input type="checkbox" id="wachOpt" ${wachAn()?"checked":""} style="width:24px;height:24px;margin:0"> Bildschirm nicht automatisch sperren, solange die App offen ist ${"wakeLock" in navigator?"":`<span class="small muted">(von diesem Browser nicht unterstützt)</span>`}</label>
-  ${TEAM.data?"":DATEI.kannDatei()?`<div class="info small" style="margin:8px 0">💾 <b>Speichern-Datei:</b>${DATEI.meta&&DATEI.meta.name?`„${esc(DATEI.meta.name)}“${DATEI.meta&&DATEI.meta.zeit?" – zuletzt gespeichert "+new Date(DATEI.meta.zeit).toLocaleString("de-AT"):""}. Jeder Klick auf „💾 Speichern“ oben überschreibt diese Datei ohne Nachfrage – auch nach einem Neustart (Chrome fragt dann evtl. einmal kurz „Bearbeiten erlauben?“). Gibt es die Datei nicht mehr, fragt die App nach einem neuen Speicherort.`:"noch keine gewählt – oben auf „💾 Speichern“ tippen."}
+  ${TEAM.data?"":DATEI.kannDatei()?`<div class="info small" style="margin:8px 0">💾 <b>Speichern-Datei:</b> ${DATEI.meta&&DATEI.meta.name?`„${esc(DATEI.meta.name)}“${DATEI.meta.zeit?" – zuletzt gespeichert "+new Date(DATEI.meta.zeit).toLocaleString("de-AT"):""}. Wähle oben „💾 Speichern“ und lege das Sicherungspasswort fest. Mit „Sicherung speichern“ aktualisierst du die Datei.`:"noch keine gewählt – oben auf „💾 Speichern“ tippen."}
     <div style="margin-top:6px"><button class="b g sm" id="dateiNeu">${DATEI.meta&&DATEI.meta.name?"Andere Datei / anderen Ort wählen":"Speicherort wählen"}</button>${DATEI.meta&&DATEI.meta.name?' <button class="b g sm" id="dateiTrennen">Verbindung lösen</button>':""}</div></div>`
-    :`<p class="small muted">„💾 Speichern“ oben sichert hier die Datenbank als Datei <b>KSV_Datenbank.json</b> über das Teilen-Menü (automatisches Überschreiben ist nur am PC mit Chrome/Edge möglich).</p>`}
+    :`<p class="small muted">„💾 Speichern“ oben sichert die verschlüsselte Datei <b>KSV_Datenbank.json</b> über das Teilen-Menü.</p>`}
   <h3>${TEAM.data?"Dateisicherung":"💾 Backup – Daten zwischen PC und iPad mitnehmen"}</h3>
   ${TEAM.data?'<p class="small muted">„Backup laden“ ergänzt die gemeinsame Datenbank. Bei unterschiedlichen Versionen desselben Eintrags entscheidest du, welche übernommen wird.</p>':`<p class="small" style="margin-top:-4px"><b>So geht’s:</b> Am Gerät, an dem du gerade fertig bist, <b>„Backup erstellen“</b> → im gemeinsamen Ordner (iCloud Drive / Google Drive) speichern. Am anderen Gerät <b>„Backup laden“</b> → dieselbe Datei wählen. Ohne Internet am selben Ort: per AirDrop schicken.</p>`}
+  <p class="small muted">Für neue Sicherungen brauchst du ein Passwort. Heb es für das spätere Laden auf. Ältere Sicherungen lassen sich weiterhin öffnen.</p>
   <div class="row"><div style="flex:0 1 260px"><label>Name dieses Geräts (erscheint im Dateinamen)</label><input id="geraetName" value="${esc(geraetName())}" placeholder="z. B. iPad Roman"></div></div>
   ${(()=>{try{const l=JSON.parse(localStorage.getItem("ksv_letztes_backup")||"null");return l?`<p class="small">Zuletzt geladenes Backup: <b>${l.von?"„"+esc(l.von)+"“, ":""}${l.datei?new Date(l.datei).toLocaleString("de-AT"):""}</b> (geladen am ${new Date(l.zeit).toLocaleString("de-AT")})</p>`:""}catch(e){return ""}})()}
   <div class="flex" style="margin-top:8px;gap:10px;flex-wrap:wrap"><button class="b" id="expJson" style="font-size:17px;padding:12px 22px">⬆ Backup erstellen</button><button class="b g sm" id="expJsonDatum" title="Zusätzliche Archiv-Kopie mit Datum und Uhrzeit im Dateinamen" style="align-self:center">Archiv-Kopie mit Datum</button>
   <button class="b g" id="backupBtn" style="font-size:17px;padding:12px 22px">⬇ Backup laden</button><input type="file" id="backupFile" accept=".json,application/json" style="display:none"></div>
+  ${TEAM.data?`<details style="margin-top:14px"><summary>Gemeinsamen Stand wiederherstellen</summary>
+    <p class="small muted">Ein vollständiges Backup als gemeinsamen Stand für alle Geräte laden. Vor dem Austausch wird der aktuelle Stand gesichert.</p>
+    <div class="flex"><button class="b d" id="teamRestoreBtn">Gemeinsamen Stand aus Backup laden</button><button class="b g" id="teamRestoreBackup">Sicherung vor letztem Austausch herunterladen</button></div>
+    <input type="file" id="teamRestoreFile" accept=".json,application/json" hidden></details>`:""}
   ${TEAM.data?"":`
   <p class="small muted" style="margin-top:6px">„Backup laden“ <b>ersetzt alle Daten auf diesem Gerät</b> durch den Stand aus der Datei. Vorher kommt eine Abfrage, und das Laden kann danach einmal rückgängig gemacht werden.</p>
   ${(()=>{try{const v=VOR_BACKUP;return v?`<div class="info small">Vor dem letzten „Backup laden“ (${new Date(v.zeit).toLocaleString("de-AT")}) wurde der alte Stand dieses Geräts aufgehoben. <button class="b g sm" id="backupUndo">↶ Rückgängig machen</button></div>`:""}catch(e){return ""}})()}
   <details style="margin-top:14px"><summary class="small" style="cursor:pointer"><b>Erweitert:</b> Zusammenführen statt ersetzen (nur wenn auf zwei Geräten gleichzeitig gearbeitet wurde)</summary>
   <p class="small muted">Beim Zusammenführen wird nichts ersetzt: Neues kommt dazu, bei Änderungen gewinnt der neuere Stand, Gelöschtes wird auch hier gelöscht. Eine ältere Datei bringt deshalb meist nichts – dafür „Backup laden“ verwenden.</p>
   <div style="margin-top:8px"><label>⬇ Datei zusammenführen</label><input type="file" id="impFile" style="max-width:360px"></div>
-  <div style="margin-top:8px"><button class="b g sm" id="cpJson">Daten in Zwischenablage kopieren</button></div></details>`}
-  <h3>Schützen exportieren</h3>
-  <p class="small muted">Excel-Liste mit Name, Geburtsjahr, Alter, Geschlecht, Klasse, Verein, Notiz, Bewerben und Anzahl der Ergebnisse.</p>
-  <div class="flex"><button class="b" id="xlsxSchuetzen">📊 Alle Schützen als Excel</button></div>
+  <div style="margin-top:8px"><button class="b g sm" id="cpJson">Verschlüsselte Sicherung kopieren</button></div></details>`}
   <h3>Personen per CSV importieren</h3>
   <p class="small muted">Spalten: Nachname;Vorname;Geburtsjahr;Geschlecht (m/w/x);Verein – eine Person pro Zeile.</p>
   <div class="notice small" style="margin:6px 0 8px"><b>Achtung Reihenfolge:</b> zuerst der <b>Nachname</b>, dann der <b>Vorname</b> – also <b>Nachname;Vorname;Geburtsjahr;Geschlecht;Verein</b> (z. B. <i>Schaidl;Roman;1980;m;KSV Siemens</i>). Steht in deiner Liste der Vorname vorne, werden die Namen vertauscht gespeichert.</div>
@@ -1677,8 +1853,7 @@ function schuetzeDialog(s,onSaved){
   <div><label>Geschlecht</label><select id="dG"><option value="m" ${s.geschlecht==="m"?"selected":""}>männlich</option><option value="w" ${s.geschlecht==="w"?"selected":""}>weiblich</option><option value="x" ${s.geschlecht==="x"?"selected":""}>inter / divers</option></select></div></div>
   <div class="row" style="margin-top:10px"><div><label>Verein</label><input id="dVer" value="${esc(s.verein)}"></div>
   <div><label for="dMail">E-Mail für Urkunden</label><input id="dMail" type="email" autocomplete="email" maxlength="254" value="${esc(s.email||"")}"></div></div>
-  <div class="row" style="margin-top:10px"><div><label for="dWbk">WBK-Nr.</label><input id="dWbk" type="text" autocomplete="off" spellcheck="false" value="${esc(s.wbkNr??"")}"></div>
-  <div><label>Notiz</label><input id="dNot" value="${esc(s.notiz||"")}"></div></div>
+  <div style="margin-top:10px"><label for="dNot">Notiz</label><input id="dNot" value="${esc(s.notiz||"")}"></div>
   <div class="notice" id="dDup" style="display:none;margin-top:10px"></div>
   <div class="right">${!n?`<button class="b d" id="dDel">Löschen</button>`:""}<button class="b g" id="dAbbr">Abbrechen</button><button class="b" id="dOk">Speichern</button></div>`,()=>{
     $("#dVor").focus();
@@ -1697,9 +1872,6 @@ function schuetzeDialog(s,onSaved){
       if(email&&!gueltigeUrkundenEmail(email)){toast("Bitte die E-Mail-Adresse prüfen.");$("#dMail").focus();return}
       if(email)o.email=email;
       else delete o.email;
-      const wbkNr=$("#dWbk").value.trim();
-      if(wbkNr)o.wbkNr=wbkNr;
-      else delete o.wbkNr;
       const jg=Number(o.geburtsjahr);if(o.geburtsjahr&&(jg<1900||jg>new Date().getFullYear())){toast("Geburtsjahr prüfen.");return}
       const dup=gleicherName(o,s.id);
       if(dup){const box=$("#dDup");box.innerHTML=`<b>${esc(sName(dup))}</b>${dup.geburtsjahr?` (Jg. ${esc(dup.geburtsjahr)})`:""} ist bereits angelegt – ${n?"die Person wird nicht noch einmal angelegt":"dieser Name ist schon vergeben"}.${n&&onSaved?` <button class="b sm" id="dNimm">Vorhandene Person verwenden</button>`:""}`;box.style.display="";
@@ -1763,7 +1935,11 @@ async function anbieten(filename,text,mime){
 }
 async function kopieren(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||"In die Zwischenablage kopiert.")}catch(e){
   modal(`<h3 style="margin-top:0">Zum Kopieren markieren</h3><textarea rows="12" id="cpT">${esc(text)}</textarea><div class="right"><button class="b" id="cpX">Schließen</button></div>`,()=>{$("#cpT").select();$("#cpX").onclick=closeModal})}}
-const csvCell=v=>{v=String(v??"");return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvCell=v=>{
+  const text=String(v??"");
+  const sicher=typeof v==="string"&&/^[\s\uFEFF]*[=+@\-]/u.test(text)&&!/^[-+]?[0-9]+(?:[.,][0-9]+)?$/.test(text)?"'"+text:text;
+  return /[;"\r\n]/.test(sicher)?'"'+sicher.replace(/"/g,'""')+'"':sicher;
+};
 function wertungCSV(b){
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   const head=["Kaliber","Rang","Nachname","Vorname","Verein","Jahrgang","Geschlecht","Klasse","Durchgänge","Wertung","X",...(b.serien||[]).map(s=>s.label)];
@@ -1974,16 +2150,16 @@ function xlsxDatei(sheets){
 function excelSchuetzen(){
   const jahr=new Date().getFullYear(),GES={w:"weiblich",x:"inter / divers",m:"männlich"};
   const list=Object.values(S.schuetzen).sort((x,y)=>sName(x).localeCompare(sName(y),"de"));
-  const R=[[],[{v:"Schützenliste – "+VEREIN.name,s:1}],[{v:`Stand: ${fmtD(today())} · ${list.length} Personen · Klasse nach FFWGK für ${jahr}`,s:2}],[]],M=["A3:K3"];
-  R.push(["Nachname","Vorname","Geburtsjahr","Alter "+jahr,"Geschlecht","Klasse "+jahr,"Verein","Notiz","Bewerbe (Anzahl)","Bewerbe","Ergebnisse"].map(v=>({v,s:3})));
+  const R=[[],[{v:"Schützenliste – "+VEREIN.name,s:1}],[{v:`Stand: ${fmtD(today())} · ${list.length} Personen · Klasse nach FFWGK für ${jahr}`,s:2}],[]],M=["A3:L3"];
+  R.push(["Nachname","Vorname","Geburtsjahr","Alter "+jahr,"Geschlecht","Klasse "+jahr,"Verein","E-Mail","Notiz","Bewerbe (Anzahl)","Bewerbe","Ergebnisse"].map(v=>({v,s:3})));
   list.forEach((s,i)=>{const alt=i%2===0,C=alt?7:5,L=alt?6:4;
     const bw=Object.values(S.bewerbe).filter(b=>teilnahme(b,s.id)).sort((a,b)=>(a.start||"").localeCompare(b.start||""));
     const jg=Number(s.geburtsjahr)||"";
     R.push([{v:s.nachname||"",s:L},{v:s.vorname||"",s:L},{v:jg,s:C},{v:jg?jahr-jg:"",s:C},{v:GES[s.geschlecht]||GES.m,s:L},
-      {v:KLASSEN[s.geschlecht==="x"?"I":altersKlasse(s,{start:String(jahr)})],s:L},{v:s.verein||"",s:L},{v:s.notiz||"",s:L},
+      {v:KLASSEN[s.geschlecht==="x"?"I":altersKlasse(s,{start:String(jahr)})],s:L},{v:s.verein||"",s:L},{v:s.email||"",s:L},{v:s.notiz||"",s:L},
       {v:bw.length,s:C},{v:bw.map(b=>b.name).join(", "),s:L},{v:Object.values(S.ergebnisse).filter(r=>r.sid===s.id).length,s:C}])});
   if(!list.length)R.push([{v:"Keine Personen angelegt.",s:4}]);
-  return xlsxDatei([{name:"Schützen",rows:R,merges:M,heights:{0:54,1:24,2:20},cols:[20,16,11,9,14,16,24,30,10,40,11],quer:true}]);
+  return xlsxDatei([{name:"Schützen",rows:R,merges:M,heights:{0:54,1:24,2:20},cols:[20,16,11,9,14,16,24,34,30,10,40,11],quer:true}]);
 }
 function ausschreibungsBlatt(b,aus){
   const R=[[{v:"Ausschreibung – "+b.name,s:1}],[]],H={0:24},BR=100;
@@ -2266,65 +2442,16 @@ async function urkundenAnbieten(button,b,eintraege,datei,alsZip=false){
   finally{button.disabled=false}
 }
 
-const urkundenVersand=new Map();
-async function urkundeSenden(button,b){
-  if(!URKUNDEN_VERSAND_AKTIV)return;
-  const {urkundeSenden:sid,rang,wertung,kaliber:kal}=button.dataset;
-  const person=S.schuetzen[sid],email=person?.email;
-  if(!gueltigeUrkundenEmail(email)){toast("Bitte zuerst eine E-Mail-Adresse beim Schützen hinterlegen.");return}
-  if(navigator.onLine===false){toast("Für den E-Mail-Versand brauchst du Internet.");return}
-  if(!TEAM.data?.session?.access_token||TEAM.data.session.expiry===0){toast("Bitte für den Datenbankabgleich anmelden, um die Urkunde zu senden.");return}
-  const schluessel=JSON.stringify([b.id,sid,rang,wertung,kal,email]);
-  const auftrag=urkundenVersand.get(schluessel)||{id:uid(),laeuft:false,angefragt:false};
-  if(auftrag.laeuft)return;
-  urkundenVersand.set(schluessel,auftrag);
-  auftrag.laeuft=button.disabled=true;
-  const stand=AENDERUNG;
-  let angefragt=false;
-  try{
-    if(!await TEAM.run()){toast("Bitte zuerst die gemeinsame Datenbank abgleichen.");return}
-    if(AENDERUNG!==stand){toast("Die Daten wurden aktualisiert. Bitte Rang und Empfänger erneut prüfen.");return}
-    const eintrag=urkundeEintrag(person,Number(rang),wertung,kal),pdf=await pdfUrkunden(b,[eintrag]);
-    if(pdf.size>6*1024*1024){toast("Die Urkunde ist für den Versand zu groß.");return}
-    const inhalt=await new Promise((resolve,reject)=>{
-      const leser=new FileReader();
-      leser.onload=()=>resolve(leser.result.split(",")[1]);
-      leser.onerror=()=>reject(leser.error);
-      leser.readAsDataURL(pdf);
-    });
-    if(AENDERUNG!==stand){toast("Die Daten wurden aktualisiert. Bitte Rang und Empfänger erneut prüfen.");return}
-    angefragt=auftrag.angefragt=true;
-    await TEAM.sendCertificate({auftrag:auftrag.id,bewerb:b.id,schuetze:sid,email,dateiname:urkundeDateiname(b,eintrag),pdf:inhalt});
-    urkundenVersand.delete(schluessel);
-    toast("Urkunde an "+email+" gesendet.");
-  }catch(error){
-    const hinweise={
-      setup:"Der E-Mail-Versand ist in Supabase noch nicht eingerichtet.",
-      gmail_auth:"Die Gmail-Verbindung des Absenders muss erneuert werden.",
-      gmail_rejected:"Gmail hat die E-Mail abgelehnt.",
-      changed:"Die gemeinsame Datenbank wurde geändert. Bitte Rang und Empfänger erneut prüfen.",
-      recipient:"Für diesen Bewerb ist online keine passende Empfängeradresse hinterlegt.",
-      forbidden:"Bitte mit einem freigeschalteten Vereinskonto anmelden.",
-      invalid:"Die Urkunde konnte nicht an den Versand übergeben werden."
-    };
-    const meldung=Object.hasOwn(hinweise,error.code)?hinweise[error.code]:
-      error.status===404?hinweise.setup:[401,403].includes(error.status)?hinweise.forbidden:null;
-    if(angefragt&&meldung)urkundenVersand.delete(schluessel);
-    toast(meldung||(!angefragt?"Die Urkunde konnte nicht erstellt werden.":"Versandstatus unklar. Bitte in Gmail unter „Gesendet“ nachsehen."));
-  }finally{
-    if(!auftrag.angefragt)urkundenVersand.delete(schluessel);
-    auftrag.laeuft=button.disabled=false;
-  }
-}
-
 function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung) – für Excel und PDF
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
+  const mitX=b.programm!=="spass";
   const blocks=kals.map(k=>({k,L:listeDaten(b,mitKal?k:undefined)}));
   const L0=listeDaten(b);
   const maxDG=Math.max(1,...blocks.map(x=>x.L.maxDG));
   const katName=k=>mitKal?KAL[k]+(b.kategorie?" – "+b.kategorie:""):(b.kategorie||(PROGRAMME[b.programm]?.name||"Ergebnisliste"));
   // Blatt 1: Ergebnisliste (je Kaliber ein Block)
-  const nc=maxDG+5,R=[],M=[],H={};
+  const spalten=[7,36,...Array(maxDG).fill(9),11,...(mitX?[6]:[]),30];
+  const nc=spalten.length,R=[],M=[],H={};
   R.push([{v:"Ergebnisliste „"+b.name+"“",s:1}]);H[0]=24;
   const datum=datumText(L0.daten);
   const zeitraum=datum?`Der Bewerb fand ${datum} statt${L0.anzDG?` (${L0.anzDG} ${L0.anzDG===1?"Durchgang":"Durchgänge"})`:""}. `:
@@ -2333,17 +2460,18 @@ function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung
   blocks.forEach(({k,L})=>{
     R.push([]);
     const k0=R.length;R.push(Object.assign([{v:katName(k),s:12},...Array(nc-1).fill({v:"",s:12})],{neueSeite:k0>3}));M.push(`A${k0+1}:${colName(nc-1)}${k0+1}`);
-    R.push([{v:"Rang",s:3},{v:"Name",s:3},...Array.from({length:maxDG},(_,i)=>({v:(i+1)+". DG",s:12})),{v:"Bestes Ergebnis",s:12},{v:"X",s:12},{v:"Anmerkung",s:3}]);H[R.length-1]=30;
+    R.push([{v:"Rang",s:3},{v:"Name",s:3},...Array.from({length:maxDG},(_,i)=>({v:(i+1)+". DG",s:12})),{v:"Bestes Ergebnis",s:12},...(mitX?[{v:"X",s:12}]:[]),{v:"Anmerkung",s:3}]);H[R.length-1]=30;
     if(!L.rows.length)R.push([{v:"",s:4},{v:"Noch keine Ergebnisse",s:4},...Array(nc-2).fill({v:"",s:4})]);
     L.rows.forEach((r,i)=>{const alt=i%2===0;const C=alt?7:5,Lf=alt?6:4,U=alt?9:8;
-      R.push([{v:r.rang,s:C},{v:sName(r.s),s:Lf},...Array.from({length:maxDG},(_,x)=>{const e=r.dgs[x];return e?{v:e.total,s:x===r.bestIdx?U:C}:{v:"---",s:C}}),{v:r.wert,s:C},{v:r.xs||0,s:C},{v:r.anm,s:Lf}])});
+      R.push([{v:r.rang,s:C},{v:sName(r.s),s:Lf},...Array.from({length:maxDG},(_,x)=>{const e=r.dgs[x];return e?{v:e.total,s:x===r.bestIdx?U:C}:{v:"---",s:C}}),{v:r.wert,s:C},...(mitX?[{v:r.xs||0,s:C}]:[]),{v:r.anm,s:Lf}])});
     // Erläuterung unter jeder Tabelle
     R.push(Object.assign([{v:"DG",s:10},{v:"Durchgang",s:10}],{vorAbstand:5}));R.push([{v:"---",s:10},{v:"Kein weiterer Durchgang absolviert",s:10}]);
-    R.push([{v:"123",s:10},{v:"Unterstrichen = bestes Ergebnis aus den Durchgängen",s:10}]);R.push([{v:"X",s:10},{v:"Innenzehner",s:10}]);
+    R.push([{v:"123",s:10},{v:"Unterstrichen = bestes Ergebnis aus den Durchgängen",s:10}]);
+    if(mitX)R.push([{v:"X",s:10},{v:"Innenzehner",s:10}]);
     if(kals.includes("GK")&&kals.includes("KK")){R.push([{v:"GK / KK",s:10},{v:"Großkaliber / Kleinkaliber – getrennte Wertung",s:10}])}
   });
   R.push([]);R.push([{v:"Hinweis:",s:11}]);reihungTexte(b).forEach(t=>{const ri=R.length;R.push([{v:t,s:2}]);M.push(`A${ri+1}:${colName(nc-1)}${ri+1}`);H[ri]=Math.ceil(t.length/95)*15+2});
-  const sh1={name:"Ergebnisliste",rows:R,merges:M,heights:H,autor:b.leiter,cols:[7,36,...Array(maxDG).fill(9),11,6,30]};
+  const sh1={name:"Ergebnisliste",rows:R,merges:M,heights:H,autor:b.leiter,cols:spalten};
   // Blatt 2: Klassen (je Kaliber)
   const R2=[[{v:"Wertung nach Klassen – "+b.name,s:1}],[]],M2=[];
   blocks.forEach(({k,L})=>L.klassen.forEach(kl=>{const r0=R2.length;R2.push([{v:(mitKal?k+" · ":"")+KLASSEN[kl.k],s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12}]);M2.push(`A${r0+1}:F${r0+1}`);
@@ -2353,7 +2481,7 @@ function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung
   const sh2={name:"Klassen",rows:R2,merges:M2,autor:b.leiter,cols:[7,30,24,8,12,6]};
   // Blatt 3: Trefferdetail (GK und KK getrennt)
   const details=blocks.flatMap(x=>x.L.details);
-  const dc=trefferSpalten(details);const sh3m=[];const nc3=dc.length+4;
+  const dc=trefferSpalten(details).filter(c=>mitX||c!=="X");const sh3m=[];const nc3=dc.length+4;
   const kopf3=()=>[{v:"Name",s:3},{v:"DG",s:12},...dc.map(c=>({v:c,s:12})),{v:"Gesamt",s:12},{v:"Anmerkung",s:3}];
   const R3=[[{v:"Trefferauswertung – "+b.name,s:1}]];
   blocks.forEach(({k,L})=>{
@@ -2362,7 +2490,7 @@ function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung
     R3.push(kopf3());
     if(!L.details.length)R3.push([{v:"Noch keine Ergebnisse",s:4},...Array(nc3-1).fill({v:"",s:4})]);
     L.details.forEach((d,i)=>{const alt=i%2===0,C=alt?7:5,Lf=alt?6:4;R3.push([{v:d.name,s:Lf},{v:d.dg,s:C},...dc.map(c=>({v:d.c?(d.c[c]||0):"–",s:C})),{v:d.total,s:C},{v:d.notiz,s:Lf}])});
-    R3.push(Object.assign([{v:`DG = Durchgang · X = Innenzehner · F = Fehlschuss · negative Werte = Minuspunkte · – = keine Einzelschüsse erfasst`,s:10}],{vorAbstand:5})); // Erläuterung unter jeder Tabelle
+    R3.push(Object.assign([{v:`DG = Durchgang · ${mitX?"X = Innenzehner · ":""}F = Fehlschuss · negative Werte = Minuspunkte · – = keine Einzelschüsse erfasst`,s:10}],{vorAbstand:5})); // Erläuterung unter jeder Tabelle
   });
   if(b.leiter||b.schuetzenmeister){R3.push([]);R3.push([]);const u=[{v:b.leiter||"",s:0},null,null,null,null,null,null,{v:b.schuetzenmeister||"",s:0}];u.unterschrift=[b.leiter||"",b.schuetzenmeister||""];R3.push(u);
     const u2=[{v:b.leiter?"Bewerbsleiter":"",s:10},null,null,null,null,null,null,{v:b.schuetzenmeister?"Schützenmeister":"",s:10}];u2.nurExcel=true;R3.push(u2)}
@@ -2418,7 +2546,6 @@ function bind(){
       const eintrag=urkundeEintrag(s,Number(rang),wertung,kal);
       return urkundenAnbieten(button,b,[eintrag],urkundeDateiname(b,eintrag))
     });
-    onAll("[data-urkunde-senden]","click",button=>urkundeSenden(button,b));
     on("urkundenTop5","click",event=>{
       const button=event.currentTarget,kal=button.dataset.kaliber;
       const datei=[dateiname(b),"Urkunden_Top5_je_Klasse",kal].filter(Boolean).join("_")+".zip";
@@ -2661,32 +2788,61 @@ function bind(){
   on("teamLogin","click",teamLogin);
   on("teamNow","click",teamSave);
   on("teamConflicts","click",()=>teamShowConflicts());
+  on("teamNeuerStand","click",teamNeuenStandUebernehmen);
   on("teamOut","click",async()=>{
+    if(TEAM.accountBusy)return;
     TEAM.accountBusy=true;
-    try{await TEAM.signOut();toast("Online abgemeldet. Dieses Gerät kann weiter offline arbeiten.")}
+    try{
+      const widerrufen=await TEAM.signOut();
+      toast(widerrufen?"Online abgemeldet. Die Offline-Kopie bleibt auf dem Gerät.":"Lokal abgemeldet. Die Online-Sitzung konnte nicht widerrufen werden.");
+    }
     catch(error){toast(error.message)}
     finally{TEAM.accountBusy=false;teamStatus()}
   });
+  on("teamLokaleKopie","click",()=>{
+    if(!TEAM.data||TEAM.data.session)return;
+    if(TEAM.data.pending||TEAM.data.flight||TEAM.data.revision<0||teamWrites||teamWriteError){
+      toast("Bitte ausstehende Änderungen zuerst mit der gemeinsamen Datenbank abgleichen.");return
+    }
+    bestaetigen("Die Vereinsdaten werden aus diesem Browser entfernt. Zum weiteren Arbeiten musst du dich erneut anmelden.",async()=>{
+      if(!TEAM.data||TEAM.data.session||TEAM.data.pending||TEAM.data.flight)return;
+      const gesperrt=[$("header"),$("#app"),$("#uhrMini")].filter(Boolean);
+      gesperrt.forEach(el=>{el.inert=true});
+      try{
+        await idbKette;
+        await IDB.tx("readwrite",st=>{
+          for(const key of ["daten","ksv_team_sync","vor_backup","dateiMeta","dateiHandle"])st.delete(key);
+        },{durability:"strict"});
+        COLLS.forEach(k=>S[k]={});
+        TEAM.data=null;teamConflicts={};VOR_BACKUP=null;DATEI.h=DATEI.meta=null;
+        AENDERUNG++;
+        try{for(const key of [LK,"ksv_team_connected","ksv_vor_backup","ksv_letztes_backup","ksv_letzter_abgleich"])localStorage.removeItem(key)}catch(error){}
+        markGespeichert();setMode("Lokal");DATEI.status();render();
+        toast("Vereinsdaten wurden aus diesem Browser entfernt.");
+      }catch(error){toast("Die Vereinsdaten konnten nicht vollständig vom Gerät entfernt werden.")}
+      finally{gesperrt.forEach(el=>{el.inert=false})}
+    },"Daten von diesem Gerät entfernen");
+  });
   on("geraetName","change",e=>{try{localStorage.setItem("ksv_geraet",e.target.value.trim())}catch(x){}toast("Gerätename gespeichert.")});
-  on("expJson","click",async()=>{ // Name mit Datum und Uhrzeit
-    const stand=AENDERUNG,d0=new Date(),p2=n=>String(n).padStart(2,"0"),name=`KSV_Backup_${d0.getFullYear()}-${p2(d0.getMonth()+1)}-${p2(d0.getDate())}_${p2(d0.getHours())}-${p2(d0.getMinutes())}.json`,inhalt=JSON.stringify(abgleichDaten(),null,1);
-    if(!IST_IOS&&window.showSaveFilePicker){ // PC (Chrome/Edge): Speicherort wählen
-      try{const h=await showSaveFilePicker({suggestedName:name,id:"ksvbackup",types:[{description:"KSV-Backup",accept:{"application/json":[".json"]}}]});
-        const w=await h.createWritable();await w.write(inhalt);await w.close();if(AENDERUNG===stand)markGespeichert();toast("Backup gespeichert: "+h.name);return}
-      catch(e){if(e&&e.name==="AbortError")return}}
-    if(await anbieten(name,inhalt,"application/json")&&AENDERUNG===stand)markGespeichert()});
-  on("expJsonDatum","click",()=>{const g=(geraetName()||"Geraet").replace(/[^\wäöüÄÖÜß-]+/g,"_");const d=new Date(),p=n=>String(n).padStart(2,"0");
-    anbieten(`KSV_Backup_${g}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.json`,JSON.stringify(abgleichDaten(),null,1),"application/json")});
-  on("cpJson","click",()=>kopieren(JSON.stringify(abgleichDaten())));
-  on("impFile","change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{
-    let j;try{j=JSON.parse(rd.result)}catch(x){toast("Datei konnte nicht gelesen werden.");return}
+  const backupName=(archiv=false)=>{
+    const geraet=archiv?(geraetName()||"Geraet").replace(/[^\wäöüÄÖÜß-]+/g,"_")+"_":"";
+    const d=new Date(),p=n=>String(n).padStart(2,"0");
+    return `KSV_Backup_${geraet}${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.json`;
+  };
+  on("expJson","click",()=>backupExportDialog("Backup erstellen",(inhalt,stand)=>backupDateiAnbieten(backupName(),inhalt,stand)));
+  on("expJsonDatum","click",()=>backupExportDialog("Archiv-Kopie erstellen",(inhalt,stand)=>backupDateiAnbieten(backupName(true),inhalt,stand,false)));
+  on("cpJson","click",()=>backupExportDialog("Sicherung kopieren",async inhalt=>{await kopieren(inhalt);return true},"Sicherung kopieren"));
+  on("impFile","change",async e=>{const f=e.target.files[0];if(!f)return;
+    e.target.value="";delete e.target.dataset.dirty;
+    let j;try{j=await backupDateiLesen(f)}catch(x){toast(x instanceof SyntaxError?"Datei konnte nicht gelesen werden.":x.message);return}
+    if(!j||UI.view!=="daten"||TEAM.data)return;
     try{const s=abgleich(j);
       modal(`<h3 style="margin-top:0">Abgleich abgeschlossen ✓</h3><p>${j.geraet?`Datei von „${esc(j.geraet)}“${j.exportiert?" vom "+new Date(j.exportiert).toLocaleString("de-AT"):""}`:"Datei geladen"}.</p>
         <table><tbody><tr><td>Neu übernommen</td><td class="n"><b>${s.neu}</b></td></tr><tr><td>Aktualisiert (neuerer Stand)</td><td class="n"><b>${s.akt}</b></td></tr>
         <tr><td>Gelöscht (wie am anderen Gerät)</td><td class="n"><b>${s.del}</b></td></tr><tr><td>Gleiche Personen zusammengeführt</td><td class="n"><b>${s.pers}</b></td></tr></tbody></table>
         ${s.alt?`<div class="notice small">${s.alt} Einträge aus der Datei waren <b>älter</b> als hier (oder wurden hier gelöscht) und wurden deshalb <b>nicht</b> übernommen. Willst du den Stand aus der Datei komplett übernehmen, nimm oben „Backup laden“.</div>`:""}<div class="right"><button class="b" id="abgOk">OK</button></div>`,()=>{$("#abgOk").onclick=closeModal});
     }catch(x){console.error(x);toast("Abgleich fehlgeschlagen: "+(x.message||"unbekannter Fehler"))}
-    e.target.value=""};rd.readAsText(f)});
+  });
   on("backupBtn","click",()=>{
     if(TEAM.data&&globalThis.KSVTeam?.version!==APP_VERSION){
       navigator.serviceWorker?.getRegistration().then(registration=>registration?.update()).catch(()=>{});
@@ -2695,23 +2851,42 @@ function bind(){
     }
     $("#backupFile").click()
   });
+  on("teamRestoreBtn","click",()=>{
+    if(globalThis.KSVTeam?.version!==APP_VERSION){toast("Bitte lade die App online neu.");return}
+    if(!TEAM.data?.session||navigator.onLine===false){toast("Bitte zuerst online mit der gemeinsamen Datenbank anmelden.");return}
+    $("#teamRestoreFile").click();
+  });
+  on("teamRestoreBackup","click",teamLetzteSicherung);
+  on("teamRestoreFile","change",async e=>{
+    const f=e.target.files[0];if(!f)return;
+    const request=++backupRequest;e.target.value="";
+    try{
+      const daten=await backupDateiLesen(f);
+      if(!daten||request!==backupRequest||UI.view!=="daten")return;
+      if(!navigator.onLine||!await TEAM.run()){
+        toast("Bitte gleiche die gemeinsame Datenbank vor der Wiederherstellung ab.");return
+      }
+      if(request===backupRequest&&UI.view==="daten")teamWiederherstellungVorschau(daten,f.name);
+    }catch(error){toast(error instanceof SyntaxError?"Das ist keine KSV-Bewerbe-Backup-Datei.":teamWiederherstellungsFehler(error))}
+  });
   on("backupFile","change",async e=>{
     const f=e.target.files[0];if(!f)return;
+    const request=++backupRequest;
+    e.target.value="";delete e.target.dataset.dirty;
+    let j;
+    try{j=await backupDateiLesen(f)}catch(error){toast(error instanceof SyntaxError?"Das ist keine KSV-Bewerbe-Backup-Datei.":error.message);return}
+    if(!j||request!==backupRequest||UI.view!=="daten")return;
     if(TEAM.data){
-      const request=++backupRequest;
-      e.target.value="";delete e.target.dataset.dirty;
       try{
-        const data=JSON.parse(await f.text());
-        pruefeDatei(data);
+        pruefeDatei(j);
         const synced=navigator.onLine?await TEAM.run():false;
         if(request!==backupRequest||UI.view!=="daten")return;
         if(TEAM.data.revision<0){toast("Bitte gleiche die gemeinsame Datenbank vor dem ersten Backup-Import einmal online ab.");return}
-        teamBackupReview(data,f.name,synced)
+        teamBackupReview(j,f.name,synced)
       }catch(error){toast(error instanceof SyntaxError?"Das ist keine KSV-Bewerbe-Backup-Datei.":error.message)}
       return
     }
-    const rd=new FileReader();rd.onload=()=>{
-    e.target.value="";let j;try{j=JSON.parse(rd.result);pruefeLokalesBackup(j)}catch(x){toast(x instanceof SyntaxError?"Das ist keine KSV-Bewerbe-Backup-Datei.":x.message);return}
+    try{pruefeLokalesBackup(j)}catch(x){toast(x.message);return}
     const n=(o,k)=>Object.keys(o[k]||{}).length;
     bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Backup laden?</b><br><br>Backup ${j.geraet?`von „${esc(j.geraet)}“ `:""}${j.exportiert?"vom <b>"+new Date(j.exportiert).toLocaleString("de-AT")+"</b>":""}<br>
       <table style="margin:8px 0"><tbody><tr><td></td><td class="n"><b>im Backup</b></td><td class="n">jetzt hier</td></tr>
@@ -2720,8 +2895,8 @@ function bind(){
       <tr><td>Ergebnisse</td><td class="n"><b>${n(j,"ergebnisse")}</b></td><td class="n">${n(S,"ergebnisse")}</td></tr></tbody></table>
        <b>Alle Daten auf diesem Gerät werden durch das Backup ersetzt.</b> Danach kannst du es einmal rückgängig machen.`,async()=>{
        try{await backupLaden(j);toast("Backup geladen ✓")}
-       catch(x){console.error(x);toast("Backup konnte nicht sicher gespeichert werden. Der bisherige Stand bleibt erhalten.")}},"Ja, Backup laden"," ")};
-    rd.readAsText(f)});
+      catch(x){console.error(x);toast("Backup konnte nicht sicher gespeichert werden. Der bisherige Stand bleibt erhalten.")}},"Ja, Backup laden"," ");
+  });
   on("backupUndo","click",async()=>{const v=await vorBackupHolen();if(!v){toast("Keine Rückgängig-Kopie gefunden.");return}
     bestaetigen("Den Stand von vor dem letzten „Backup laden“ wiederherstellen?",async()=>{
       try{await datenErsetzen(v.daten);toast("Rückgängig gemacht ✓")}
@@ -2738,12 +2913,7 @@ function bind(){
     batch=ob;saveLocal();$("#csvP").value="";clearDirty();render();
     if(doppelt.length)modal(`<h3 style="margin-top:0">Import abgeschlossen</h3><p>${n} Person${n===1?"":"en"} importiert.</p><div class="notice"><b>Hinweis:</b> ${doppelt.length===1?"Diese Person war":`Diese ${doppelt.length} Personen waren`} bereits angelegt und ${doppelt.length===1?"wurde":"wurden"} nicht noch einmal angelegt:<br>${doppelt.map(esc).join(", ")}</div><div class="right"><button class="b" id="cOk">OK</button></div>`,()=>{$("#cOk").onclick=closeModal});
     else toast(n+" Person"+(n===1?"":"en")+" importiert.")});
-  on("dateiNeu","click",async()=>{
-    if(!(await DATEI.waehlen()))return;
-    const gespeichert=await DATEI.schreiben(true);
-    render(true);
-    if(gespeichert===true)toast("Gespeichert in „"+DATEI.h.name+"“ ✓")
-  });
+  on("dateiNeu","click",()=>DATEI.klick(true));
   on("dateiTrennen","click",()=>bestaetigen("Die Verbindung zur Speichern-Datei lösen? Die Datei selbst bleibt erhalten, wird aber nicht mehr automatisch überschrieben.",async()=>{await DATEI.vergessen();DATEI.meta=null;try{await IDB.del("dateiMeta")}catch(e){}DATEI.status();render(true)},"Ja, lösen"," "));
 }
 function parseStaende(t){const out=[];String(t||"").split(/[\s,;]+/).forEach(p=>{const m=p.match(/^(\d+)\s*-\s*(\d+)$/);
@@ -2834,7 +3004,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v25";
+const APP_VERSION="team-v34";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

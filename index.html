@@ -180,7 +180,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v34"></script>
+<script src="ksv-sync.js?v=team-v35"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1813,10 +1813,14 @@ function vDaten(){
   ${(()=>{try{const l=JSON.parse(localStorage.getItem("ksv_letztes_backup")||"null");return l?`<p class="small">Zuletzt geladenes Backup: <b>${l.von?"„"+esc(l.von)+"“, ":""}${l.datei?new Date(l.datei).toLocaleString("de-AT"):""}</b> (geladen am ${new Date(l.zeit).toLocaleString("de-AT")})</p>`:""}catch(e){return ""}})()}
   <div class="flex" style="margin-top:8px;gap:10px;flex-wrap:wrap"><button class="b" id="expJson" style="font-size:17px;padding:12px 22px">⬆ Backup erstellen</button><button class="b g sm" id="expJsonDatum" title="Zusätzliche Archiv-Kopie mit Datum und Uhrzeit im Dateinamen" style="align-self:center">Archiv-Kopie mit Datum</button>
   <button class="b g" id="backupBtn" style="font-size:17px;padding:12px 22px">⬇ Backup laden</button><input type="file" id="backupFile" accept=".json,application/json" style="display:none"></div>
-  ${TEAM.data?`<details style="margin-top:14px"><summary>Gemeinsamen Stand wiederherstellen</summary>
-    <p class="small muted">Ein vollständiges Backup als gemeinsamen Stand für alle Geräte laden. Vor dem Austausch wird der aktuelle Stand gesichert.</p>
-    <div class="flex"><button class="b d" id="teamRestoreBtn">Gemeinsamen Stand aus Backup laden</button><button class="b g" id="teamRestoreBackup">Sicherung vor letztem Austausch herunterladen</button></div>
-    <input type="file" id="teamRestoreFile" accept=".json,application/json" hidden></details>`:""}
+  <div class="flex" style="margin-top:14px">
+    <button type="button" class="b g" id="teamRestoreBtn">Gemeinsamen Stand wiederherstellen</button>
+    ${TEAM.data?'<button type="button" class="b g" id="teamRestoreBackup">Sicherung vor letztem Austausch herunterladen</button>':""}
+  </div>
+  <p class="small muted">${TEAM.data?.session&&TEAM.data.session.expiry!==0
+    ?"Vor dem Austausch für alle Geräte wird der aktuelle gemeinsame Stand gesichert."
+    :"Für die gemeinsame Wiederherstellung bitte online anmelden."}</p>
+  <input type="file" id="teamRestoreFile" accept=".json,application/json" hidden>
   ${TEAM.data?"":`
   <p class="small muted" style="margin-top:6px">„Backup laden“ <b>ersetzt alle Daten auf diesem Gerät</b> durch den Stand aus der Datei. Vorher kommt eine Abfrage, und das Laden kann danach einmal rückgängig gemacht werden.</p>
   ${(()=>{try{const v=VOR_BACKUP;return v?`<div class="info small">Vor dem letzten „Backup laden“ (${new Date(v.zeit).toLocaleString("de-AT")}) wurde der alte Stand dieses Geräts aufgehoben. <button class="b g sm" id="backupUndo">↶ Rückgängig machen</button></div>`:""}catch(e){return ""}})()}
@@ -2853,7 +2857,12 @@ function bind(){
   });
   on("teamRestoreBtn","click",()=>{
     if(globalThis.KSVTeam?.version!==APP_VERSION){toast("Bitte lade die App online neu.");return}
-    if(!TEAM.data?.session||navigator.onLine===false){toast("Bitte zuerst online mit der gemeinsamen Datenbank anmelden.");return}
+    if(navigator.onLine===false){toast("Für die gemeinsame Wiederherstellung brauchst du Internet.");return}
+    if(!TEAM.data?.session||TEAM.data.session.expiry===0){
+      toast("Bitte zuerst bei der gemeinsamen Datenbank anmelden.");
+      ($("#teamLogin")||$("#teamDatenbank"))?.focus();
+      return
+    }
     $("#teamRestoreFile").click();
   });
   on("teamRestoreBackup","click",teamLetzteSicherung);
@@ -3004,7 +3013,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v34";
+const APP_VERSION="team-v35";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

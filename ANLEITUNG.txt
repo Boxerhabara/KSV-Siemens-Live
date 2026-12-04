@@ -129,9 +129,9 @@ Im gemeinsamen Betrieb
     Prüfe die Vorschau und bestätige mit „Backup übernehmen“. Nach dem lokalen
     Speichern stößt die App den Abgleich an.
     Vorhandene Ergebnisse schützen das zugehörige Serienprogramm.
-  • Für einen vollständigen Austausch unter „Daten Import/Export“ den Bereich
-    „Gemeinsamen Stand wiederherstellen“ öffnen. Zuerst auf allen Geräten die
-    letzten Eingaben abgleichen. Dann die vollständige Backup-Datei wählen,
+  • Für einen vollständigen Austausch unter „Daten Import/Export“ direkt unter
+    „Backup laden“ auf „Gemeinsamen Stand wiederherstellen“ tippen. Zuerst auf
+    allen Geräten die letzten Eingaben abgleichen. Dann die Backup-Datei wählen,
     die Vorschau prüfen und mit dem Wort „ersetzen“ bestätigen. Der Server
     sichert den bisherigen gemeinsamen Stand in demselben Vorgang.
     Unter „Sicherung vor letztem Austausch herunterladen“ lässt sich diese

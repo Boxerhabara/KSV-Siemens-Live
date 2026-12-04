@@ -180,7 +180,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v37"></script>
+<script src="ksv-sync.js?v=team-v38"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1313,8 +1313,11 @@ function planExcel(b){
   const tage=new Map();
   for(const start of planListe(b)){
     const tag=typeof start.datum==="string"?(datumLesen(start.datum)||""):"";
-    if(!tage.has(tag))tage.set(tag,[]);
-    tage.get(tag).push(start);
+    const rohzeit=String(start.zeit??"").trim(),zeit=zeitLesen(rohzeit)||rohzeit;
+    if(!tage.has(tag))tage.set(tag,new Map());
+    const startzeiten=tage.get(tag);
+    if(!startzeiten.has(zeit))startzeiten.set(zeit,[]);
+    startzeiten.get(zeit).push(...(start.staende||[]));
   }
   const sortierteTage=[...tage.keys()].filter(Boolean).sort();
   if(tage.has(""))sortierteTage.push("");
@@ -1326,12 +1329,18 @@ function planExcel(b){
     merges.push(`A${rows.length}:I${rows.length}`);
     heights[rows.length-1]=23;
     rows.push(kopf);
-    let zeile=0;
-    for(const start of tage.get(tag)){
-      for(const stand of start.staende||[]){
-        const person=S.schuetzen[stand.sid],hell=zeile++%2===0;
+    const startzeiten=tage.get(tag);
+    const sortierteZeiten=[...startzeiten.keys()].filter(Boolean).sort();
+    if(startzeiten.has(""))sortierteZeiten.push("");
+    for(const [gruppe,zeit] of sortierteZeiten.entries()){
+      if(gruppe)rows.push([]);
+      rows.push([{v:zeit?"Startzeit "+zeit:"Ohne Uhrzeit",s:6},...kopf.slice(1).map(()=>({v:"",s:6}))]);
+      merges.push(`A${rows.length}:I${rows.length}`);
+      heights[rows.length-1]=20;
+      for(const [zeile,stand] of startzeiten.get(zeit).entries()){
+        const person=S.schuetzen[stand.sid],hell=zeile%2===0;
         const links=hell?6:4,mitte=hell?7:5;
-        rows.push([{v:datum,s:mitte},{v:kurz,s:mitte},{v:start.zeit||"",s:mitte},{v:stand.stand,s:mitte},
+        rows.push([{v:datum,s:mitte},{v:kurz,s:mitte},{v:zeit,s:mitte},{v:stand.stand,s:mitte},
           {v:person?sName(person):"— frei —",s:links},{v:person?KLASSEN[klasseVon(b,person.id)]||"":"",s:links},
           {v:stand.kal||standardKaliber,s:mitte},{v:stand.notiz||"",s:links},{v:person?.email||"",s:links}]);
       }
@@ -3042,7 +3051,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v37";
+const APP_VERSION="team-v38";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

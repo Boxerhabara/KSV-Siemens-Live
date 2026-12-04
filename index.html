@@ -180,7 +180,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v36"></script>
+<script src="ksv-sync.js?v=team-v37"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1306,11 +1306,38 @@ function vZeitplan(b,tn){
 }
 function planSpeichern(b,fn){const cur=S.bewerbe[b.id];const plan=(cur.plan||[]).map(p=>({...p,staende:(p.staende||[]).map(s=>({...s}))}));fn(plan);put("bewerbe",{...cur,plan})}
 function planExcel(b){
-  const R=[[],[{v:"Aufstellung – "+b.name,s:1}],[{v:`${VEREIN.name} · Stand: ${fmtD(today())}`,s:2}],[]],M=["A3:H3"];
-  R.push(["Datum","Tag","Uhrzeit","Stand","Name","Klasse","Kaliber","Notiz"].map(v=>({v,s:3})));
-  let i=0;planListe(b).forEach(p=>(p.staende||[]).forEach(s=>{const sc=S.schuetzen[s.sid];const alt=i++%2===0,L=alt?6:4,C=alt?7:5;
-    R.push([{v:p.datum?fmtD(p.datum):"",s:C},{v:p.datum?wochentag(p.datum):"",s:C},{v:p.zeit||"",s:C},{v:s.stand,s:C},{v:sc?sName(sc):"— frei —",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:s.kal||(kaliberErlaubt(b).length===1?kaliberErlaubt(b)[0]:""),s:C},{v:s.notiz||"",s:L}])}));
-  return xlsxDatei([{name:"Aufstellung",rows:R,merges:M,heights:{0:54,1:24,2:20},cols:[13,7,10,8,30,20,9,26]}]);
+  const rows=[[],[{v:"Aufstellung – "+b.name,s:1}],[{v:`${VEREIN.name} · Stand: ${fmtD(today())}`,s:2}]];
+  const merges=["A3:I3"],heights={0:54,1:24,2:20};
+  const kopf=["Datum","Tag","Uhrzeit","Stand","Name","Klasse","Kaliber","Notiz","E-Mail"].map(v=>({v,s:3}));
+  const kaliber=kaliberErlaubt(b),standardKaliber=kaliber.length===1?kaliber[0]:"";
+  const tage=new Map();
+  for(const start of planListe(b)){
+    const tag=typeof start.datum==="string"?(datumLesen(start.datum)||""):"";
+    if(!tage.has(tag))tage.set(tag,[]);
+    tage.get(tag).push(start);
+  }
+  const sortierteTage=[...tage.keys()].filter(Boolean).sort();
+  if(tage.has(""))sortierteTage.push("");
+  const wochentagLang=new Intl.DateTimeFormat("de-AT",{weekday:"long",timeZone:"UTC"});
+  for(const tag of sortierteTage){
+    const datum=fmtD(tag),kurz=wochentag(tag)||"";
+    const titel=tag?`${wochentagLang.format(new Date(tag+"T12:00:00Z"))}, ${datum}`:"Startzeiten ohne Datum";
+    rows.push([],[{v:titel,s:11}]);
+    merges.push(`A${rows.length}:I${rows.length}`);
+    heights[rows.length-1]=23;
+    rows.push(kopf);
+    let zeile=0;
+    for(const start of tage.get(tag)){
+      for(const stand of start.staende||[]){
+        const person=S.schuetzen[stand.sid],hell=zeile++%2===0;
+        const links=hell?6:4,mitte=hell?7:5;
+        rows.push([{v:datum,s:mitte},{v:kurz,s:mitte},{v:start.zeit||"",s:mitte},{v:stand.stand,s:mitte},
+          {v:person?sName(person):"— frei —",s:links},{v:person?KLASSEN[klasseVon(b,person.id)]||"":"",s:links},
+          {v:stand.kal||standardKaliber,s:mitte},{v:stand.notiz||"",s:links},{v:person?.email||"",s:links}]);
+      }
+    }
+  }
+  return xlsxDatei([{name:"Aufstellung",rows,merges,heights,cols:[13,7,10,8,30,20,9,26,34],quer:true}]);
 }
 function bindZeitplan(b){
   on("planNeu","click",()=>{const pl=planListe(S.bewerbe[b.id]),last=pl[pl.length-1];
@@ -3015,7 +3042,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v36";
+const APP_VERSION="team-v37";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

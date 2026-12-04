@@ -52,7 +52,7 @@ WICHTIG im Betrieb
      Ordner (iCloud Drive oder Google Drive) speichern. Die Datei heißt
      KSV_Backup_Datum_Uhrzeit.json (z. B. KSV_Backup_2026-11-13_19-15.json).
      Ohne Internet am selben Ort: per AirDrop schicken.
-  3. Am anderen Gerät: „Backup laden“ → die neueste Datei
+  3. Am anderen Gerät: „Backup einspielen“ → die neueste Datei
      (jüngstes Datum/Uhrzeit) im gemeinsamen Ordner wählen → es hat jetzt exakt denselben Stand
      (alle Daten dort werden ersetzt; einmal rückgängig machen ist möglich).
   4. Später genauso wieder zurück.
@@ -69,7 +69,7 @@ WICHTIG im Betrieb
     App nach, bevor sie etwas überschreibt.
   - Am iPad/iPhone/Tablet öffnet „Sicherung speichern“ das Teilen-Menü →
     „In Dateien sichern“ → KSV_Datenbank.json.
-  - „Backup laden“ öffnet die Datei mit dem gewählten Passwort. Ältere,
+  - „Backup einspielen“ öffnet die Datei mit dem gewählten Passwort. Ältere,
     unverschlüsselte Sicherungen können weiterhin geladen werden.
 • Das KSV-Symbol NICHT vom Home-Bildschirm löschen, ohne vorher eine
   Sicherung zu machen – damit würden auch die Daten gelöscht.
@@ -123,14 +123,14 @@ Im gemeinsamen Betrieb
     Speichern oder Schließen des Formulars wird er fortgesetzt.
   • Bei unterschiedlichen Änderungen am selben Feld beide Versionen unter
     „Konflikte prüfen“ ansehen und den gewünschten Wert übernehmen.
-  • „Backup laden“ unter „Daten Import/Export“ ergänzt die gemeinsame
+  • „Backup einspielen“ unter „Daten Import/Export“ ergänzt die gemeinsame
     Datenbank. Bei unterschiedlichen Versionen eines Eintrags kannst du den
     aktuellen Eintrag behalten oder den Eintrag aus der Datei übernehmen.
     Prüfe die Vorschau und bestätige mit „Backup übernehmen“. Nach dem lokalen
     Speichern stößt die App den Abgleich an.
     Vorhandene Ergebnisse schützen das zugehörige Serienprogramm.
   • Für einen vollständigen Austausch unter „Daten Import/Export“ direkt unter
-    „Backup laden“ auf „Gemeinsamen Stand wiederherstellen“ tippen. Zuerst auf
+    „Backup einspielen“ auf „Gemeinsamen Stand wiederherstellen“ tippen. Zuerst auf
     allen Geräten die letzten Eingaben abgleichen. Dann die Backup-Datei wählen,
     die Vorschau prüfen und mit dem Wort „ersetzen“ bestätigen. Der Server
     sichert den bisherigen gemeinsamen Stand in demselben Vorgang.

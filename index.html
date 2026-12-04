@@ -180,7 +180,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v38"></script>
+<script src="ksv-sync.js?v=team-v41"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1035,11 +1035,20 @@ function vErfassung(b){
 }
 function komplett(b,r){const n=(b.serien||[]).length;return Array.isArray(r.serien)&&r.serien.length>=n&&r.serien.slice(0,n).every(v=>v!=null&&v!=="")}
 function summe(r){return Math.round((r.serien||[]).reduce((a,v)=>a+(v==null||v===""?0:Number(v)),0)*10)/10}
+function standFrei(r){
+  return !!r.dg&&!r.sid&&!(r.serien||[]).some(v=>v!=null&&v!=="")&&
+    !(r.schuss||[]).some(Boolean)&&!(r.xs||[]).some(v=>Number(v));
+}
+function freieStaendeHinweis(anzahl){
+  return anzahl===1?"1 Stand war nicht besetzt.":`${anzahl} Stände waren nicht besetzt.`;
+}
 function durchgaenge(b){
   const g={};Object.values(S.ergebnisse).forEach(r=>{if(r.bewerbId===b.id&&r.dg)(g[r.dg]=g[r.dg]||[]).push(r)});
   return Object.entries(g).map(([id,rows])=>{rows.sort((x,y)=>(Number(x.stand)||999)-(Number(y.stand)||999));
     const start=rows.map(r=>r.erstellt||"").sort()[0]||"";
-    return {id,rows,start,datum:rows[0].datum,fertig:rows.every(r=>komplett(b,r))}})
+    const belegte=rows.filter(r=>!standFrei(r));
+    return {id,rows,belegte,frei:rows.length-belegte.length,start,datum:rows[0].datum,
+      fertig:belegte.length>0&&belegte.every(r=>r.sid&&S.schuetzen[r.sid]&&komplett(b,r))}})
     .sort((x,y)=>x.start.localeCompare(y.start)).map((d,i)=>({...d,nr:i+1})).reverse(); // Nr. fortlaufend nach Startzeit
 }
 function dgTitel(b,nr){return `Durchgang ${nr} – ${esc(b.name)}`}
@@ -1049,7 +1058,7 @@ function durchgangAnzahl(b,nurFertig=false){
 }
 function dgNr(b,id){const d=durchgaenge(b).find(x=>x.id===id);return d?d.nr:null
 }
-function naechsteSerie(b,rows){const n=(b.serien||[]).length;for(let i=0;i<n;i++)if(rows.some(r=>r.serien[i]==null||r.serien[i]===""))return i;return n-1}
+function naechsteSerie(b,belegte){const n=(b.serien||[]).length;if(!belegte.length)return 0;for(let i=0;i<n;i++)if(belegte.some(r=>r.serien?.[i]==null||r.serien[i]===""))return i;return n-1}
 function uhr(iso){try{return new Date(iso).toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
 const STANDARD_STAENDE=["16","17","18","19","20"];
 function standWahl(b){ // Auswahl der Stände für den nächsten Durchgang (je Bewerb gemerkt)
@@ -1082,19 +1091,24 @@ function vDurchgang(b){
     <div class="row" style="margin-top:12px"><div><label>Datum${b.start||b.ende?` <span class="muted">(${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"})</span>`:""}</label><input type="date" id="dgDatum" ${b.start?`min="${esc(b.start)}"`:""} ${b.ende?`max="${esc(b.ende)}"`:""} value="${esc((()=>{let d=today();if(b.start&&d<b.start)d=b.start;if(b.ende&&d>b.ende)d=b.ende;return d})())}"></div>
     <div style="flex:0 0 auto"><button class="b" id="dgStart">Durchgang starten</button></div></div>
     <p class="small muted">Die Namen ordnest du im Durchgang direkt je Stand zu – jederzeit, auch erst nach der letzten Serie.</p></div>
-    ${offen.length?`<div class="card"><h3 style="margin-top:0">Laufende Durchgänge</h3>${offen.map(d=>`<div class="flex" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${d.rows.map(r=>`Stand ${esc(r.stand||"?")}: ${r.sid&&S.schuetzen[r.sid]?`<u>${esc(sName(S.schuetzen[r.sid]))}</u>`:"<i>ohne Namen</i>"}`).join(" · ")}
-      <div class="small muted">nächste: ${esc((b.serien[naechsteSerie(b,d.rows)]||{}).label||"")} (Serie ${naechsteSerie(b,d.rows)+1} von ${b.serien.length})</div></div><button class="b sm" data-dgopen="${esc(d.id)}">Fortsetzen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`).join("")}</div>`:""}
-    ${fertig.length?`<div class="card"><h3 style="margin-top:0">Abgeschlossene Durchgänge (${fertig.length})</h3>${fertig.map(d=>`<div class="flex" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="sp small"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${d.rows.map(r=>`${esc(r.stand)}: ${r.sid&&S.schuetzen[r.sid]?`<u>${esc(sName(S.schuetzen[r.sid]))}</u>`:"<i>ohne Namen</i>"} <b>${num(summe(r))}</b>`).join(" · ")}</div><button class="b g sm" data-dgopen="${esc(d.id)}">Öffnen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`).join("")}</div>`:""}`;
+    ${offen.length?`<div class="card"><h3 style="margin-top:0">Laufende Durchgänge</h3>${offen.map(d=>{
+      const si=naechsteSerie(b,d.belegte);
+      const namen=d.belegte.map(r=>`Stand ${esc(r.stand||"?")}: ${r.sid&&S.schuetzen[r.sid]?`<u>${esc(sName(S.schuetzen[r.sid]))}</u>`:"<i>ohne Namen</i>"}`).join(" · ");
+      return `<div class="flex" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)}${namen?" – "+namen:""}
+      <div class="small muted">nächste: ${esc(b.serien[si]?.label||"")} (Serie ${si+1} von ${b.serien.length})</div></div><button class="b sm" data-dgopen="${esc(d.id)}">Fortsetzen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`;
+    }).join("")}</div>`:""}
+    ${fertig.length?`<div class="card"><h3 style="margin-top:0">Abgeschlossene Durchgänge (${fertig.length})</h3>${fertig.map(d=>`<div class="flex" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="sp small"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${d.belegte.map(r=>`${esc(r.stand)}: <u>${esc(sName(S.schuetzen[r.sid]))}</u> <b>${num(summe(r))}</b>`).join(" · ")}${d.frei?`<div class="small muted">${freieStaendeHinweis(d.frei)}</div>`:""}</div><button class="b g sm" data-dgopen="${esc(d.id)}">Öffnen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`).join("")}</div>`:""}`;
   }
   const n=b.serien.length;
-  let si=UI.dgSerie;if(si==null||si<0||si>=n)si=naechsteSerie(b,dg.rows);
+  let si=UI.dgSerie;if(si==null||si<0||si>=n)si=naechsteSerie(b,dg.belegte);
   UI.dgAktiv=si;
   const serie=b.serien[si],schuss=Number(serie.schuss)||5;
   const minRing=Math.min(0,Number(serie.minRing)||0),maxRing=Number(serie.maxRing)||10;
   return `<div class="card">
-  <div class="flex"><button class="b g" id="dgBack" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Übersicht</button><h3 class="sp" style="margin:0">${dgTitel(b,dg.nr)} <span class="muted small" style="font-weight:400">· ${fmtD(dg.datum)}</span></h3>${dg.fertig?'<span class="pill">vollständig ✓</span>':'<span class="pill w">läuft</span>'}</div>
+  <div class="flex"><button class="b g" id="dgBack" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Übersicht</button><h3 class="sp" style="margin:0">${dgTitel(b,dg.nr)} <span class="muted small" style="font-weight:400">· ${fmtD(dg.datum)}</span></h3>${dg.fertig?'<span class="pill">Abgeschlossen ✓</span>':'<span class="pill w">läuft</span>'}</div>
+  ${dg.fertig&&dg.frei?`<p class="small muted">${freieStaendeHinweis(dg.frei)}</p>`:""}
   <label style="margin-top:12px">Serie wählen</label>
-  <div class="chips">${b.serien.map((s,i)=>{const done=dg.rows.every(r=>r.serien[i]!=null&&r.serien[i]!=="");return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
+  <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>r.serien?.[i]!=null&&r.serien[i]!=="");return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
   <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · je Schuss ${minRing<0?`${num(minRing)} bis ${num(maxRing)} Punkte`:`max. ${num(maxRing)} Ringe`}</span></div>
   <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th><th></th></tr></thead><tbody>
   ${dg.rows.map((r,ix)=>{const vorher=r.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(r.xs||[])[i])).join(" ");
@@ -1108,7 +1122,7 @@ function vDurchgang(b){
       <button class="b d" data-rowx="${esc(r.id)}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:28px;font-weight:700">F</button>
       </div>
       ${r.serien[si]!=null&&r.serien[si]!==""&&!(r.schuss||[])[si]?`<div class="small muted">gespeichert: ${serAnzeige(r.serien[si],(r.xs||[])[si])} (ohne Einzelschüsse)</div>`:""}</td>
-    <td class="n"><b id="dgsum_${esc(r.id)}">${num(summe(r))}</b><div class="small" style="color:var(--acc)" id="dgx_${esc(r.id)}">${xSumme(r)?xSumme(r)+"x":""}</div></td>
+    <td class="n"><b id="dgsum_${esc(r.id)}">${standFrei(r)?"–":num(summe(r))}</b><div class="small" style="color:var(--acc)" id="dgx_${esc(r.id)}">${xSumme(r)?xSumme(r)+"x":""}</div></td>
     <td class="n">${r.serien.every(v=>v==null||v==="")?`<button class="b d sm" data-dgdel="${esc(r.id)}" title="Stand aus dem Durchgang entfernen" style="min-width:32px;padding:8px 8px">×</button>`:""}</td></tr>`}).join("")}
   </tbody></table></div>
   <div id="dgWarn"></div><div id="dgWarnName"></div>
@@ -1153,7 +1167,7 @@ function vKomplett(b){
   ${sid&&vorh.length?`<div class="card"><h3 style="margin-top:0">Durchgänge von ${esc(sName(S.schuetzen[sid]))}</h3>${tblAntritte(b,vorh)}</div>`:""}`;
 }
 
-function ohneNamen(b){return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!(r.sid&&S.schuetzen[r.sid]))}
+function ohneNamen(b){return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!standFrei(r)&&!(r.sid&&S.schuetzen[r.sid]))}
 function namensZellen(b,r,mitAktionsspalte=false){
   const person=r.sid&&S.schuetzen[r.sid];
   let inhalt,aendern="";
@@ -1210,7 +1224,7 @@ function tblAntritte(b,list,mitNamensaktion=false){
 }
 
 function vAntritte(b){
-  const list=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id);
+  const list=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!standFrei(r));
   if(!list.length)return `<div class="card info">Noch keine Durchgänge.</div>`;
   return `<div class="card">${tblAntritte(b,list,true)}</div><div class="right"><button class="b" id="xlsxAntritte">📊 Durchgänge als Excel</button><button class="b g" id="csvAntritte">Durchgänge als CSV</button></div>`;
 }
@@ -1221,9 +1235,18 @@ function excelDurchgaenge(b){
   const nc=kopf.length,R=[[{v:"Durchgänge – "+b.name,s:1}],[{v:`${dgs.length} Durchgänge · ${dgs.filter(d=>d.fertig).length} abgeschlossen · Stand ${fmtD(today())}`,s:2}],[]],M=[`A2:${colName(nc-1)}2`];
   R.push(kopf.map(v=>({v,s:3})));
   if(!dgs.length)R.push([{v:"Noch keine Durchgänge",s:4}]);
-  let i=0;dgs.forEach(d=>{d.rows.forEach(r=>{const alt=(d.nr%2)===1,C=alt?7:5,L=alt?6:4,sc=S.schuetzen[r.sid];
-    R.push([{v:d.nr,s:C},{v:r.datum?fmtD(r.datum):"",s:C},{v:zeit(d.start),s:C},{v:d.fertig?"abgeschlossen":"läuft",s:C},{v:r.stand||"",s:C},{v:sc?sName(sc):"— frei —",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:r.kal||"",s:C},
-      ...Array.from({length:n},(_,k)=>{const v=(r.serien||[])[k];return {v:v==null||v===""?"":Number(v),s:C}}),{v:summe(r),s:C},{v:xSumme(r)||"",s:C},{v:r.notiz||"",s:L}]);i++})});
+  dgs.forEach(d=>{const alt=(d.nr%2)===1,C=alt?7:5,L=alt?6:4;
+    const kopfzeile=r=>[{v:d.nr,s:C},{v:fmtD(r.datum),s:C},{v:zeit(d.start),s:C},{v:d.fertig?"abgeschlossen":"läuft",s:C}];
+    d.belegte.forEach(r=>{const sc=S.schuetzen[r.sid];
+      R.push([...kopfzeile(r),{v:r.stand||"",s:C},{v:sc?sName(sc):"(ohne Namen)",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:r.kal||"",s:C},
+        ...Array.from({length:n},(_,k)=>{const v=(r.serien||[])[k];return {v:v==null||v===""?"":Number(v),s:C}}),{v:summe(r),s:C},{v:xSumme(r)||"",s:C},{v:r.notiz||"",s:L}]);
+    });
+    if(d.frei){
+      const hinweis=[...kopfzeile(d),{v:freieStaendeHinweis(d.frei),s:10}];
+      R.push(hinweis);
+      M.push(`E${R.length}:${colName(nc-1)}${R.length}`);
+    }
+  });
   R.push([]);R.push([{v:"DG = Durchgang (nach Startzeit nummeriert) · X = Innenzehner · leer = noch nicht erfasst",s:10}]);
   const sh={name:"Durchgänge",rows:R,merges:M,heights:{0:24,1:20},cols:[5,11,8,13,7,26,16,8,...ser.map(()=>8),8,5,22],quer:true};
   sh.rows=[[],[],[],[],...sh.rows];sh.merges=sh.merges.map(m=>m.replace(/([A-Z]+)(\d+)/g,(_,c,x)=>c+(Number(x)+4)));const nh={};Object.entries(sh.heights).forEach(([k,v])=>nh[Number(k)+4]=v);sh.heights=nh;
@@ -1269,7 +1292,7 @@ function kalenderWahl(b,wert,ok){
 function planListe(b){return [...(b.plan||[])].sort((x,y)=>((x.datum||"")+(x.zeit||"")).localeCompare((y.datum||"")+(y.zeit||"")))}
 function wochentag(d){try{return ["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(d+"T12:00").getDay()]}catch(e){return ""}}
 function vZeitplan(b,tn){
-  const plan=planListe(b),dgs=new Set(durchgaenge(b).map(d=>d.id));
+  const plan=planListe(b),dgs=new Map(durchgaenge(b).map(d=>[d.id,d]));
   const eingeteilt=new Set();plan.forEach(p=>(p.staende||[]).forEach(s=>s.sid&&eingeteilt.add(s.sid)));
   const offen=tn.filter(x=>!eingeteilt.has(x.s.id));
   const wo=sid=>plan.filter(p=>(p.staende||[]).some(s=>s.sid===sid)).map(p=>`${p.datum?fmtD(p.datum).slice(0,6):""} ${p.zeit||""}`.trim());
@@ -1277,7 +1300,7 @@ function vZeitplan(b,tn){
     ${plan.length?`<button class="b g" id="planXlsx">📊 Als Excel</button>`:""}<button class="b" id="planNeu">+ Startzeit hinzufügen</button></div>
     <p class="small muted">Plane, wer wann auf welchem Stand schießt. Mit „▶ Durchgang starten“ wird daraus direkt ein Durchgang in der Trefferaufnahme – mit allen Namen schon eingetragen.</p>
   ${tn.length?`<p class="small" style="margin:6px 0">Eingeteilt: <b>${tn.length-offen.length}</b> von ${tn.length} gemeldeten Teilnehmern${offen.length?` · <span style="color:var(--warn)">noch nicht eingeteilt:</span> ${offen.map(x=>esc(sName(x.s))).join(", ")}`:" ✓"}</p>`:`<p class="small muted">Melde zuerst unter <a href="#" data-tnsub="teilnehmer">„Teilnehmer“</a> Personen an.</p>`}
-  ${plan.map((p,pi)=>{const gestartet=p.dg&&dgs.has(p.dg);const belegt=(p.staende||[]).filter(s=>s.sid).length;
+  ${plan.map((p,pi)=>{const dg=dgs.get(p.dg),gestartet=!!dg;const belegt=(p.staende||[]).filter(s=>s.sid).length;
     return `<div class="planslot${gestartet?" planlauf":""}${planAusserhalb(b,p.datum)?" planwarn":""}">
     <div class="flex" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
       <div><label>Startzeit ${pi+1}</label><div class="flex" style="gap:6px;align-items:center">
@@ -1286,8 +1309,8 @@ function vZeitplan(b,tn){
         <input type="text" class="planzeit" data-planzeit="${esc(p.id)}" value="${esc(p.zeit||"")}" placeholder="hh:mm" maxlength="5" autocomplete="off" style="width:96px">
         <span class="pickwrap" title="Uhrzeit aus der Liste wählen"><span class="pickbtn">🕒 ▾</span><select class="pickover" data-planzeitwahl="${esc(p.id)}" aria-label="Uhrzeit aus der Liste wählen"><option value="">Uhrzeit wählen</option>${(()=>{const z=[];for(let m=9*60;m<=19*60;m+=15){const v=`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;z.push(`<option ${v===p.zeit?"selected":""}>${v}</option>`)}return z.join("")})()}</select></span></div>
 </div>
-      <div class="small muted sp" style="padding-bottom:10px">${p.datum?wochentag(p.datum)+", ":""}${belegt} von ${(p.staende||[]).length} Ständen belegt</div>
-      ${gestartet?`<button class="b g" data-planoeffnen="${esc(p.dg)}">✓ Durchgang läuft – öffnen</button>`:`<button class="b" data-planstart="${esc(p.id)}" ${belegt?"":"disabled"}>▶ Durchgang starten</button>`}
+      <div class="small muted sp" style="padding-bottom:10px">${p.datum?wochentag(p.datum)+", ":""}${dg?.fertig&&dg.frei?freieStaendeHinweis(dg.frei):`${belegt} von ${(p.staende||[]).length} Ständen belegt`}</div>
+      ${gestartet?`<button class="b g" data-planoeffnen="${esc(p.dg)}">${dg.fertig?"✓ Durchgang abgeschlossen – öffnen":"Durchgang läuft – öffnen"}</button>`:`<button class="b" data-planstart="${esc(p.id)}" ${belegt?"":"disabled"}>▶ Durchgang starten</button>`}
       <button class="b d sm" data-plandel="${esc(p.id)}" title="Startzeit löschen">🗑</button>
     </div>
     ${planAusserhalb(b,p.datum)?`<div class="small" style="color:#c25e00;margin-top:6px">⚠ Datum liegt außerhalb des Bewerbszeitraums (${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"})</div>`:""}
@@ -1407,8 +1430,7 @@ function bindZeitplan(b){
       }finally{batch=vorher}
       saveLocal();oeffnen(dgid);toast("Durchgang gestartet – Namen sind schon eingetragen.")
     };
-    const frei=p.staende.filter(s=>!s.sid).length;
-    if(frei)bestaetigen(`${frei} Stand/Stände dieser Startzeit sind noch frei. Trotzdem starten? (Freie Stände kannst du in der Trefferaufnahme noch belegen oder entfernen.)`,go,"Ja, starten");else go()});
+    go()});
   on("planXlsx","click",()=>{try{anbieten(`KSV_Aufstellung_${(b.name||"Bewerb").replace(/[^\wäöüÄÖÜß-]+/g,"_")}.xlsx`,planExcel(S.bewerbe[b.id]),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(x){console.error(x);toast("Excel-Export fehlgeschlagen.")}});
 }
 function vTeilnehmer(b){
@@ -1774,7 +1796,7 @@ function teamBackupReview(data,fileName,synced){
   function draw(){
     const n=plan.additions,items=plan.conflicts,item=items[selected];
     const decided=items.filter((_,index)=>choices[index]).length;
-    modal(`<h3 style="margin-top:0">Backup laden</h3>
+    modal(`<h3 style="margin-top:0">Backup einspielen</h3>
       <p class="small">${esc(fileName)}</p>
       <p>Neu in der Datenbank: <b>${n.bewerbe} Bewerbe · ${n.schuetzen} Personen · ${n.teilnehmer} Meldungen · ${n.ergebnisse} Ergebnisse</b></p>
       ${synced?"":'<p class="small muted">Die Vorschau verwendet den zuletzt geladenen Stand. Der nächste Abgleich prüft Änderungen von anderen Geräten.</p>'}
@@ -1843,12 +1865,12 @@ function vDaten(){
     <div style="margin-top:6px"><button class="b g sm" id="dateiNeu">${DATEI.meta&&DATEI.meta.name?"Andere Datei / anderen Ort wählen":"Speicherort wählen"}</button>${DATEI.meta&&DATEI.meta.name?' <button class="b g sm" id="dateiTrennen">Verbindung lösen</button>':""}</div></div>`
     :`<p class="small muted">„💾 Speichern“ oben sichert die verschlüsselte Datei <b>KSV_Datenbank.json</b> über das Teilen-Menü.</p>`}
   <h3>${TEAM.data?"Dateisicherung":"💾 Backup – Daten zwischen PC und iPad mitnehmen"}</h3>
-  ${TEAM.data?'<p class="small muted">„Backup laden“ ergänzt die gemeinsame Datenbank. Bei unterschiedlichen Versionen desselben Eintrags entscheidest du, welche übernommen wird.</p>':`<p class="small" style="margin-top:-4px"><b>So geht’s:</b> Am Gerät, an dem du gerade fertig bist, <b>„Backup erstellen“</b> → im gemeinsamen Ordner (iCloud Drive / Google Drive) speichern. Am anderen Gerät <b>„Backup laden“</b> → dieselbe Datei wählen. Ohne Internet am selben Ort: per AirDrop schicken.</p>`}
+  ${TEAM.data?'<p class="small muted">„Backup einspielen“ ergänzt die gemeinsame Datenbank. Bei unterschiedlichen Versionen desselben Eintrags entscheidest du, welche übernommen wird.</p>':`<p class="small" style="margin-top:-4px"><b>So geht’s:</b> Am Gerät, an dem du gerade fertig bist, <b>„Backup erstellen“</b> → im gemeinsamen Ordner (iCloud Drive / Google Drive) speichern. Am anderen Gerät <b>„Backup einspielen“</b> → dieselbe Datei wählen. Ohne Internet am selben Ort: per AirDrop schicken.</p>`}
   <p class="small muted">Für neue Sicherungen brauchst du ein Passwort. Heb es für das spätere Laden auf. Ältere Sicherungen lassen sich weiterhin öffnen.</p>
   <div class="row"><div style="flex:0 1 260px"><label>Name dieses Geräts (erscheint im Dateinamen)</label><input id="geraetName" value="${esc(geraetName())}" placeholder="z. B. iPad Roman"></div></div>
   ${(()=>{try{const l=JSON.parse(localStorage.getItem("ksv_letztes_backup")||"null");return l?`<p class="small">Zuletzt geladenes Backup: <b>${l.von?"„"+esc(l.von)+"“, ":""}${l.datei?new Date(l.datei).toLocaleString("de-AT"):""}</b> (geladen am ${new Date(l.zeit).toLocaleString("de-AT")})</p>`:""}catch(e){return ""}})()}
-  <div class="flex" style="margin-top:8px;gap:10px;flex-wrap:wrap"><button class="b" id="expJson" style="font-size:17px;padding:12px 22px">⬆ Backup erstellen</button><button class="b g sm" id="expJsonDatum" title="Zusätzliche Archiv-Kopie mit Datum und Uhrzeit im Dateinamen" style="align-self:center">Archiv-Kopie mit Datum</button>
-  <button class="b g" id="backupBtn" style="font-size:17px;padding:12px 22px">⬇ Backup laden</button><input type="file" id="backupFile" accept=".json,application/json" style="display:none"></div>
+  <div class="flex" style="margin-top:8px;gap:10px;flex-wrap:wrap"><button class="b" id="expJson" style="font-size:17px;padding:12px 22px">⬆ Backup erstellen</button><button class="b g sm" id="expJsonDatum" title="Zusätzliche Archiv-Kopie mit Datum und Uhrzeit im Dateinamen" style="align-self:center">Verschlüsselte Sicherung speichern</button>
+  <button class="b g" id="backupBtn" style="font-size:17px;padding:12px 22px">⬇ Backup einspielen</button><input type="file" id="backupFile" accept=".json,application/json" style="display:none"></div>
   <div class="flex" style="margin-top:14px">
     <button type="button" class="b g" id="teamRestoreBtn">Gemeinsamen Stand wiederherstellen</button>
     ${TEAM.data?'<button type="button" class="b g" id="teamRestoreBackup">Sicherung vor letztem Austausch herunterladen</button>':""}
@@ -1858,10 +1880,10 @@ function vDaten(){
     :"Für die gemeinsame Wiederherstellung bitte online anmelden."}</p>
   <input type="file" id="teamRestoreFile" accept=".json,application/json" hidden>
   ${TEAM.data?"":`
-  <p class="small muted" style="margin-top:6px">„Backup laden“ <b>ersetzt alle Daten auf diesem Gerät</b> durch den Stand aus der Datei. Vorher kommt eine Abfrage, und das Laden kann danach einmal rückgängig gemacht werden.</p>
-  ${(()=>{try{const v=VOR_BACKUP;return v?`<div class="info small">Vor dem letzten „Backup laden“ (${new Date(v.zeit).toLocaleString("de-AT")}) wurde der alte Stand dieses Geräts aufgehoben. <button class="b g sm" id="backupUndo">↶ Rückgängig machen</button></div>`:""}catch(e){return ""}})()}
+  <p class="small muted" style="margin-top:6px">„Backup einspielen“ <b>ersetzt alle Daten auf diesem Gerät</b> durch den Stand aus der Datei. Die App fragt vorher nach. Danach kannst du den Vorgang einmal rückgängig machen.</p>
+  ${(()=>{try{const v=VOR_BACKUP;return v?`<div class="info small">Vor dem Einspielen des letzten Backups (${new Date(v.zeit).toLocaleString("de-AT")}) wurde der alte Stand dieses Geräts aufgehoben. <button class="b g sm" id="backupUndo">↶ Rückgängig machen</button></div>`:""}catch(e){return ""}})()}
   <details style="margin-top:14px"><summary class="small" style="cursor:pointer"><b>Erweitert:</b> Zusammenführen statt ersetzen (nur wenn auf zwei Geräten gleichzeitig gearbeitet wurde)</summary>
-  <p class="small muted">Beim Zusammenführen wird nichts ersetzt: Neues kommt dazu, bei Änderungen gewinnt der neuere Stand, Gelöschtes wird auch hier gelöscht. Eine ältere Datei bringt deshalb meist nichts – dafür „Backup laden“ verwenden.</p>
+  <p class="small muted">Beim Zusammenführen wird nichts ersetzt: Neues kommt dazu, bei Änderungen gewinnt der neuere Stand, Gelöschtes wird auch hier gelöscht. Eine ältere Datei bringt deshalb meist nichts – dafür „Backup einspielen“ verwenden.</p>
   <div style="margin-top:8px"><label>⬇ Datei zusammenführen</label><input type="file" id="impFile" style="max-width:360px"></div>
   <div style="margin-top:8px"><button class="b g sm" id="cpJson">Verschlüsselte Sicherung kopieren</button></div></details>`}
   <h3>Personen per CSV importieren</h3>
@@ -2600,7 +2622,7 @@ function bind(){
     on("xlsxListe","click",()=>{try{const blob=excelListe(b);anbieten(dateiname(b)+"_Ergebnisliste.xlsx",blob,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
     on("xlsxAntritte","click",()=>{try{anbieten(dateiname(b)+"_Durchgaenge.xlsx",excelDurchgaenge(b),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
   on("csvAntritte","click",()=>{const l=[["Datum","Durchgang","Stand","Nachname","Vorname","Verein","Klasse","Gesamt","X",...(b.serien||[]).map(s=>s.label),"Notiz"].map(csvCell).join(";")];
-      Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id).sort((x,y)=>(x.datum||"").localeCompare(y.datum||"")).forEach(r=>{const s=S.schuetzen[r.sid]||{};
+      Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!standFrei(r)).sort((x,y)=>(x.datum||"").localeCompare(y.datum||"")).forEach(r=>{const s=S.schuetzen[r.sid]||{};
       l.push([fmtD(r.datum),r.dg?dgNr(b,r.dg)||"":"",r.stand||"",s.nachname,s.vorname,s.verein,r.sid?KLASSEN[klasseVon(b,r.sid)]:"(ohne Namen)",num(summe(r)),xSumme(r),...r.serien.map((v,i)=>serText(v,(r.xs||[])[i])),r.notiz].map(csvCell).join(";"))});
       anbieten(dateiname(b)+"_Durchgaenge.csv","﻿"+l.join("\r\n"),"text/csv")});
     // Teilnehmer
@@ -2690,7 +2712,7 @@ function bind(){
     const dgUpdate=()=>{const msgs=[];
       [...new Set(shots.map(i=>i.dataset.rid))].forEach(rid=>{const r=S.ergebnisse[rid];if(!r)return;const st=rowState(rid);
         const ser=[...r.serien],xs=[...(r.xs||[])];if(st.f){ser[UI.dgAktiv]=st.v;xs[UI.dgAktiv]=st.x}
-        const s=$("#dgsum_"+rid);if(s)s.textContent=num(summe({serien:ser}));const sx=$("#dgx_"+rid);if(sx){const t=xSumme({xs});sx.textContent=t?t+"x":""}
+        const s=$("#dgsum_"+rid);if(s)s.textContent=!st.f&&standFrei(r)?"–":num(summe({serien:ser}));const sx=$("#dgx_"+rid);if(sx){const t=xSumme({xs});sx.textContent=t?t+"x":""}
         st.warn.forEach(w=>msgs.push(`Stand ${esc(r.stand||"?")}, Schuss ${w.k+1}: ${esc(w.msg)} – höchstens ${Number(b.serien[UI.dgAktiv].maxRing)||10} Ringe pro Schuss möglich.`))});
       const box=$("#dgWarn");if(box)box.innerHTML=msgs.length?`<div class="notice"><b>⚠ Bitte prüfen:</b><br>${msgs.join("<br>")}</div>`:"";return msgs.length};
     const weiter=i=>{const ix=shots.indexOf(i);if(shots[ix+1])shots[ix+1].focus()}; // Enter: nächstes Feld (kein automatisches Speichern)
@@ -2732,35 +2754,44 @@ function bind(){
     });
     if(padAn()&&shots.length&&document.getElementById("zblock")){markiere();document.body.classList.add("mitpad")}
     if(shots.length)dgUpdate();
-    on("dgSave","click",()=>{
+    on("dgSave","click",async()=>{
       if(dgUpdate()){toast("⚠ Werte über 10 bzw. ungültige Werte – bitte korrigieren.");const f=shots.find(i=>i.classList.contains("bad"));f&&f.focus();return}
-      const si=UI.dgAktiv,n=b.serien.length;
+      const si=UI.dgAktiv,n=b.serien.length,dgid=UI.dg;
       const rids=[...new Set(shots.map(i=>i.dataset.rid))];
-      const halb=rids.map(rid=>({r:S.ergebnisse[rid],st:rowState(rid)})).filter(o=>o.r&&o.st.f>0&&o.st.f<o.st.n);
-      { // Kaliber (GK/KK) muss vor jedem Speichern gewählt sein
-        const ohneKal=rids.map(rid=>S.ergebnisse[rid]).filter(r=>r&&r.kal!=="GK"&&r.kal!=="KK");
+      const belegte=rids.map(rid=>({r:S.ergebnisse[rid],st:rowState(rid)})).filter(({r,st})=>r&&(!standFrei(r)||st.f>0));
+      if(!belegte.length){toast("Dieser Durchgang hat noch keinen belegten Stand.");return}
+      const halb=belegte.filter(({st})=>st.f>0&&st.f<st.n);
+      { // Kaliber für belegte Stände vor dem Speichern prüfen.
+        const ohneKal=belegte.map(({r})=>r).filter(r=>r.kal!=="GK"&&r.kal!=="KK");
         if(ohneKal.length){const box=$("#dgWarnName");if(box)box.innerHTML=`<div class="notice"><b>⚠ Kaliber fehlt – Serie wurde nicht gespeichert:</b><br>${ohneKal.map(r=>`Stand ${esc(r.stand||"?")}${r.sid&&S.schuetzen[r.sid]?" ("+esc(sName(S.schuetzen[r.sid]))+")":""}: bitte <b>GK</b> oder <b>KK</b> ankreuzen.`).join("<br>")}</div>`;
-          toast("⚠ Nicht gespeichert – bitte bei jedem Stand GK oder KK auswählen.");const c=document.querySelector(`[data-kal][data-rid="${ohneKal[0].id}"]`);if(c)c.closest("label").scrollIntoView({block:"center"});return}
+          toast("⚠ Nicht gespeichert – bitte bei jedem belegten Stand GK oder KK auswählen.");const c=document.querySelector(`[data-kal][data-rid="${ohneKal[0].id}"]`);if(c)c.closest("label").scrollIntoView({block:"center"});return}
       }
-      if(si===n-1){ // letzte Serie: nur speichern, wenn jeder Stand einen Namen hat
-        const ohne=rids.map(rid=>S.ergebnisse[rid]).filter(r=>r&&!(r.sid&&S.schuetzen[r.sid]));
+      if(si===n-1){ // Vor dem Abschluss die Namen der belegten Stände prüfen.
+        const ohne=belegte.map(({r})=>r).filter(r=>!(r.sid&&S.schuetzen[r.sid]));
         if(ohne.length){const box=$("#dgWarnName");if(box)box.innerHTML=`<div class="notice"><b>⚠ Namen fehlen – Serie wurde nicht gespeichert:</b><br>${ohne.map(r=>`Stand ${esc(r.stand||"?")}: noch kein Name zugeordnet.`).join("<br>")}<br>Bitte zuerst die Namen zuordnen und dann „Serie ${si+1} speichern“ tippen.</div>`;
-          toast("⚠ Nicht gespeichert – bitte zuerst allen Ständen einen Namen zuordnen.");const s=document.querySelector(`[data-assign="${ohne[0].id}"]`);if(s){s.focus();s.scrollIntoView({block:"center"})}return}
+          toast("⚠ Nicht gespeichert – bitte zuerst den belegten Ständen Namen zuordnen.");const s=document.querySelector(`[data-assign="${ohne[0].id}"]`);if(s){s.focus();s.scrollIntoView({block:"center"})}return}
       }
       if(halb.length){const box=$("#dgWarn");if(box)box.innerHTML=`<div class="notice"><b>⚠ Unvollständig:</b><br>${halb.map(o=>`Stand ${esc(o.r.stand||"?")}: ${o.st.f} von ${o.st.n} Schüssen eingetragen (Fehlschuss = 0).`).join("<br>")}</div>`;
         toast("⚠ Nicht alle Schüsse eingetragen.");const f=shots.find(i=>i.dataset.rid===halb[0].r.id&&i.value==="");f&&f.focus();return}
-      clearDirty();let leer=0;
-      rids.forEach(rid=>{const r=S.ergebnisse[rid];if(!r)return;const st=rowState(rid);
+      clearDirty();let offen=0;
+      const aenderungen=[];
+      for(const {r,st} of belegte){
         const ser=[...(r.serien||[])];while(ser.length<n)ser.push(null);const xs=[...(r.xs||[])];while(xs.length<n)xs.push(0);const sch=[...(r.schuss||[])];while(sch.length<n)sch.push("");
         let v,x,txt;
-        if(st.f===0){if(sch[si]){v=null;x=0;txt=""}else{if(ser[si]==null||ser[si]==="")leer++;return}}
+        if(st.f===0){if(sch[si]){v=null;x=0;txt=""}else{if(ser[si]==null||ser[si]==="")offen++;continue}}
         else{v=st.v;x=st.x;txt=st.vals.join(",")}
-        if(v==null)leer++;
-        if(ser[si]===v&&(xs[si]||0)===x&&sch[si]===txt)return;
-        ser[si]=v;xs[si]=x;sch[si]=txt;const o={...r,serien:ser,xs,schuss:sch};o.total=summe(o);put("ergebnisse",o)});
-      const dg=durchgaenge(S.bewerbe[b.id]).find(d=>d.id===UI.dg);
-      if(dg&&dg.fertig){toast("Durchgang "+dg.nr+" – "+b.name+" vollständig – alle Ergebnisse sind in der Wertung.");UI.dg=null;UI.dgSerie=null;render();window.scrollTo(0,0);return}
-      else{toast(`${b.serien[si].label} gespeichert${leer?` – ${leer} Stand/Stände leer gelassen`:""}.`);UI.dgSerie=si<n-1?si+1:null}
+        if(v==null)offen++;
+        if(ser[si]===v&&(xs[si]||0)===x&&sch[si]===txt)continue;
+        ser[si]=v;xs[si]=x;sch[si]=txt;
+        aenderungen.push({...r,serien:ser,xs,schuss:sch,total:summe({serien:ser})});
+      }
+      const vorher=batch;batch=true;
+      try{aenderungen.forEach(r=>put("ergebnisse",r))}finally{batch=vorher}
+      if(!await mitGesperrterAnsicht(()=>saveLocal(aenderungen.length>0))||UI.dg!==dgid)return;
+      const dg=durchgaenge(S.bewerbe[b.id]).find(d=>d.id===dgid);
+      if(dg?.fertig){toast(`Durchgang ${dg.nr} abgeschlossen.${dg.frei?" "+freieStaendeHinweis(dg.frei):""}`);UI.dg=null;UI.dgSerie=null;render();window.scrollTo(0,0);return}
+      toast(`${b.serien[si].label} gespeichert.${offen?` ${offen} belegte${offen===1?"r Stand ist":" Stände sind"} noch offen.`:""}`);
+      UI.dgSerie=si<n-1?si+1:null;
       render();focusDg();
     });
     on("dgAdd","click",()=>{const st=$("#dgAddStand").value.trim();if(!st)return;const dg=durchgaenge(b).find(d=>d.id===UI.dg);if(!dg)return;
@@ -2880,7 +2911,7 @@ function bind(){
       modal(`<h3 style="margin-top:0">Abgleich abgeschlossen ✓</h3><p>${j.geraet?`Datei von „${esc(j.geraet)}“${j.exportiert?" vom "+new Date(j.exportiert).toLocaleString("de-AT"):""}`:"Datei geladen"}.</p>
         <table><tbody><tr><td>Neu übernommen</td><td class="n"><b>${s.neu}</b></td></tr><tr><td>Aktualisiert (neuerer Stand)</td><td class="n"><b>${s.akt}</b></td></tr>
         <tr><td>Gelöscht (wie am anderen Gerät)</td><td class="n"><b>${s.del}</b></td></tr><tr><td>Gleiche Personen zusammengeführt</td><td class="n"><b>${s.pers}</b></td></tr></tbody></table>
-        ${s.alt?`<div class="notice small">${s.alt} Einträge aus der Datei waren <b>älter</b> als hier (oder wurden hier gelöscht) und wurden deshalb <b>nicht</b> übernommen. Willst du den Stand aus der Datei komplett übernehmen, nimm oben „Backup laden“.</div>`:""}<div class="right"><button class="b" id="abgOk">OK</button></div>`,()=>{$("#abgOk").onclick=closeModal});
+        ${s.alt?`<div class="notice small">${s.alt} Einträge aus der Datei waren <b>älter</b> als hier (oder wurden hier gelöscht) und wurden deshalb <b>nicht</b> übernommen. Willst du den Stand aus der Datei komplett übernehmen, nimm oben „Backup einspielen“.</div>`:""}<div class="right"><button class="b" id="abgOk">OK</button></div>`,()=>{$("#abgOk").onclick=closeModal});
     }catch(x){console.error(x);toast("Abgleich fehlgeschlagen: "+(x.message||"unbekannter Fehler"))}
   });
   on("backupBtn","click",()=>{
@@ -2935,17 +2966,17 @@ function bind(){
     }
     try{pruefeLokalesBackup(j)}catch(x){toast(x.message);return}
     const n=(o,k)=>Object.keys(o[k]||{}).length;
-    bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Backup laden?</b><br><br>Backup ${j.geraet?`von „${esc(j.geraet)}“ `:""}${j.exportiert?"vom <b>"+new Date(j.exportiert).toLocaleString("de-AT")+"</b>":""}<br>
+    bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Backup einspielen?</b><br><br>Backup ${j.geraet?`von „${esc(j.geraet)}“ `:""}${j.exportiert?"vom <b>"+new Date(j.exportiert).toLocaleString("de-AT")+"</b>":""}<br>
       <table style="margin:8px 0"><tbody><tr><td></td><td class="n"><b>im Backup</b></td><td class="n">jetzt hier</td></tr>
       <tr><td>Bewerbe</td><td class="n"><b>${n(j,"bewerbe")}</b></td><td class="n">${n(S,"bewerbe")}</td></tr>
       <tr><td>Personen</td><td class="n"><b>${n(j,"schuetzen")}</b></td><td class="n">${n(S,"schuetzen")}</td></tr>
       <tr><td>Ergebnisse</td><td class="n"><b>${n(j,"ergebnisse")}</b></td><td class="n">${n(S,"ergebnisse")}</td></tr></tbody></table>
        <b>Alle Daten auf diesem Gerät werden durch das Backup ersetzt.</b> Danach kannst du es einmal rückgängig machen.`,async()=>{
-       try{await backupLaden(j);toast("Backup geladen ✓")}
-      catch(x){console.error(x);toast("Backup konnte nicht sicher gespeichert werden. Der bisherige Stand bleibt erhalten.")}},"Ja, Backup laden"," ");
+       try{await backupLaden(j);toast("Backup eingespielt ✓")}
+      catch(x){console.error(x);toast("Backup konnte nicht sicher gespeichert werden. Der bisherige Stand bleibt erhalten.")}},"Ja, Backup einspielen"," ");
   });
   on("backupUndo","click",async()=>{const v=await vorBackupHolen();if(!v){toast("Keine Rückgängig-Kopie gefunden.");return}
-    bestaetigen("Den Stand von vor dem letzten „Backup laden“ wiederherstellen?",async()=>{
+    bestaetigen("Den Stand vor dem letzten Einspielen des Backups wiederherstellen?",async()=>{
       try{await datenErsetzen(v.daten);toast("Rückgängig gemacht ✓")}
       catch(x){console.error(x);toast("Der frühere Stand konnte nicht gespeichert werden.")}},"Ja, rückgängig"," ")});
   on("xlsxSchuetzen","click",()=>{try{const d=new Date(),p=n=>String(n).padStart(2,"0");anbieten(`KSV_Schuetzen_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`,excelSchuetzen(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
@@ -3051,7 +3082,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v38";
+const APP_VERSION="team-v41";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

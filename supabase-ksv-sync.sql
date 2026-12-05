@@ -172,6 +172,10 @@ begin
          coalesce(jsonb_typeof(item.payload -> 'schuss'), 'null') not in ('array','null') then
         raise invalid_parameter_value using message = 'Ungültige Innenzehner oder Einzelschüsse';
       end if;
+      if item.payload ? 'antrittStatus' and
+         coalesce(item.payload ->> 'antrittStatus', '') not in ('wartet','ausgeschlossen') then
+        raise invalid_parameter_value using message = 'Ungültiger Status für den Antritt';
+      end if;
       if exists (select 1 from jsonb_array_elements_text(nullif(item.payload -> 'xs','null'::jsonb)) as inner_ten(wert)
                  where wert is not null and wert <> '' and wert !~ '^[0-9]+$') or
          exists (select 1 from jsonb_array_elements(nullif(item.payload -> 'schuss','null'::jsonb)) as shot(wert)
@@ -208,6 +212,21 @@ begin
        or (previous_state -> 'schuetzen' ? (r.data ->> 'sid') and not (next_state -> 'schuetzen' ? (r.data ->> 'sid')))
   ) then
     raise invalid_parameter_value using message = 'Löschung würde Ergebnisse ohne Zuordnung hinterlassen';
+  end if;
+  if exists (
+    with limits as (
+      select id, case when trim(data ->> 'maxAntritte') ~ '^[+]?[0-9]{1,24}([.][0-9]{1,12})?([eE][+-]?[0-9]{1,3})?$'
+                      then trim(data ->> 'maxAntritte')::numeric else 0 end as antrittlimit
+      from jsonb_each(next_state -> 'bewerbe') as b(id,data)
+    )
+    select 1 from jsonb_each(next_state -> 'ergebnisse') as r(id,data)
+    join limits on limits.id = (r.data ->> 'bewerbId')
+    where nullif(r.data ->> 'sid','') is not null and not (r.data ? 'antrittStatus')
+      and antrittlimit between 1 and 9007199254740991 and trunc(antrittlimit) = antrittlimit
+    group by limits.id, antrittlimit, r.data ->> 'sid'
+    having count(*) > antrittlimit
+  ) then
+    raise invalid_parameter_value using message = 'Zu viele gewertete Antritte für eine Person';
   end if;
 end;
 $$;

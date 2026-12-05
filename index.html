@@ -201,7 +201,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 </head>
 <body>
 <header>
-  <div class="brand" id="brand" title="Zur Bewerbsübersicht"><img class="logo" id="kopfLogo" alt="KSV Logo"><div class="brandtxt"><h1>KSV Siemens<span class="h1sep"> · </span><span class="h1b">Bewerbe</span></h1><span class="badgezeile"><span class="badge" id="mode">Lokal</span><button class="ungesp" id="ungesp" type="button" hidden title="Es gibt Änderungen, die noch nicht mit „💾 Speichern“ gesichert wurden – antippen zum Speichern">⚠ Nicht gespeichert</button></span></div></div>
+  <div class="brand" id="brand" title="Zur Bewerbsübersicht"><img class="logo" id="kopfLogo" alt="KSV Logo"><div class="brandtxt"><h1>KSV Siemens<span class="h1sep"> · </span><span class="h1b">Bewerbe</span></h1><span class="badgezeile"><span class="badge" id="mode">Lokal</span><button class="ungesp" id="ungesp" type="button" hidden title="Für den aktuellen Stand eine verschlüsselte Sicherungsdatei erstellen">⚠ Dateisicherung ausstehend</button></span></div></div>
   <nav>
     <button data-v="bewerbe">Bewerbe</button>
     <button data-v="schuetzen">Schützen</button>
@@ -218,7 +218,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v74"></script>
+<script src="ksv-sync.js?v=team-v75"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -690,7 +690,7 @@ function parseSerie(str,se,zehntel){
         v+=+p;einzel.push(String(+p))
       }else return {ok:false};
     }
-    if(einzel.length>sch)return {ok:false};
+    if(einzel.length!==sch)return {ok:false,anzahl:einzel.length,erwartet:sch};
   }else{
     const m=parts[0].match(/^(x*)(-?\d+(?:\.\d+)?)?(x*)$/);if(!m)return {ok:false};
     x=m[1].length+m[3].length;v=m[2]!=null?+m[2]:maxR*x;
@@ -799,14 +799,14 @@ function vektorText(b,a,o,kk){ // Anmerkung: was bei Ringgleichheit entschieden 
 }
 const KAL={GK:"Großkaliber (GK)",KK:"Kleinkaliber (KK)","":"Ohne Kaliber-Angabe"};
 function kaliberListe(b){ // vorkommende Kaliber bei vollständigen Ergebnissen; [""] = keine Kaliber-Trennung
-  const vor=new Set(Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&r.sid&&komplett(b,r)).map(r=>r.kal||""));
+  const vor=new Set(wertbareErgebnisse(b).map(r=>r.kal||""));
   const fest=b.kaliber&&b.kaliber.length?b.kaliber:[];
   const l=["GK","KK"].filter(k=>fest.includes(k)||vor.has(k));if(vor.has(""))l.push("");return l.length?l:[""];
 }
 function kaliberErlaubt(b){return b.kaliber&&b.kaliber.length?["GK","KK"].filter(k=>b.kaliber.includes(k)):["GK","KK"]}
 function wertbareErgebnisse(b,kal){
   return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&(kal===undefined||(r.kal||"")===kal)
-    &&r.sid&&S.schuetzen[r.sid]&&komplett(b,r));
+    &&!r.antrittStatus&&r.sid&&S.schuetzen[r.sid]&&komplett(b,r));
 }
 function auswertung(b,kal,erg=wertbareErgebnisse(b,kal),vektoren=wertungsVektoren(b,erg)){
   const per={};
@@ -1125,7 +1125,9 @@ function standFrei(r){
   return !!r.dg&&!r.sid&&!(r.serien||[]).some(v=>v!=null&&v!=="")&&
     !(r.schuss||[]).some(Boolean)&&!(r.xs||[]).some(v=>Number(v));
 }
-function antrittListe(b){return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!standFrei(r))}
+function antrittListe(b,alle=false){return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!standFrei(r)&&(alle||!r.antrittStatus))}
+function wartendeAntritte(){return Object.values(S.ergebnisse).filter(r=>r.antrittStatus==="wartet")}
+function antrittStatusText(r){return r.antrittStatus==="wartet"?"Antritt prüfen":r.antrittStatus==="ausgeschlossen"?"Außer Wertung":""}
 function freieStaendeHinweis(anzahl){
   return anzahl===1?"1 Stand war nicht besetzt.":`${anzahl} Stände waren nicht besetzt.`;
 }
@@ -1140,8 +1142,8 @@ function durchgaenge(b){
 }
 function dgTitel(b,nr){return `Durchgang ${nr} – ${esc(b.name)}`}
 function durchgangAnzahl(b,nurFertig=false){
-  return durchgaenge(b).filter(d=>!nurFertig||d.fertig).length+
-    Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!r.dg&&(!nurFertig||komplett(b,r))).length;
+  return durchgaenge(b).filter(d=>!nurFertig||d.fertig&&d.belegte.some(r=>!r.antrittStatus)).length+
+    Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!r.dg&&(!nurFertig||!r.antrittStatus&&komplett(b,r))).length;
 }
 function naechsteSerie(b,belegte){const n=(b.serien||[]).length;if(!belegte.length)return 0;for(let i=0;i<n;i++)if(belegte.some(r=>r.serien?.[i]==null||r.serien[i]===""))return i;return n-1}
 function uhr(iso){try{return new Date(iso).toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
@@ -1223,9 +1225,10 @@ function vKomplett(b){
   const edit=UI.editErg&&S.ergebnisse[UI.editErg];
   const offen=ohneNamen(b);
   const sid=UI.erfassSid&&teilnahme(b,UI.erfassSid)?UI.erfassSid:"";
-  const vorh=sid?Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&r.sid===sid):[];
-  const maxA=Number(b.maxAntritte)||0;
-  const voll=!edit&&maxA&&vorh.length>=maxA;
+  const vorh=sid?antrittListe(b,true).filter(r=>r.sid===sid):[];
+  const gewertet=vorh.filter(r=>!r.antrittStatus);
+  const maxA=globalThis.KSVTeam?.antrittLimit?.(b)??(Number(b.maxAntritte)||0);
+  const voll=!edit&&maxA&&gewertet.length>=maxA;
   const step=b.zehntel?"0.1":"1";
   const standWert=edit?(edit.stand||""):(UI.erfassStand||"");
   return `<div class="card">
@@ -1234,10 +1237,10 @@ function vKomplett(b){
     <div style="flex:0 0 110px"><label>Stand Nr.</label><input type="number" min="1" inputmode="numeric" id="eStand" value="${esc(standWert)}" placeholder="–"></div>
     <div style="flex:2 1 240px"><label>Schütze/Schützin</label>
       <select id="eSid"><option value="">– später zuordnen –</option>${tn.map(s=>`<option value="${esc(s.id)}" ${s.id===sid?"selected":""}>${esc(sName(s))}${s.verein?" ("+esc(s.verein)+")":""}</option>`).join("")}</select></div>
-    <div><label>Datum</label><input type="date" id="eDatum" value="${esc(edit?edit.datum:today())}"></div>
+    <div><label for="eDatum">${edit?.dg?"Datum des Durchgangs":"Datum"}</label><input type="date" id="eDatum" value="${esc(edit?edit.datum:today())}" min="${esc(b.start||"")}" max="${esc(b.ende||"")}"></div>
     <div style="flex:0 0 auto"><button class="b g" id="schnellNeu" title="Neuen Teilnehmer sofort anlegen">+ Neuer Teilnehmer</button></div>
   </div>
-  ${sid?`<p class="small muted">Klasse: <b>${KLASSEN[klasseVon(b,sid)]}</b> · bisherige Durchgänge: ${vorh.length}${maxA?" / "+maxA:""}${vorh.length?" · bisher bestes: "+num(Math.max(...vorh.map(r=>r.total))):""}</p>`:""}
+  ${sid?`<p class="small muted">Klasse: <b>${KLASSEN[klasseVon(b,sid)]}</b> · bisherige Durchgänge: ${gewertet.length}${maxA?" / "+maxA:""}${gewertet.length?" · bisher bestes: "+num(Math.max(...gewertet.map(r=>r.total))):""}</p>`:""}
   ${voll?`<div class="notice">Maximale Anzahl an Durchgängen (${maxA}) erreicht.</div>`:""}
   <h3>Serien</h3>
   <div class="series">${(b.serien||[]).map((se,i)=>`<div><label style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(se.label)}</label>
@@ -1268,8 +1271,12 @@ function namensZellen(b,r,mitAktionsspalte=false){
 }
 function belegtImDurchgang(r){ // sid -> Stand anderer Zeilen desselben Durchgangs
   const m={};if(!r||!r.dg)return m;
-  Object.values(S.ergebnisse).forEach(x=>{if(x.dg===r.dg&&x.id!==r.id&&x.sid)m[x.sid]=x.stand||"?"});return m;
+  andereDurchgangszeilen(r).forEach(x=>{if(x.sid)m[x.sid]=x.stand||"?"});return m;
 }
+function andereDurchgangszeilen(r){
+  return r?.dg?Object.values(S.ergebnisse).filter(x=>x.bewerbId===r.bewerbId&&x.dg===r.dg&&x.id!==r.id):[];
+}
+function datumImBewerb(b,datum){return !!datum&&datumLesen(datum)===datum&&(!b.start||datum>=b.start)&&(!b.ende||datum<=b.ende)}
 function namensAuswahl(b,r){
   const belegt=belegtImDurchgang(r);
   const opt=s=>belegt[s.id]?`<option value="${esc(s.id)}" disabled style="color:#c62828;font-weight:600">🔴 ${esc(sName(s))} – bereits Stand ${esc(belegt[s.id])}</option>`:`<option value="${esc(s.id)}">🟢 ${esc(sName(s))}</option>`;
@@ -1286,16 +1293,18 @@ function namensAuswahl(b,r){
 }
 function zuordnen(bid,rid,sid){
   const r=S.ergebnisse[rid];if(!r||!sid)return;
-  put("ergebnisse",{...r,sid});
+  const ergebnis={...r,sid};
+  if(sid!==r.sid)delete ergebnis.antrittStatus;
+  put("ergebnisse",ergebnis);
   let cur=S.bewerbe[bid];
   if(!teilnahme(cur,sid))cur={...cur,teilnehmer:[...(cur.teilnehmer||[]),{sid,klasse:"",gast:false,gemeldet:r.datum||today()}]};
   if(cur!==S.bewerbe[bid])put("bewerbe",cur);
   toast(`${r.stand?"Stand "+r.stand:"Ergebnis "+num(r.total)} → ${sName(S.schuetzen[sid])}`);
 }
 function antrittErlaubt(b,sid,ergebnis){
-  const limit=Number(b.maxAntritte);
+  const limit=globalThis.KSVTeam?.antrittLimit?.(b)??Number(b.maxAntritte);
   if(!sid||limit<=0||!limit||ergebnis?.sid===sid)return true;
-  const antritte=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&r.sid===sid).length;
+  const antritte=antrittListe(b).filter(r=>r.sid===sid).length;
   if(antritte<limit)return true;
   toast(`${sName(S.schuetzen[sid])} hat die Höchstzahl von ${limit} ${limit===1?"Durchgang":"Durchgängen"} erreicht.`);
   return false
@@ -1338,7 +1347,7 @@ function tblAntritte(b,list,imUeberblick=false){
   ${th("datum","Datum")}${th("durchgang","Durchgang")}${th("stand","Stand")}${th("kaliber","Kal.")}${th("name","Name")}${imUeberblick?'<th scope="col" class="namensaktion-spalte">Name ändern</th>':""}${th("serien","Serien")}${th("gesamt","Gesamt","n")}${th("notiz","Notiz")}<th></th></tr></thead><tbody>
   ${zeilen.map(({r})=>`<tr><td>${fmtD(r.datum)}</td><td>${nummern.get(r.dg)??"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${esc(r.kal)}</span>`:"–"}</td>${namensZellen(b,r,imUeberblick)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
   <td class="n"><b>${num(summe(r))}</b>${xSumme(r)?` <span class="small" style="color:var(--acc)">${xSumme(r)}x</span>`:""}${komplett(b,r)?"":`<div><span class="pill w">läuft ${r.serien.filter(v=>v!=null&&v!=="").length}/${b.serien.length}</span></div>`}</td><td class="small">${esc(r.notiz||"")}</td>
-  <td class="n" style="white-space:nowrap"><button class="b g sm" data-editerg="${esc(r.id)}">Bearbeiten</button> <button class="b d sm" data-delerg="${esc(r.id)}">Löschen</button></td></tr>`).join("")}
+  <td class="n" style="white-space:nowrap">${r.antrittStatus==="wartet"&&globalThis.KSVTeam?.antrittEntscheiden?`<button class="b g sm" data-antritt-konflikt="${esc(r.id)}">${antrittStatusText(r)}</button> `:r.antrittStatus?`<span class="pill w">${antrittStatusText(r)}</span> `:""}<button class="b g sm" data-editerg="${esc(r.id)}">Bearbeiten</button> <button class="b d sm" data-delerg="${esc(r.id)}">Löschen</button></td></tr>`).join("")}
   </tbody></table></div>`;
 }
 
@@ -1358,13 +1367,13 @@ function startgeldLesen(eingabe){
   return Number.isSafeInteger(cent)?cent:null;
 }
 function vAntritte(b){
-  const list=antrittListe(b);
+  const list=antrittListe(b,true),antritte=list.filter(r=>!r.antrittStatus).length;
   const meldungen=(b.teilnehmer||[]).filter(t=>S.schuetzen[t.sid]);
   const gemeldet=new Set(meldungen.map(t=>t.sid)).size;
-  const einnahmen=einnahmenEuro(b,list.length);
+  const einnahmen=einnahmenEuro(b,antritte);
   const kennzahlen=`<dl class="ueberblick-kennzahlen">
   <div class="card"><dt>Teilnehmer</dt><dd>${gemeldet}</dd></div>
-  <div class="card"><dt>Antritte Gesamt</dt><dd>${list.length}</dd></div>
+  <div class="card"><dt>Antritte Gesamt</dt><dd>${antritte}</dd></div>
   <div class="card"><dt>Einnahmen Gesamt</dt><dd>${einnahmen??"–"}</dd>${einnahmen===null?'<dd><button type="button" class="b g sm" data-tab="einstellungen">Startgeld festlegen</button></dd>':""}</div></dl>`;
   const exportButton=list.length
     ?`<div class="right" style="margin:0 0 14px"><button class="b" id="xlsxAntritte">${ICO.tabelle}Excel Export</button></div>`
@@ -1402,7 +1411,9 @@ function excelDurchgaenge(b){
       for(const r of d.belegte){
         const sc=S.schuetzen[r.sid];
         const serienwerte=ser.map((_,k)=>{const v=r.serien?.[k];return {v:v==null||v===""?"":Number(v),s:C}});
-        rows.push([...kopfzeile(r.datum),{v:r.stand||"",s:C},{v:sc?sName(sc):"(ohne Namen)",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:r.kal||"",s:C},
+        const kopf=kopfzeile(r.datum);
+        if(r.antrittStatus)kopf[3].v=antrittStatusText(r);
+        rows.push([...kopf,{v:r.stand||"",s:C},{v:sc?sName(sc):"(ohne Namen)",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:r.kal||"",s:C},
           ...serienwerte,{v:summe(r),s:C},{v:xSumme(r)||"",s:C},{v:r.notiz||"",s:L}]);
       }
       if(d.frei){
@@ -1652,23 +1663,20 @@ const UNTERSCHRIFTEN_KEY="ksv_unterschriften";
 function lokaleUnterschriftenVorschau(){return ["localhost","127.0.0.1","[::1]"].includes(location.hostname)}
 function lokaleUnterschriftenAktiv(){return !TEAM.data&&(location.protocol==="file:"||lokaleUnterschriftenVorschau())}
 function unterschriftSchluessel(name){
-  return String(name??"").normalize("NFC").toLocaleLowerCase("de-AT").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const text=String(name??"").trim();
+  if(!/\S\s+\S/u.test(text))return "";
+  const normalisiert=text.normalize("NFC").toLocaleLowerCase("de-AT").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  return normalisiert.includes(" ")?normalisiert:"";
 }
 function unterschriftDateiSchluessel(dateiname){
   return /\.(?:png|jpe?g)$/i.test(dateiname)?unterschriftSchluessel(dateiname.replace(/\.[^.]+$/,"")):"";
 }
 function passendeUnterschrift(name,verfuegbar,namen){
+  if(!name)return "";
   if(verfuegbar.has(name))return name;
   const teile=name.split(" ");
   const umgekehrt=teile.length===2?teile.slice().reverse().join(" "):"";
-  if(umgekehrt&&verfuegbar.has(umgekehrt)&&!namen.has(umgekehrt))return umgekehrt;
-  const treffer=[...new Set([teile[0],teile.at(-1)])].filter(teil=>verfuegbar.has(teil));
-  if(treffer.length!==1)return "";
-  const nachname=treffer[0];
-  for(const anderer of namen){
-    if(anderer!==name&&(anderer.startsWith(nachname+" ")||anderer.endsWith(" "+nachname)||anderer===nachname))return "";
-  }
-  return nachname;
+  return umgekehrt&&verfuegbar.has(umgekehrt)&&!namen.has(umgekehrt)?umgekehrt:"";
 }
 async function unterschriftenGeraet(){
   const eintraege=IDB_OK?await IDB.get(UNTERSCHRIFTEN_KEY):JSON.parse(localStorage.getItem(UNTERSCHRIFTEN_KEY)||"[]");
@@ -1789,7 +1797,7 @@ function vBewerbForm(b){
   <div class="flex" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="b g" id="fAusBtn">📄 Ausschreibung hochladen (PDF)</button><input type="file" id="fAusPdf" accept=".pdf,application/pdf" style="display:none">
   <span id="fAusInfo" class="small muted"></span><button type="button" class="b d sm" id="fAusDel" style="display:none">Entfernen</button></div>
   <div id="fAusVorschau" class="small" style="display:none;margin-top:6px;max-height:170px;overflow:auto;white-space:pre-wrap;background:#fff;border:1px solid #d7dde0;border-radius:8px;padding:8px 10px"></div>
-  <p class="small muted" style="margin:4px 0 0">Excel: Der Text erscheint im Blatt „Ausschreibung“. PDF: Die Originalseiten stehen vor der Ergebnisliste. Separat gezeichnete Hintergrundgrafiken der ersten Seite erscheinen auch auf den Ergebnisseiten.</p></div>
+  <p class="small muted" style="margin:4px 0 0">In Excel erscheint der Text im Blatt „Ausschreibung“. Im PDF stehen die Originalseiten vor der Ergebnisliste. Die Ergebnisseiten verwenden das KSV-Logo als Wasserzeichen.</p></div>
 
   <div class="row" style="margin-top:10px"><div style="flex:2 1 300px"><label>Programm</label><select id="fProg"${gesperrt}>${Object.entries(PROGRAMME).map(([k,p])=>`<option value="${k}" ${b.programm===k?"selected":""}>${p.name}</option>`).join("")}</select></div></div>
   ${fixiert?'<p class="small muted">Das Serienprogramm ist gesperrt, weil bereits Durchgänge vorhanden sind.</p>':""}
@@ -1897,7 +1905,7 @@ function teamStatus(){
   if(!TEAM.data)return;
   const waiting=TEAM.data.revision<0||!!TEAM.data.flight||TEAM.data.pending;
   const message=teamWriteError?"Gerät: nicht gespeichert":teamWrites?"Gerät speichert …":TEAM.message;
-  const count=Object.keys(teamConflicts).length;
+  const count=Object.keys(teamConflicts).length+wartendeAntritte().length;
   setMode(message+(count?" · "+count+" Konflikt"+(count===1?"":"e"):""));
   const detail=$("#teamMessage");
   if(detail){
@@ -2034,10 +2042,42 @@ function teamNeuenStandUebernehmen(){
   });
 }
 
+function antrittKonfliktDialog(r,auswahl){
+  const b=S.bewerbe[r.bewerbId],person=S.schuetzen[r.sid],limit=KSVTeam.antrittLimit(b);
+  const aktiv=antrittListe(b).filter(x=>x.sid===r.sid);
+  const ersetzen=!!limit&&aktiv.length>=limit;
+  const beschreibung=x=>[fmtD(x.datum),x.stand?"Stand "+x.stand:"",komplett(b,x)?num(summe(x))+" Ringe":"Ergebnis offen"].filter(Boolean).join(" · ");
+  modal(`<h3 style="margin-top:0">Antrittslimit prüfen</h3>${auswahl}
+    <p><b>${esc(sName(person))}</b> · ${esc(b.name)}</p>
+    <p>Wartender Antritt · ${esc(beschreibung(r))}</p>
+    ${ersetzen?`<label for="antrittErsetzen">Welchen gewerteten Antritt möchtest du ersetzen?</label>
+      <select id="antrittErsetzen"><option value="">Bitte auswählen</option>${aktiv.map(x=>`<option value="${esc(x.id)}">${esc(beschreibung(x))}</option>`).join("")}</select>`:""}
+    <p class="small muted">Beide Ergebnisse bleiben im Überblick erhalten.</p><p class="small" id="teamConflictError" role="status"></p>
+    <div class="sync-actions"><button class="b sm" id="antrittWerten">Wartenden Antritt werten</button>
+    <button class="b g sm" id="antrittAusschliessen">Bisherige Wertung bestätigen</button>
+    <button class="b g sm" id="teamConflictClose">Später klären</button></div>`,()=>{
+    const select=$("#teamConflictSelect");if(select)select.onchange=()=>teamShowConflicts(select.value);
+    $("#teamConflictClose").onclick=closeModal;
+    const entscheiden=wertung=>{
+      try{
+        const ergebnisse=KSVTeam.antrittEntscheiden(S,r.id,wertung,$("#antrittErsetzen")?.value);
+        const vorher=batch;batch=true;
+        try{ergebnisse.forEach(ergebnis=>put("ergebnisse",ergebnis))}
+        finally{batch=vorher;saveLocal();render(true)}
+        teamShowConflicts();
+      }catch(error){$("#teamConflictError").textContent=error.message}
+    };
+    $("#antrittWerten").onclick=()=>entscheiden(true);
+    $("#antrittAusschliessen").onclick=()=>entscheiden(false);
+  });
+}
+
 function teamShowConflicts(selected){
-  const items=Object.values(teamConflicts);
+  const items=[...Object.values(teamConflicts),...wartendeAntritte().map(r=>({id:"antritt~"+r.id,antritt:r}))];
   const item=items.find(entry=>entry.id===selected)||items[0];
   if(!item){closeModal();return}
+  const auswahl=items.length>1?`<label for="teamConflictSelect">Konflikt</label><select id="teamConflictSelect">${items.map((entry,i)=>`<option value="${esc(entry.id)}"${entry.id===item.id?" selected":""}>${i+1} von ${items.length}</option>`).join("")}</select>`:"";
+  if(item.antritt)return antrittKonfliktDialog(item.antritt,auswahl);
   const record=S[item.collection][item.record]||{};
   const type={bewerbe:"Bewerb",schuetzen:"Person",ergebnisse:"Ergebnis"}[item.collection];
   const name=record.name||(record.nachname?sName(record):record.sid?sName(S.schuetzen[record.sid]):"");
@@ -2051,8 +2091,7 @@ function teamShowConflicts(selected){
     const text=typeof value==="string"?value:JSON.stringify(value,null,2);
     return text===""?"Leer":text.length>3000?text.slice(0,3000)+" …":text;
   }
-  modal(`<h3 style="margin-top:0">Änderungskonflikt prüfen</h3>
-    ${items.length>1?`<label for="teamConflictSelect">Konflikt</label><select id="teamConflictSelect">${items.map((entry,i)=>`<option value="${esc(entry.id)}"${entry.id===item.id?" selected":""}>${i+1} von ${items.length}</option>`).join("")}</select>`:""}
+  modal(`<h3 style="margin-top:0">Änderungskonflikt prüfen</h3>${auswahl}
     <p><b>${esc(type)}${name?" · "+esc(name):""}</b>${field?" · "+esc(field):""}</p>
     <div class="row"><div><b>Version vom bearbeitenden Gerät</b><div class="sync-value">${esc(preview(item.lokal.vorhanden?item.lokal.wert:undefined))}</div>
     <button class="b sm" data-team-choice="lokal">Diese Version übernehmen</button></div>
@@ -2198,10 +2237,10 @@ function vDaten(){
   <div style="margin-top:8px"><label>⬇ Datei zusammenführen</label><input type="file" id="impFile" style="max-width:360px"></div>
   <div style="margin-top:8px"><button class="b g sm" id="cpJson">Verschlüsselte Sicherung kopieren</button></div></details>`}
   <h3>Unterschriften für Ergebnislisten und Urkunden</h3>
-  ${lokaleUnterschriftenAktiv()?`<p class="small muted">Die App ordnet die Bilder anhand der Dateinamen zu, z. B. „Nachname.jpg“ oder „Vorname Nachname.png“. Geladene Bilder werden auf diesem Gerät gespeichert.</p>
+  ${lokaleUnterschriftenAktiv()?`<p class="small muted">Benenne die Scans mit Vor- und Nachnamen, z. B. „Vorname Nachname.png“. Geladene Bilder werden auf diesem Gerät gespeichert.</p>
   <button type="button" class="b g" id="unterschriftenLaden">Unterschriften laden</button>
   <input type="file" id="unterschriftenDateien" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple hidden>`:
-  `<p class="small muted">Mit einem freigegebenen Vereinskonto lädt die App die passenden Unterschriften für Ergebnislisten und Urkunden beim Export automatisch. Dafür ist eine Internetverbindung nötig.</p>`}
+  `<p class="small muted">Mit einem freigegebenen Vereinskonto lädt die App die passenden Unterschriften beim Export automatisch. Dafür braucht sie Internet und Scans mit Vor- und Nachnamen im Dateinamen.</p>`}
   <h3>Personen per CSV importieren</h3>
   <p class="small muted">Spalten: Nachname;Vorname;Geburtsjahr;Geschlecht (m/w/x);Verein – eine Person pro Zeile.</p>
   <div class="notice small" style="margin:6px 0 8px"><b>Achtung Reihenfolge:</b> zuerst der <b>Nachname</b>, dann der <b>Vorname</b> – also <b>Nachname;Vorname;Geburtsjahr;Geschlecht;Verein</b> (z. B. <i>Schaidl;Roman;1980;m;KSV Siemens</i>). Steht in deiner Liste der Vorname vorne, werden die Namen vertauscht gespeichert.</div>
@@ -2343,7 +2382,7 @@ function listeDaten(b,kal){
   const details=[];
   rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e),total:e.total,xs:xSumme(e),tv:vektoren.get(e),notiz:e.notiz||""})));
   details.sort((x,y)=>y.total-x.total||vektorCmp(x.tv,y.tv)||x.name.localeCompare(y.name,"de")); // gleiche Reihung wie die Ergebnisliste
-  const daten=[...new Set(Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&komplett(b,r)).map(r=>r.datum).filter(Boolean))].sort();
+  const daten=[...new Set(antrittListe(b).filter(r=>komplett(b,r)).map(r=>r.datum).filter(Boolean))].sort();
   const klassen=wertungKlassen(rows);
   const anzDG=durchgangAnzahl(b,true);
   return {rows,maxDG,details,daten,klassen,anzDG};
@@ -3022,6 +3061,7 @@ function bind(){
     render(true);
   });
   onAll("[data-filter]","click",e=>{UI.filter=e.dataset.filter;render()});
+  onAll("[data-antritt-konflikt]","click",e=>teamShowConflicts("antritt~"+e.dataset.antrittKonflikt));
   if(b){
     onAll("[data-urkunde]","click",button=>{
       const {urkunde,rang,wertung,kaliber:kal}=button.dataset,s=S.schuetzen[urkunde];
@@ -3069,7 +3109,7 @@ function bind(){
       bestaetigen(`${esc(sName(S.schuetzen[sid]))} aus dem Bewerb entfernen?${n.length?` Dabei werden auch ${n.length} Ergebnis(se) gelöscht.`:""}`,()=>{
         n.forEach(r=>del("ergebnisse",r.id));put("bewerbe",{...S.bewerbe[b.id],teilnehmer:S.bewerbe[b.id].teilnehmer.filter(t=>t.sid!==sid)})})});
     // Erfassung
-    on("eSid","change",e=>{UI.erfassSid=e.target.value;UI.erfassStand=$("#eStand").value.trim();render();const f=$("#ser0");f&&f.focus()});
+    on("eSid","change",e=>{UI.erfassSid=e.target.value;UI.erfassStand=$("#eStand").value.trim();render(true);const f=$("#ser0");f&&f.focus()});
     on("eStand","input",e=>{if(!UI.editErg)UI.erfassStand=e.target.value.trim()});
     on("eStand","keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();const s=$("#eSid");s&&s.focus()}});
     on("schnellNeu","click",()=>schuetzeDialog(null,o=>{melde(S.bewerbe[b.id],o.id);UI.erfassSid=o.id;render();setTimeout(()=>{const f=$("#ser0");f&&f.focus()},50)}));
@@ -3109,7 +3149,7 @@ function bind(){
       if(!staende.length){toast("Bitte mindestens einen Stand auswählen.");return}
       const dWahl=$("#dgDatum").value;
       if(!dWahl){toast("Bitte ein Datum wählen.");return}
-      if((b.start&&dWahl<b.start)||(b.ende&&dWahl>b.ende)){
+      if(!datumImBewerb(b,dWahl)){
         modal(`<h3 style="margin-top:0;color:var(--warn)">⚠ Datum außerhalb des Bewerbszeitraums</h3><p>Der ${fmtD(dWahl)} liegt nicht im Zeitraum des Bewerbs (<b>${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"}</b>).</p><p>Bitte ein Datum innerhalb von Beginn und Ende wählen oder den Zeitraum unter „Einstellungen“ anpassen.</p><div class="right"><button class="b" id="datOk">OK</button></div>`,()=>{$("#datOk").onclick=closeModal});return}
       const dgid=uid(),datum=dWahl,now=new Date().toISOString(),n=b.serien.length,cur=S.bewerbe[b.id],txt=staende.join(",");
       staende.forEach((st,i)=>{
@@ -3218,20 +3258,39 @@ function bind(){
       bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Stand ${esc(r.stand||"?")} wirklich aus dem Durchgang löschen?</b><br><br>${r.sid&&S.schuetzen[r.sid]?`Zugeordnet: <b>${esc(sName(S.schuetzen[r.sid]))}</b><br>`:""}Bereits eingetippte, noch nicht gespeicherte Schüsse dieses Stands gehen verloren.`,
         ()=>del("ergebnisse",r.id),"Ja, Stand löschen")});
     on("eSave","click",()=>{
-      const stand=$("#eStand").value.trim();
-      const sid=$("#eSid").value;
-      if(!sid&&!stand){toast("Bitte Stand-Nr. oder Namen angeben.");$("#eStand").focus();return}
+      const standFeld=$("#eStand"),datumFeld=$("#eDatum");
+      const stand=standFeld.value.trim(),sid=$("#eSid").value,datum=datumFeld.value;
+      const ed=UI.editErg&&S.ergebnisse[UI.editErg];
+      if((!stand&&(ed?.dg||!sid))||(stand&&(!Number.isSafeInteger(Number(stand))||Number(stand)<1))){
+        toast(ed?.dg?"Bitte eine gültige Stand-Nr. angeben.":"Bitte eine gültige Stand-Nr. oder einen Namen angeben.");standFeld.focus();return;
+      }
+      if(!datumImBewerb(b,datum)){toast("Bitte ein Datum innerhalb des Bewerbszeitraums wählen.");datumFeld.focus();return}
+      const andere=andereDurchgangszeilen(ed);
+      if(andere.some(r=>Number(r.stand)===Number(stand))){toast("Dieser Stand ist im Durchgang bereits vorhanden.");standFeld.focus();return}
+      if(sid&&andere.some(r=>r.sid===sid)){
+        toast("Diese Person ist im Durchgang bereits einem anderen Stand zugeordnet.");$("#eSid").focus();return;
+      }
       const ps=sers.map(i=>parseSerie(i.value,b.serien[+i.dataset.i],b.zehntel));
-      if(ps.some(p=>!p.ok)){toast("Ungültige Serienwerte – rot markiert.");return}
-      if(ps.some(p=>p.leer)){toast("Bitte alle Serien ausfüllen (auch 0).");return}
+      const fehler=ps.findIndex(p=>!p.ok||p.leer);
+      if(fehler>=0){
+        const p=ps[fehler];
+        toast(p.erwartet?`Serie ${fehler+1}: ${p.anzahl} von ${p.erwartet} Schüssen erfasst. Fehlschüsse als F oder 0 eingeben.`
+          :p.leer?"Bitte alle Serien ausfüllen (auch 0).":"Ungültige Serienwerte – rot markiert.");
+        sers[fehler].focus();return;
+      }
       const vals=ps.map(p=>p.v),xs=ps.map(p=>p.x);
       const total=Math.round(vals.reduce((a,v)=>a+v,0)*10)/10;
-      const ed=UI.editErg&&S.ergebnisse[UI.editErg];
       if(!antrittErlaubt(S.bewerbe[b.id],sid,ed))return;
       const o=ed?{...ed}:{id:uid(),bewerbId:b.id,erstellt:new Date().toISOString()};
+      if(sid!==ed?.sid)delete o.antrittStatus;
       o.schuss=ps.map((p,k)=>p.schuss||(ed&&ed.serien[k]===p.v&&(ed.xs?.[k]||0)===p.x?ed.schuss?.[k]||"":""));
-      Object.assign(o,{sid,serien:vals,xs,total,stand,datum:$("#eDatum").value||today(),notiz:$("#eNotiz").value.trim()});
-      clearDirty();put("ergebnisse",o);
+      Object.assign(o,{sid,serien:vals,xs,total,stand,datum,notiz:$("#eNotiz").value.trim()});
+      clearDirty();
+      const vorher=batch;batch=true;
+      try{
+        put("ergebnisse",o);
+        if(ed?.datum!==datum)andere.filter(r=>r.datum!==datum).forEach(r=>put("ergebnisse",{...r,datum}));
+      }finally{batch=vorher;saveLocal()}
       toast(sid?`${stand?"Stand "+stand+" · ":""}${sName(S.schuetzen[sid])}: ${num(total)} Ringe gespeichert.`:`Stand ${stand}: ${num(total)} Ringe gespeichert – Name kann später zugeordnet werden.`);
       UI.editErg=null;UI.erfassStand="";
       if(!ed){UI.erfassSid="";render();const s=$("#eStand");s&&s.focus()}else render();
@@ -3255,7 +3314,7 @@ function bind(){
       };
       if(v==="__weitere"){e.value="";UI.weitere=rid;render(true);const s=document.querySelectorAll(`[data-assign="${rid}"]`)[1];if(s){s.focus();try{s.showPicker&&s.showPicker()}catch(x){}}return}
       if(v==="__neu"){e.value="";schuetzeDialog(null,o=>fertig(o.id));return}
-      if(v==="__weg"){UI.nameEdit=null;put("ergebnisse",{...r,sid:""});toast(`Zuordnung von Stand ${r.stand||"?"} entfernt.`);return}
+      if(v==="__weg"){UI.nameEdit=null;const {antrittStatus,...ergebnis}=r;put("ergebnisse",{...ergebnis,sid:""});toast(`Zuordnung von Stand ${r.stand||"?"} entfernt.`);return}
       if(r&&r.sid===v){UI.nameEdit=null;render(true);return}
       fertig(v)});
     onAll("[data-delerg]","click",e=>{const r=S.ergebnisse[e.dataset.delerg];bestaetigen(`Ergebnis ${num(r.total)} von ${r.sid?esc(sName(S.schuetzen[r.sid])):"Stand "+esc(r.stand||"?")} (${fmtD(r.datum)}) löschen?`,()=>del("ergebnisse",r.id))});
@@ -3539,7 +3598,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v74";
+const APP_VERSION="team-v75";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

@@ -18,6 +18,73 @@ globalThis.KSVTeam = (() => {
   const empty = () => Object.fromEntries(dataCollections.map(key => [key, {}]));
   const boxed = value => value === undefined ? { vorhanden: false } : { vorhanden: true, wert: value };
   const unbox = value => value.vorhanden ? value.wert : undefined;
+  function antrittLimit(bewerb) {
+    const limit = Number(bewerb?.maxAntritte);
+    return Number.isSafeInteger(limit) && limit > 0 ? limit : 0;
+  }
+
+  function gleicheAntrittsgruppe(a, b) {
+    return a?.bewerbId === b.bewerbId && a?.sid === b.sid;
+  }
+
+  const antrittsgruppe = r => JSON.stringify([r.bewerbId, r.sid]);
+
+  function antrittLimitsPruefen(state, bestaetigt = state) {
+    const gruppen = new Map();
+    for (const r of Object.values(state.ergebnisse)) {
+      const limit = antrittLimit(get(state.bewerbe, r.bewerbId));
+      if (!r.sid || r.antrittStatus || !limit) continue;
+      const key = antrittsgruppe(r);
+      if (!gruppen.has(key)) gruppen.set(key, { limit, rows: [] });
+      gruppen.get(key).rows.push(r);
+    }
+    const wartende = {};
+    const warBestaetigt = r => {
+      const bisher = get(bestaetigt.ergebnisse, r.id);
+      return bisher && !bisher.antrittStatus && gleicheAntrittsgruppe(bisher, r) ? 1 : 0;
+    };
+    for (const { limit, rows } of gruppen.values()) {
+      if (rows.length <= limit) continue;
+      rows.sort((a, b) => warBestaetigt(b) - warBestaetigt(a) ||
+        String(a.erstellt || a.datum || "").localeCompare(String(b.erstellt || b.datum || "")) || a.id.localeCompare(b.id));
+      for (const r of rows.slice(limit)) wartende[r.id] = { ...r, antrittStatus: "wartet" };
+    }
+    return Object.keys(wartende).length ? { ...state, ergebnisse: { ...state.ergebnisse, ...wartende } } : state;
+  }
+
+  function paralleleAntrittsentscheidungenAbgleichen(base, local, remote, output) {
+    function entscheidungen(state) {
+      return new Set(Object.values(state.ergebnisse).filter(r => {
+        const vorher = get(base.ergebnisse, r.id);
+        return r.sid && gleicheAntrittsgruppe(vorher, r) && r.antrittStatus !== vorher.antrittStatus &&
+          (r.antrittStatus === "ausgeschlossen" || vorher.antrittStatus === "wartet" && !r.antrittStatus);
+      }).map(antrittsgruppe));
+    }
+    const eigene = entscheidungen(local), gemeinsame = entscheidungen(remote);
+    for (const r of Object.values(output.ergebnisse)) {
+      const gruppe = antrittsgruppe(r), bestaetigt = get(remote.ergebnisse, r.id);
+      if (!eigene.has(gruppe) || !gemeinsame.has(gruppe) || !gleicheAntrittsgruppe(bestaetigt, r)) continue;
+      // Bei paralleler Wahl alle Statuswerte der bereits bestätigten Entscheidung gemeinsam übernehmen.
+      if (r.antrittStatus === bestaetigt.antrittStatus) continue;
+      const { antrittStatus, ...zeile } = r;
+      if (bestaetigt.antrittStatus) zeile.antrittStatus = bestaetigt.antrittStatus;
+      output.ergebnisse[r.id] = zeile;
+    }
+  }
+
+  function antrittEntscheiden(state, id, wertung, ersetzen) {
+    const r = get(state.ergebnisse, id);
+    if (r?.antrittStatus !== "wartet") throw new Error("Der Antritt wartet nicht mehr auf eine Entscheidung.");
+    if (!wertung) return [{ ...r, antrittStatus: "ausgeschlossen" }];
+    const aktiv = Object.values(state.ergebnisse).filter(x => !x.antrittStatus && gleicheAntrittsgruppe(x, r));
+    const limit = antrittLimit(get(state.bewerbe, r.bewerbId));
+    const { antrittStatus, ...gewertet } = r;
+    if (!limit || aktiv.length < limit) return [gewertet];
+    const bisher = aktiv.find(x => x.id === ersetzen);
+    if (!bisher || aktiv.length > limit) throw new Error("Bitte den gewerteten Antritt wählen, der ersetzt werden soll.");
+    return [{ ...bisher, antrittStatus: "ausgeschlossen" }, gewertet];
+  }
+
   const programmFelder = ["programm", "serien", "zehntel"];
   const programmGleich = (a, b) => programmFelder.every(key => equal(get(a, key), get(b, key)));
   function ergebnisPasstProgramm(ergebnis, bewerb) {
@@ -118,7 +185,9 @@ globalThis.KSVTeam = (() => {
         } else if (collection === "geloescht") {
           value = equal(a, old) ? b : equal(b, old) ? a : (a?.zeit || "") > (b?.zeit || "") ? a : b;
         } else {
-          const add = (path, left, right) => conflict(collection, id, path, left, right);
+          const add = (path, left, right) => {
+            if (collection !== "ergebnisse" || path[0] !== "antrittStatus") conflict(collection, id, path, left, right);
+          };
           const marker = collection + "~" + id;
           if (joining && ((a && !b && get(remote.geloescht, marker)) || (b && !a && get(local.geloescht, marker)))) {
             add([], collection === "ergebnisse" ? resultat(a) : a, collection === "ergebnisse" ? resultat(b) : b);
@@ -179,7 +248,8 @@ globalThis.KSVTeam = (() => {
       }
     }
     Object.assign(output.konflikte, newConflicts);
-    return output;
+    paralleleAntrittsentscheidungenAbgleichen(base, local, remote, output);
+    return antrittLimitsPruefen(output, remote);
   }
 
   function atPath(value, path) {
@@ -661,6 +731,7 @@ globalThis.KSVTeam = (() => {
         if (this.app.draftOpen()) {
           throw new Error("Bitte schließe die offenen Eingaben ab und wähle das Backup erneut.");
         }
+        nextState = antrittLimitsPruefen(nextState);
         let response;
         try {
           response = await this.rpc(data.settings, data.session, "restore", {
@@ -780,7 +851,17 @@ globalThis.KSVTeam = (() => {
           if (!equal(local, merged)) this.app.apply(structuredClone(merged));
           await this.app.persist();
         }
-        const current = this.app.snapshot();
+        const snapshot = this.app.snapshot();
+        const current = antrittLimitsPruefen(snapshot, data.base);
+        if (current !== snapshot) {
+          if (this.app.draftOpen()) {
+            this.say("Abgleich wartet auf Eingabe");
+            return false;
+          }
+          this.app.apply(structuredClone(current));
+          await this.app.persist();
+          if (!equal(this.app.snapshot(), current)) continue;
+        }
         if (equal(current, data.base)) {
           if (data.pending) {
             data.pending = false;
@@ -802,5 +883,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v74", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm };
+  return { version: "team-v75", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittLimit, antrittEntscheiden };
 })();

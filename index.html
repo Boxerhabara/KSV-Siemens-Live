@@ -79,7 +79,17 @@ button:disabled{opacity:.5;cursor:default}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .schtab th,.schtab td{padding:7px 5px}.schtab .sortth{letter-spacing:.2px}
-.schtab .schuetzen-email{overflow-wrap:anywhere}
+.schuetzen-email-schalter{display:grid;align-items:center;width:100%;min-height:28px;padding:2px 3px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.schuetzen-email-schalter>*{grid-area:1/1}
+.schuetzen-email-schalter:focus-visible{outline:2px solid var(--acc)}
+.schuetzen-email-maske{color:var(--muted);letter-spacing:1px}
+.schuetzen-email-hinweis{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.schuetzen-email-wert,.schuetzen-email-schalter[aria-expanded="true"] .schuetzen-email-maske{visibility:hidden}
+.schuetzen-email-schalter[aria-expanded="true"] .schuetzen-email-wert{visibility:visible}
+@media (hover:hover){
+  .schuetzen-email-schalter:hover .schuetzen-email-maske{visibility:hidden}
+  .schuetzen-email-schalter:hover .schuetzen-email-wert{visibility:visible}
+}
 .sortth{cursor:pointer;user-select:none;white-space:nowrap}.sortth:hover{color:var(--acc)}.sortpfeil{font-size:11px;opacity:.8}.cbcol{width:36px;text-align:center}.cbcol input{width:20px;height:20px;cursor:pointer;margin:0}.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border:1px solid var(--acc);border-radius:8px}
 .antritt-sortkopf{padding:0}
 .antritt-sortkopf button{width:100%;min-height:40px;padding:7px 8px;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;cursor:pointer}
@@ -208,7 +218,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v72"></script>
+<script src="ksv-sync.js?v=team-v73"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1814,7 +1824,8 @@ function vSchuetzen(){
   <div class="card"><input id="sSuche" placeholder="Suchen nach Name, Verein oder Notiz …" value="${esc(UI.suche)}">
   <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
   ${list.length?`<div class="tw" style="margin-top:8px"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("email","Email-Adresse")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
-  ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td><td class="schuetzen-email">${esc(s.email||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
+  ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td>
+  <td class="schuetzen-email">${s.email?`<button type="button" class="schuetzen-email-schalter" aria-expanded="false"><span class="schuetzen-email-maske"><span aria-hidden="true">••••••••</span><span class="schuetzen-email-hinweis">E-Mail-Adresse anzeigen</span></span><span class="schuetzen-email-wert">${esc(s.email)}</span></button>`:""}</td><td>${esc(s.geburtsjahr||"")}</td>
   <td>${GES[s.geschlecht]||GES.m}</td><td><span class="pill">${KLASSEN[kl(s)]}</span></td>
   <td class="n">${nb(s)}</td><td class="small">${esc(s.notiz||"")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Keine Personen.</p>`}</div>`;
 }
@@ -3237,6 +3248,13 @@ function bind(){
   // Schützen
   on("sSuche","input",e=>{UI.suche=e.target.value;render()});
   on("sNeu","click",()=>schuetzeDialog(null));
+  onAll(".schuetzen-email-schalter","click",(e,ev)=>{
+    ev.stopPropagation();
+    if(ev.detail===0||ev.pointerType==="touch"||ev.pointerType==="pen"||matchMedia("(hover: none)").matches){
+      e.setAttribute("aria-expanded",String(e.getAttribute("aria-expanded")!=="true"));
+    }
+  });
+  onAll(".schuetzen-email-schalter","blur",e=>e.setAttribute("aria-expanded","false"));
   onAll("[data-editsch]","click",(e,ev)=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest("[data-cbcell]"))return;schuetzeDialog(S.schuetzen[e.dataset.editsch])});
   onAll("[data-cbcell]","click",(e,ev)=>{const id=e.dataset.cbcell,sel=UI.sSel||(UI.sSel=new Set());sel.has(id)?sel.delete(id):sel.add(id);render(true)});
   onAll("[data-ssort]","click",e=>{const k=e.dataset.ssort,so=UI.sSort||{k:"nachname",d:1};UI.sSort=so.k===k?{k,d:-so.d}:{k,d:1};render(true)});
@@ -3504,7 +3522,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v72";
+const APP_VERSION="team-v73";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

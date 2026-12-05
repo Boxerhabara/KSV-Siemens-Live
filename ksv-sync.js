@@ -802,5 +802,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v72", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm };
+  return { version: "team-v73", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm };
 })();

@@ -79,6 +79,7 @@ button:disabled{opacity:.5;cursor:default}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .schtab th,.schtab td{padding:7px 5px}.schtab .sortth{letter-spacing:.2px}
+.schtab .schuetzen-email{overflow-wrap:anywhere}
 .sortth{cursor:pointer;user-select:none;white-space:nowrap}.sortth:hover{color:var(--acc)}.sortpfeil{font-size:11px;opacity:.8}.cbcol{width:36px;text-align:center}.cbcol input{width:20px;height:20px;cursor:pointer;margin:0}.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border:1px solid var(--acc);border-radius:8px}
 .antritt-sortkopf{padding:0}
 .antritt-sortkopf button{width:100%;min-height:40px;padding:7px 8px;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;cursor:pointer}
@@ -207,7 +208,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v69"></script>
+<script src="ksv-sync.js?v=team-v71"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1774,7 +1775,7 @@ function vSchuetzen(){
   const so=UI.sSort&&UI.sSort.k!=="name"?UI.sSort:(UI.sSort={k:"nachname",d:1});
   const cmpS=(a,b)=>String(a||"").localeCompare(String(b||""),"de",{sensitivity:"base"});
   const leer=v=>v===""||v==null; // leere Werte immer ans Ende
-  const keyf={name:s=>sName(s),nachname:s=>s.nachname,vorname:s=>s.vorname,verein:s=>s.verein,jg:s=>s.geburtsjahr,geschlecht:s=>GES[s.geschlecht]||GES.m,klasse:s=>KLASSEN_ORD.indexOf(kl(s)),bewerbe:s=>nb(s),notiz:s=>s.notiz};
+  const keyf={name:s=>sName(s),nachname:s=>s.nachname,vorname:s=>s.vorname,verein:s=>s.verein,email:s=>s.email,jg:s=>s.geburtsjahr,geschlecht:s=>GES[s.geschlecht]||GES.m,klasse:s=>KLASSEN_ORD.indexOf(kl(s)),bewerbe:s=>nb(s),notiz:s=>s.notiz};
   const list=Object.values(S.schuetzen).filter(s=>!q||sName(s).toLowerCase().includes(q)||(s.verein||"").toLowerCase().includes(q)||(s.notiz||"").toLowerCase().includes(q))
     .sort((x,y)=>{const a=keyf[so.k](x),b=keyf[so.k](y);if(leer(a)!==leer(b))return leer(a)?1:-1;
       const c=typeof a==="number"&&typeof b==="number"?a-b:(so.k==="jg"?Number(a)-Number(b):cmpS(a,b));return c*so.d||cmpS(sName(x),sName(y))});
@@ -1784,8 +1785,8 @@ function vSchuetzen(){
   return `<div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
   <div class="card"><input id="sSuche" placeholder="Suchen nach Name, Verein oder Notiz …" value="${esc(UI.suche)}">
   <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
-  ${list.length?`<div class="tw" style="margin-top:8px"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
-  ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
+  ${list.length?`<div class="tw" style="margin-top:8px"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("email","Email-Adresse")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
+  ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td><td class="schuetzen-email">${esc(s.email||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
   <td>${GES[s.geschlecht]||GES.m}</td><td><span class="pill">${KLASSEN[kl(s)]}</span></td>
   <td class="n">${nb(s)}</td><td class="small">${esc(s.notiz||"")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Keine Personen.</p>`}</div>`;
 }
@@ -2186,7 +2187,7 @@ function schuetzeDialog(s,onSaved){
   <div class="row" style="margin-top:10px"><div><label>Geburtsjahr</label><input type="number" id="dJg" value="${esc(s.geburtsjahr)}" placeholder="z. B. 1975"></div>
   <div><label>Geschlecht</label><select id="dG"><option value="m" ${s.geschlecht==="m"?"selected":""}>männlich</option><option value="w" ${s.geschlecht==="w"?"selected":""}>weiblich</option><option value="x" ${s.geschlecht==="x"?"selected":""}>inter / divers</option></select></div></div>
   <div class="row" style="margin-top:10px"><div><label>Verein</label><input id="dVer" value="${esc(s.verein)}"></div>
-  <div><label for="dMail">E-Mail für Urkunden</label><input id="dMail" type="email" autocomplete="email" maxlength="254" value="${esc(s.email||"")}"></div></div>
+  <div><label for="dMail">Email-Adresse</label><input id="dMail" type="email" autocomplete="email" maxlength="254" value="${esc(s.email||"")}"></div></div>
   <div style="margin-top:10px"><label for="dNot">Notiz</label><input id="dNot" value="${esc(s.notiz||"")}"></div>
   <div class="notice" id="dDup" style="display:none;margin-top:10px"></div>
   <div class="right">${!n?`<button class="b d" id="dDel">Löschen</button>`:""}<button class="b g" id="dAbbr">Abbrechen</button><button class="b" id="dOk">Speichern</button></div>`,()=>{
@@ -3474,7 +3475,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v69";
+const APP_VERSION="team-v71";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

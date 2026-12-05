@@ -207,7 +207,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v67"></script>
+<script src="ksv-sync.js?v=team-v69"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -702,7 +702,23 @@ function serPaare(b){ // vom Ende her immer 2 Serien derselben Art (z. B. 20-s-S
 /* Kleinkaliber: ISSF-Regel 6.15.1 – a) mehr Innenzehner, b) letzte 10 Schuss (rückwärts in 10er-Blöcken), c) Schuss für Schuss vom letzten Schuss (X schlägt 10), e) gleicher Rang */
 const REIHUNG_GK="Bei Ringgleichheit entscheidet laut FFWGK-Regel 8.2.1 die Summe der beiden letzten Serien, sind diese gleich, die beiden davor usw.";
 const REIHUNG_KK="Bei Ringgleichheit gilt für Kleinkaliber die ISSF-Regel 6.15.1: a) mehr Innenzehner, b) höhere Ringzahl der letzten 10 Schuss, dann der 10 Schuss davor usw., c) Schuss für Schuss ab dem letzten Schuss (ein Innenzehner schlägt einen Zehner). Ist danach alles gleich, gilt derselbe Rang (alphabetisch nach Familienname).";
-function reihungTexte(b){const k=kaliberListe(b);const l=[];if(k.some(x=>x!=="KK"))l.push((k.includes("KK")?"Großkaliber: ":"")+REIHUNG_GK);if(k.includes("KK"))l.push((k.some(x=>x!=="KK")?"Kleinkaliber: ":"")+REIHUNG_KK);return l}
+const REIHUNG_SPASS="Bei Punktegleichstand entscheiden zuerst weniger Fehlschüsse (F oder 0), danach weniger Treffer mit Minuspunkten. Sind auch diese gleich oder fehlen Einzelschüsse, gilt derselbe Rang.";
+function reihungTexte(b){
+  if(b.programm==="spass")return [REIHUNG_SPASS];
+  const k=kaliberListe(b);const l=[];if(k.some(x=>x!=="KK"))l.push((k.includes("KK")?"Großkaliber: ":"")+REIHUNG_GK);if(k.includes("KK"))l.push((k.some(x=>x!=="KK")?"Kleinkaliber: ":"")+REIHUNG_KK);return l
+}
+function gespeicherteSchuesse(r,i,anzahl){
+  const wert=r.schuss?.[i];
+  if(typeof wert!=="string")return null;
+  const schuesse=wert.split(",").map(v=>v.trim().toLowerCase().replace("−","-"));
+  return schuesse.length===anzahl&&schuesse.every(v=>v==="x"||v==="f"||(v!==""&&Number.isFinite(Number(v))))?schuesse:null;
+}
+function spassVektor(b,r){
+  const treffer=trefferZaehlen(b,r);
+  if(!treffer)return [];
+  const minustreffer=Object.entries(treffer).reduce((summe,[wert,anzahl])=>summe+(Number(wert)<0?anzahl:0),0);
+  return [-treffer.F,-minustreffer];
+}
 function issfVektor(b,r){
   const bloecke=[xSumme(r)],einzel=[];
   let punkte=0,anzahl=0,vollstaendig=true;
@@ -712,8 +728,8 @@ function issfVektor(b,r){
   };
   for(let i=b.serien.length-1;i>=0;i--){
     const serie=b.serien[i],zahl=Number(serie.schuss)||5,max=Number(serie.maxRing)||10;
-    const schuesse=r.schuss?.[i]?.split(",").map(v=>v.trim().toLowerCase().replace("−","-"));
-    if(schuesse?.length===zahl&&schuesse.every(v=>v==="x"||v==="f"||(v!==""&&Number.isFinite(Number(v))))){
+    const schuesse=gespeicherteSchuesse(r,i,zahl);
+    if(schuesse){
       for(const schuss of schuesse.reverse()){
         const wert=schuss==="x"?max:schuss==="f"?0:Number(schuss);
         add(wert,1);einzel.push(wert+(schuss==="x"?.5:0));
@@ -730,26 +746,36 @@ function issfVektor(b,r){
 }
 function istISSF(r){return (r&&r.kal)==="KK"}
 function trefferVektor(b,r){const v=r.serien||[];
+  if(b.programm==="spass")return spassVektor(b,r);
   if(istISSF(r))return issfVektor(b,r);
   return serPaare(b).map(p=>Math.round(p.reduce((a,i)=>a+(Number(v[i])||0),0)*10)/10)}
 function wertungsVektoren(b,ergebnisse){
   const vektoren=new Map(ergebnisse.map(r=>[r,trefferVektor(b,r)]));
   const vergleichbar=new Map();
+  const spass=b.programm==="spass";
+  const gruppe=(r,vektor)=>JSON.stringify([r.total,spass?null:vektor[0]]);
   for(const r of ergebnisse){
-    if(!istISSF(r))continue;
-    const vektor=vektoren.get(r),gruppe=JSON.stringify([r.total,vektor[0]]);
-    vergleichbar.set(gruppe,Math.min(vergleichbar.get(gruppe)??vektor.length,vektor.length));
+    if(!spass&&!istISSF(r))continue;
+    const vektor=vektoren.get(r),key=gruppe(r,vektor);
+    vergleichbar.set(key,Math.min(vergleichbar.get(key)??vektor.length,vektor.length));
   }
   // Bei gleichem Ergebnis nur Kriterien verwenden, die für alle Betroffenen verfügbar sind.
   for(const r of ergebnisse){
-    if(!istISSF(r))continue;
+    if(!spass&&!istISSF(r))continue;
     const vektor=vektoren.get(r);
-    vektor.length=vergleichbar.get(JSON.stringify([r.total,vektor[0]]));
+    vektor.length=vergleichbar.get(gruppe(r,vektor));
   }
   return vektoren;
 }
 function vektorCmp(a,b){const n=Math.max(a.length,b.length);for(let i=0;i<n;i++){const d=(b[i]||0)-(a[i]||0);if(d)return d}return 0}
 function vektorText(b,a,o,kk){ // Anmerkung: was bei Ringgleichheit entschieden hat
+  if(b.programm==="spass"){
+    if(a.length<2||o.length<2)return "Gleichstand – Einzelschüsse fehlen";
+    for(const [i,merkmal] of ["Fehlschüsse","Treffer mit Minuspunkten"].entries()){
+      if(a[i]!==o[i])return `${a[i]>o[i]?"Weniger":"Mehr"} ${merkmal} (${num(-a[i])} : ${num(-o[i])})`;
+    }
+    return "Gleichstand";
+  }
   if(kk){const N=(b.serien||[]).reduce((s,x)=>s+(Number(x.schuss)||5),0),bloecke=Math.ceil(N/10),n=Math.max(a.length,o.length);
     for(let i=0;i<n;i++){const d=(a[i]||0)-(o[i]||0);if(!d)continue;const w=d>0?"Besser":"Schlechter",z=v=>v===10.5?"X":num(v||0);
       if(i===0)return (d>0?"Mehr":"Weniger")+" Innenzehner ("+num(a[0]||0)+" : "+num(o[0]||0)+")";
@@ -1074,7 +1100,7 @@ function vWertung(b){
   if(f==="gesamt")html+=tbl(rangiere(all),"Gesamtwertung");
   else if(f==="w"||f==="m"||f==="x")html+=tbl(rangiere(all.filter(r=>r.geschlecht===f&&!r.gast)),f==="w"?"Damen – alle Klassen":f==="m"?"Herren – alle Klassen":"Inter");
   else klassen.filter(({k})=>f==="klassen"||f==="k:"+k).forEach(({k,rows})=>{html+=tbl(rows,KLASSEN[k],k==="G"?"":wertbar(rows))});
-  html+=`<p class="small muted">Reihung bei Ringgleichheit – ${reihungTexte(b).map(esc).join("<br>")}</p>`;
+  html+=`<p class="small muted">${b.programm==="spass"?"Reihung bei Punktegleichstand":"Reihung bei Ringgleichheit"} – ${reihungTexte(b).map(esc).join("<br>")}</p>`;
   return html+abschlussHTML(b);
 }
 
@@ -2248,8 +2274,11 @@ async function kopieren(text,msg){try{await navigator.clipboard.writeText(text);
 const VEREIN={name:"KSV-Siemens Sportschützen",adresse:"Wielandweg 25, 1220 Wien",web:"https://ksvsiemens.at/sportschuetzen",logo:"data:image/jpeg;base64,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"};
 function trefferZaehlen(b,r){ // aus den Einzelschüssen; null wenn nicht für alle Serien vorhanden
   const n=(b.serien||[]).length,c={X:0,10:0,9:0,8:0,7:0,6:0,5:0,4:0,3:0,2:0,1:0,F:0};
-  for(let i=0;i<n;i++){const t=(r.schuss||[])[i];if(!t)return null;
-    t.split(",").forEach(s=>{s=s.trim().toLowerCase();if(s==="x")c.X++;else if(s==="f")c.F++;else{const v=Number(s);if(v===0||isNaN(v))c.F++;else c[String(v)]=(c[String(v)]||0)+1}})}
+  for(let i=0;i<n;i++){
+    const gespeichert=(r.schuss||[])[i];
+    const schuesse=b.programm==="spass"?gespeicherteSchuesse(r,i,Number(b.serien[i].schuss)||5):gespeichert&&gespeichert.split(",");
+    if(!schuesse)return null;
+    schuesse.forEach(s=>{s=s.trim().toLowerCase();if(s==="x")c.X++;else if(s==="f")c.F++;else{const v=Number(s);if(v===0||isNaN(v))c.F++;else c[String(v)]=(c[String(v)]||0)+1}})}
   return c;
 }
 function listeDaten(b,kal){
@@ -2269,7 +2298,7 @@ function listeDaten(b,kal){
   });
   const details=[];
   rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e),total:e.total,xs:xSumme(e),tv:vektoren.get(e),notiz:e.notiz||""})));
-  details.sort((x,y)=>y.total-x.total||vektorCmp(x.tv,y.tv)||x.name.localeCompare(y.name,"de")); // gleiche Reihung wie die Ergebnisliste (GK: FFWGK 8.2.1, KK: ISSF 6.15.1)
+  details.sort((x,y)=>y.total-x.total||vektorCmp(x.tv,y.tv)||x.name.localeCompare(y.name,"de")); // gleiche Reihung wie die Ergebnisliste
   const daten=[...new Set(Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&komplett(b,r)).map(r=>r.datum).filter(Boolean))].sort();
   const klassen=wertungKlassen(rows);
   const anzDG=durchgangAnzahl(b,true);
@@ -2482,6 +2511,7 @@ function pdfDokument(b,blaetter,seitenVorher=0){
   const leiter=sichtbarerFunktionsname(b,"leiter");
   const autor=leiter?pdfUmbruch("Autor: "+leiter,0,7.5,BW).filter(Boolean):[];
   const MB=62+Math.max(0,autor.length-1)*10;
+  const tabellenUnterkante=Math.max(MB,PH*0.25),tabellenPlatz=PH-MT-tabellenUnterkante;
   const seiten=[],ausschreibungsSeiten=new Set();let ops=null,y=0;
   const BILDER=[];const bildName=d=>{let i=BILDER.findIndex(x=>x.d===d);if(i<0){BILDER.push({d});i=BILDER.length-1}return "Im"+i};
   let mitUnterschriften=false;
@@ -2505,34 +2535,76 @@ function pdfDokument(b,blaetter,seitenVorher=0){
     const X=[ML];cw.forEach((w,i)=>X.push(X[i]+w*k));
     const span={};(sh.merges||[]).forEach(m=>{const mm=m.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);if(!mm)return;const ci=c=>[...c].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1;span[(Number(mm[2])-1)+":"+ci(mm[1])]=ci(mm[3])});
     const leer=row=>!row.some(c=>c&&(c.v!==""&&c.v!=null||PDF_STIL[c.s||0].rand));
+    const istTabellenkopf=row=>row.some(Boolean)&&row.every(c=>!c||PDF_STIL[c.s||0].fill==="0F9ED5");
     let kopf=[]; // Tabellenkopf – wird nach einem Seitenumbruch wiederholt
-    const zeile=(row,ri,wdh,messen)=>{
-      // Zellen mit Breite bestimmen
-      const zellen=[];for(let ci=0;ci<row.length;ci++){const c=row[ci];if(c==null)continue;const st=PDF_STIL[c.s||0]||PDF_STIL[0];
-        let end=span[ri+":"+ci]!=null?span[ri+":"+ci]:ci;
-        if(st.frei&&span[ri+":"+ci]==null){while(end+1<nc&&(row[end+1]==null||row[end+1].v===""&&!(PDF_STIL[row[end+1].s||0]||{}).rand))end++}
-        zellen.push({c,st,x:X[ci],w:X[Math.min(end+1,X.length-1)]-X[ci]});if(span[ri+":"+ci]!=null)ci=end}
-      zellen.forEach(z=>{const t=fmt(z.c.v),pad=z.st.rand?3:0,lh=z.st.gr*1.22;z.lines=t?(z.st.umbruch||z.st.frei?pdfUmbruch(t,z.st.fett,z.st.gr,z.w-2*pad):[t]):[];
-        if(!z.st.umbruch&&!z.st.frei&&z.lines.length)z.lines=[z.lines[0]];z.h=Math.max(1,z.lines.length)*lh+(z.st.rand?5:3)});
-      const h=Math.max(...zellen.map(z=>z.h),12),istKopf=zellen.length&&zellen.every(z=>z.st.fill==="0F9ED5");
-      if(messen)return h;
-      if(!wdh){
-        if(istKopf){if(!kopf.length){const tot=tabHoehe(ri);if(y-tot<MB&&tot<=PH-MT-MB)neueSeite();else if(y-h-60<MB)neueSeite()}kopf.push([row,ri])}
-        else{if(y-h<MB){neueSeite();kopf.forEach(([r2,i2])=>zeile(r2,i2,true))}if(!zellen.some(z=>z.st.rand))kopf=[]}
-      }
+    const zeilenhoehe=zellen=>Math.max(12,...zellen.map(({st,lines})=>Math.max(1,lines.length)*st.gr*1.22+(st.rand?5:3)));
+    const zeichneZeile=(zellen,h)=>{
       zellen.forEach(z=>{const st=z.st;
         if(st.fill)ops.push(`${rgb(st.fill)} rg ${z.x.toFixed(2)} ${(y-h).toFixed(2)} ${z.w.toFixed(2)} ${h.toFixed(2)} re f`);
         if(st.rand)ops.push(`0.45 w 0.35 0.35 0.35 RG ${z.x.toFixed(2)} ${(y-h).toFixed(2)} ${z.w.toFixed(2)} ${h.toFixed(2)} re S`);
         const pad=st.rand?3:0,lh=st.gr*1.22;
         z.lines.forEach((l,li)=>{const tw=pdfBreite(l,st.fett,st.gr);const tx=st.mitte?z.x+(z.w-tw)/2:z.x+pad;const ty=y-(st.rand?2.5:1.5)-st.gr*0.92-li*lh;
           text(tx,ty,l,st.gr,st.fett,st.weiss?"FFFFFF":null);if(st.unter)ops.push(`0.6 w 0 0 0 RG ${tx.toFixed(2)} ${(ty-1.4).toFixed(2)} m ${(tx+tw).toFixed(2)} ${(ty-1.4).toFixed(2)} l S`)})});
-      y-=h};
+      y-=h;
+    };
+    const tabelleFortsetzen=()=>{
+      neueSeite();
+      kopf.forEach(([row,ri])=>zeile(row,ri,true));
+    };
+    const zeile=(row,ri,wdh,messen)=>{
+      // Zellen mit Breite bestimmen
+      const zellen=[];for(let ci=0;ci<row.length;ci++){const c=row[ci];if(c==null)continue;const st=PDF_STIL[c.s||0]||PDF_STIL[0];
+        let end=span[ri+":"+ci]!=null?span[ri+":"+ci]:ci;
+        if(st.frei&&span[ri+":"+ci]==null){while(end+1<nc&&(row[end+1]==null||row[end+1].v===""&&!(PDF_STIL[row[end+1].s||0]||{}).rand))end++}
+        zellen.push({c,st,x:X[ci],w:X[Math.min(end+1,X.length-1)]-X[ci]});if(span[ri+":"+ci]!=null)ci=end}
+      zellen.forEach(z=>{
+        const t=fmt(z.c.v),pad=z.st.rand?3:0;
+        z.lines=t?(z.st.umbruch||z.st.frei?pdfUmbruch(t,z.st.fett,z.st.gr,z.w-2*pad):[t]):[];
+      });
+      const h=zeilenhoehe(zellen);
+      if(messen)return h;
+      if(wdh){zeichneZeile(zellen,h);return}
+      if(istTabellenkopf(row)){
+        if(!kopf.length&&y-tabellenAnfangHoehe(ri)<tabellenUnterkante&&y<PH-MT-1)neueSeite();
+        kopf.push([row,ri,h]);
+        zeichneZeile(zellen,h);
+        return;
+      }
+      if(!zellen.some(z=>z.st.rand)){
+        kopf=[];
+        if(y-h<MB)neueSeite();
+        zeichneZeile(zellen,h);
+        return;
+      }
+      const kopfhoehe=kopf.reduce((summe,[,,hoehe])=>summe+hoehe,0);
+      if(y-h<tabellenUnterkante&&(h+kopfhoehe<=tabellenPlatz||y-tabellenUnterkante<60))tabelleFortsetzen();
+      if(y-h>=tabellenUnterkante){zeichneZeile(zellen,h);return}
+      // Nur Zeilen, die höher als eine Seite sind, werden in Teilzeilen aufgeteilt.
+      while(zellen.some(z=>z.lines.length)){
+        const teil=zellen.map(z=>{
+          const platz=y-tabellenUnterkante-(z.st.rand?5:3);
+          const anzahl=Math.max(1,Math.floor(platz/(z.st.gr*1.22)));
+          return {...z,lines:z.lines.splice(0,anzahl)};
+        });
+        zeichneZeile(teil,zeilenhoehe(teil));
+        if(zellen.some(z=>z.lines.length))tabelleFortsetzen();
+      }
+    };
     const untenStart=sh.rows.findIndex(r=>r&&r.unten);
-    // Tabelle möglichst auf einer Seite: Höhe ab Zeile i bis zur nächsten Leerzeile
-    const tabHoehe=i=>{let t=0;for(let k=i;k<sh.rows.length;k++){const r=sh.rows[k];if(!r||leer(r)||r.unten)break;t+=r.unterschrift?96:zeile(r,k,true,true)}return t};
+    const tabellenAnfangHoehe=i=>{
+      let summe=0;
+      for(let k=i;k<sh.rows.length;k++){
+        const r=sh.rows[k];
+        if(!r||leer(r)||r.unten||r.unterschrift)break;
+        const h=zeile(r,k,true,true);
+        if(!istTabellenkopf(r))return summe+(summe+h>tabellenPlatz?60:h);
+        summe+=h;
+      }
+      return summe;
+    };
     { // Überschrift + Einleitung + erste Tabelle zusammenhalten
-      const k0=sh.rows.findIndex(r=>r&&r.some(c=>c&&PDF_STIL[c.s||0].fill==="0F9ED5"));
-      if(k0>0&&y<PH-MT-1){let t=0;for(let k=0;k<k0;k++){const r=sh.rows[k];t+=!r||leer(r)?7:zeile(r,k,true,true)}t+=tabHoehe(k0);if(y-t<MB&&t<=PH-MT-MB)neueSeite()}}
+      const k0=sh.rows.findIndex(r=>r&&istTabellenkopf(r));
+      if(k0>0&&y<PH-MT-1){let t=0;for(let k=0;k<k0;k++){const r=sh.rows[k];t+=!r||leer(r)?7:zeile(r,k,true,true)}t+=tabellenAnfangHoehe(k0);if(y-t<tabellenUnterkante)neueSeite()}}
     sh.rows.forEach((row,ri)=>{
       row=row||[];
       if(row.nurExcel)return;
@@ -3402,7 +3474,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v67";
+const APP_VERSION="team-v69";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

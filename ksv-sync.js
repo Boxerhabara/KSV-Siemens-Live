@@ -498,6 +498,51 @@ globalThis.KSVTeam = (() => {
       return this.request(settings, "/rest/v1/rpc/ksv_team_" + action, body, session);
     }
 
+    async signatureFiles() {
+      const sessionError = () => Object.assign(new Error("Anmeldung nötig"), { status: 401 });
+      if (!this.data?.session?.access_token) throw sessionError();
+      if (!this.app.online()) throw new Error("Keine Internetverbindung");
+      if (this.data.session.expiry < Date.now() + 30000) await this.onlineOperation(() => {});
+
+      const { settings, session } = this.data ?? {};
+      const current = () => this.data?.settings === settings && this.data?.session?.user === session?.user && !!this.data?.session;
+      if (!session?.access_token || !current()) throw sessionError();
+      const allowed = await this.request(settings, "/rest/v1/rpc/ksv_signatures_allowed", {}, session);
+      if (allowed !== true) throw Object.assign(new Error("Keine Freigabe für Unterschriften"), { status: 403 });
+
+      const bucket = "ksv-unterschriften";
+      const names = new Set(), limit = 100;
+      for (let offset = 0; ; offset += limit) {
+        const files = await this.request(settings, "/storage/v1/object/list/" + bucket,
+          { prefix: "", limit, offset, sortBy: { column: "name", order: "asc" } }, session);
+        if (!current()) throw sessionError();
+        for (const { id, name } of files) {
+          if (id && typeof name === "string" && /^[^/\\\u0000-\u001f]+\.(?:png|jpe?g)$/i.test(name)) names.add(name);
+        }
+        if (files.length < limit) break;
+      }
+
+      const download = async name => {
+        if (!names.has(name)) throw new Error("Unbekannte Unterschrift");
+        if (!current()) throw sessionError();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        try {
+          const response = await fetch(settings.url + "/storage/v1/object/authenticated/" + bucket + "/" + encodeURIComponent(name), {
+            headers: { apikey: settings.key, Authorization: "Bearer " + this.data.session.access_token },
+            signal: controller.signal, cache: "no-store", credentials: "omit", redirect: "error"
+          });
+          if (!response.ok) throw Object.assign(new Error("Unterschrift konnte nicht geladen werden"), { status: response.status });
+          const picture = await response.blob();
+          if (!current()) throw sessionError();
+          return picture;
+        } finally {
+          clearTimeout(timeout);
+        }
+      };
+      return { names: [...names], download, current };
+    }
+
     async sendCertificate(urkunde) {
       const data = this.data;
       if (!data?.session?.access_token || this.accountBusy) {
@@ -757,5 +802,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v71", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm };
+  return { version: "team-v72", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm };
 })();

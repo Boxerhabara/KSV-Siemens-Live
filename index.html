@@ -218,7 +218,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v73"></script>
+<script src="ksv-sync.js?v=team-v74"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1644,6 +1644,9 @@ const BEWERBSFUNKTIONEN=[
 ];
 function funktionSichtbar(b,feld){return b.ergebnisFunktionen?.[feld]!==false}
 function sichtbarerFunktionsname(b,feld){return funktionSichtbar(b,feld)&&typeof b[feld]==="string"?b[feld].trim():""}
+function sichtbareBewerbsfunktionen(b){
+  return BEWERBSFUNKTIONEN.map(({feld,titel})=>({name:sichtbarerFunktionsname(b,feld),titel})).filter(({name})=>name);
+}
 
 const UNTERSCHRIFTEN_KEY="ksv_unterschriften";
 function lokaleUnterschriftenVorschau(){return ["localhost","127.0.0.1","[::1]"].includes(location.hostname)}
@@ -1714,7 +1717,7 @@ async function lokaleUnterschriftsdateien(){
 }
 async function unterschriftenFuerBewerb(b){
   const bilder=new Map(),fehlend=[];
-  const sichtbar=[...new Set(BEWERBSFUNKTIONEN.map(({feld})=>sichtbarerFunktionsname(b,feld)).filter(Boolean))];
+  const sichtbar=[...new Set(sichtbareBewerbsfunktionen(b).map(({name})=>name))];
   if(!sichtbar.length)return {bilder,fehlend};
   const namen=new Set(BEWERBSFUNKTIONEN.map(({feld})=>unterschriftSchluessel(b[feld])).filter(Boolean));
   const lokal=lokaleUnterschriftenAktiv();
@@ -1778,7 +1781,7 @@ function vBewerbForm(b){
   <div><label>Status</label><select id="fStatus"><option value="offen" ${b.status!=="abgeschlossen"?"selected":""}>offen</option><option value="abgeschlossen" ${b.status==="abgeschlossen"?"selected":""}>abgeschlossen</option></select></div></div>
   <div class="row" style="margin-top:10px">${BEWERBSFUNKTIONEN.map(({feld,id,titel})=>`
     <div><label for="${id}">${titel}</label><input id="${id}" value="${esc(b[feld]||"")}" placeholder="Vor- und Nachname" autocomplete="off">
-    ${n?"":`<label class="bewerbsfunktion-export" for="${id}Export"><input type="checkbox" id="${id}Export" data-keepchecked aria-label="${titel} in Ergebnisliste anzeigen"${funktionSichtbar(b,feld)?" checked":""}>In Ergebnisliste anzeigen</label>`}</div>`).join("")}</div>
+    ${n?"":`<label class="bewerbsfunktion-export" for="${id}Export"><input type="checkbox" id="${id}Export" data-keepchecked aria-label="${titel} in Ergebnisliste und Urkunden anzeigen"${funktionSichtbar(b,feld)?" checked":""}>In Ergebnisliste und Urkunden anzeigen</label>`}</div>`).join("")}</div>
   <div class="row" style="margin-top:10px"><div><label>Beginn</label><input type="date" id="fStart" value="${esc(b.start)}"></div>
   <div><label for="fEnde">Ende</label><input type="date" id="fEnde" value="${esc(b.ende||"")}"></div>
 </div>
@@ -2194,11 +2197,11 @@ function vDaten(){
   <p class="small muted">Beim Zusammenführen wird nichts ersetzt: Neues kommt dazu, bei Änderungen gewinnt der neuere Stand, Gelöschtes wird auch hier gelöscht. Eine ältere Datei bringt deshalb meist nichts – dafür „Backup einspielen“ verwenden.</p>
   <div style="margin-top:8px"><label>⬇ Datei zusammenführen</label><input type="file" id="impFile" style="max-width:360px"></div>
   <div style="margin-top:8px"><button class="b g sm" id="cpJson">Verschlüsselte Sicherung kopieren</button></div></details>`}
-  <h3>Unterschriften für Ergebnislisten</h3>
+  <h3>Unterschriften für Ergebnislisten und Urkunden</h3>
   ${lokaleUnterschriftenAktiv()?`<p class="small muted">Die App ordnet die Bilder anhand der Dateinamen zu, z. B. „Nachname.jpg“ oder „Vorname Nachname.png“. Geladene Bilder werden auf diesem Gerät gespeichert.</p>
   <button type="button" class="b g" id="unterschriftenLaden">Unterschriften laden</button>
   <input type="file" id="unterschriftenDateien" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple hidden>`:
-  `<p class="small muted">Mit einem freigegebenen Vereinskonto lädt die App beim PDF- oder Excel-Export die passenden Unterschriften automatisch. Dafür ist eine Internetverbindung nötig.</p>`}
+  `<p class="small muted">Mit einem freigegebenen Vereinskonto lädt die App die passenden Unterschriften für Ergebnislisten und Urkunden beim Export automatisch. Dafür ist eine Internetverbindung nötig.</p>`}
   <h3>Personen per CSV importieren</h3>
   <p class="small muted">Spalten: Nachname;Vorname;Geburtsjahr;Geschlecht (m/w/x);Verein – eine Person pro Zeile.</p>
   <div class="notice small" style="margin:6px 0 8px"><b>Achtung Reihenfolge:</b> zuerst der <b>Nachname</b>, dann der <b>Vorname</b> – also <b>Nachname;Vorname;Geburtsjahr;Geschlecht;Verein</b> (z. B. <i>Schaidl;Roman;1980;m;KSV Siemens</i>). Steht in deiner Liste der Vorname vorne, werden die Namen vertauscht gespeichert.</div>
@@ -2728,7 +2731,7 @@ async function pdfListe(b,unterschriften){
   return pdfDokument(b,[shA,sh1,sh3].filter(Boolean))
 }
 
-async function pdfUrkunden(b,eintraege){
+async function pdfUrkunden(b,eintraege,unterschriften=new Map()){
   const erstelltAm=new Date();
   const datum=new Intl.DateTimeFormat("de-AT",{dateStyle:"long",timeZone:"Europe/Vienna"}).format(erstelltAm);
   const {PDFDocument,StandardFonts,rgb}=await ladePdfLib();
@@ -2744,6 +2747,11 @@ async function pdfUrkunden(b,eintraege){
   const farbe=hex=>rgb(...hex.match(/../g).map(teil=>parseInt(teil,16)/255));
   const dunkel=farbe("163638"),petrol=farbe("006A72"),gold=farbe("A07842"),linie=farbe("B5CAC5"),hell=farbe("D7E2DF"),grau=farbe("536A68");
   const zeichen=new Map([name,veranstaltung,details].map(schrift=>[schrift,new Set(schrift.getCharacterSet())]));
+  const funktionen=await Promise.all(sichtbareBewerbsfunktionen(b).map(async funktion=>{
+    const scan=unterschriften.get(funktion.name);
+    return {...funktion,bild:scan?await pdf.embedJpg(dataUrlBytes(scan.d)):null};
+  }));
+  const unterschriftenAbstand=funktionen.length===3?161:186;
   const rangfarben={
     1:["976817","FBF4E2","C5A25E"],
     2:["5C6E82","F1F4F7","A4B1BD"],
@@ -2757,13 +2765,12 @@ async function pdfUrkunden(b,eintraege){
   function textMittig(seite,text,y,font,size,color,x=mitte){
     seite.drawText(text,{x:x-font.widthOfTextAtSize(text,size)/2,y,font,size,color})
   }
-  async function beschriftung(seite,text,y,font,groesse,ton){
+  async function beschriftung(seite,text,y,font,groesse,ton,x=mitte,maxBreite=460){
     const wert=String(text).normalize("NFC").replace(/\s+/g," ").trim();
     if(!wert)return;
-    const maxBreite=460;
     if([...wert].every(ch=>zeichen.get(font).has(ch.codePointAt(0)))){
       const size=Math.min(groesse,maxBreite/font.widthOfTextAtSize(wert,1));
-      textMittig(seite,wert,y,font,size,ton);
+      textMittig(seite,wert,y,font,size,ton,x);
       return
     }
     // Ersatz für Schriftzeichen außerhalb der eingebauten PDF-Schriften.
@@ -2780,7 +2787,7 @@ async function pdfUrkunden(b,eintraege){
     ctx.fillText(wert,abstand,oben+abstand);
     const grafik=await pdf.embedPng(canvas.toDataURL("image/png"));
     const width=canvas.width/skala,height=canvas.height/skala;
-    seite.drawImage(grafik,{x:mitte-width/2,y:y-(unten+abstand)/skala,width,height})
+    seite.drawImage(grafik,{x:x-width/2,y:y-(unten+abstand)/skala,width,height})
   }
 
   for(const eintrag of eintraege){
@@ -2810,7 +2817,17 @@ async function pdfUrkunden(b,eintraege){
     const wertung=[eintrag.wertung,eintrag.kal?KAL[eintrag.kal]:""].filter(Boolean).join(" · ");
     await beschriftung(seite,wertung,274,details,11,grau);
     await beschriftung(seite,"Ausgestellt am "+datum,247,details,13,grau);
-    linienzug(mitte-18,110,mitte+18,110)
+    if(!funktionen.length)linienzug(mitte-18,110,mitte+18,110);
+    for(const [index,funktion] of funktionen.entries()){
+      const x=mitte+(index-(funktionen.length-1)/2)*unterschriftenAbstand;
+      if(funktion.bild){
+        const {width,height}=funktion.bild.scaleToFit(116,36);
+        seite.drawImage(funktion.bild,{x:x-width/2,y:101,width,height});
+      }
+      linienzug(x-62,99,x+62,99,linie,.75);
+      await beschriftung(seite,funktion.name,82,veranstaltung,11,dunkel,x,145);
+      textMittig(seite,funktion.titel,65,details,9,grau,x);
+    }
   }
   return new Blob([await pdf.save()],{type:"application/pdf"})
 }
@@ -2821,9 +2838,9 @@ function urkundeDateiname(b,eintrag){
   return ["Urkunde",teil(eintrag.name,60)||"Schütze",teil(b.name,55),teil(eintrag.wertung,32),teil(eintrag.kal,10)].filter(Boolean).join("_")+".pdf"
 }
 
-async function zipUrkunden(b,eintraege){
+async function zipUrkunden(b,eintraege,unterschriften){
   const {PDFDocument}=await ladePdfLib();
-  const quelle=await PDFDocument.load(await (await pdfUrkunden(b,eintraege)).arrayBuffer(),{updateMetadata:false});
+  const quelle=await PDFDocument.load(await (await pdfUrkunden(b,eintraege,unterschriften)).arrayBuffer(),{updateMetadata:false});
   const dateien=[],dateinamen=new Set();
   for(const [index,eintrag] of eintraege.entries()){
     const basis=urkundeDateiname(b,eintrag);
@@ -2847,8 +2864,11 @@ async function urkundenAnbieten(button,b,eintraege,datei,alsZip=false){
   if(button.disabled||!eintraege.length)return;
   button.disabled=true;
   try{
-    const dokument=await (alsZip?zipUrkunden(b,eintraege):pdfUrkunden(b,eintraege));
-    await anbieten(datei,dokument,dokument.type)
+    const {bilder,fehlend,hinweis}=await unterschriftenFuerBewerb(b);
+    const dokument=await (alsZip?zipUrkunden(b,eintraege,bilder):pdfUrkunden(b,eintraege,bilder));
+    if(await anbieten(datei,dokument,dokument.type)&&fehlend.length){
+      toast(hinweis||"Unterschrift nicht verfügbar: "+fehlend.join(", "));
+    }
   }catch(error){console.error(error);toast(alsZip||eintraege.length>1?"Die Urkunden konnten nicht erstellt werden.":"Die Urkunde konnte nicht erstellt werden.")}
   finally{button.disabled=false}
 }
@@ -2905,10 +2925,7 @@ function listeBlaetter(b,unterschriften=new Map()){ // Blätter der Ergebnislist
     L.details.forEach((d,i)=>{const alt=i%2===0,C=alt?7:5,Lf=alt?6:4;R3.push([{v:d.name,s:Lf},{v:d.dg,s:C},...dc.map(c=>({v:d.c?(d.c[c]||0):"–",s:C})),{v:d.total,s:C},{v:d.notiz,s:Lf}])});
     R3.push(Object.assign([{v:`DG = Durchgang · ${mitX?"X = Innenzehner · ":""}F = Fehlschuss · negative Werte = Minuspunkte · – = keine Einzelschüsse erfasst`,s:10}],{vorAbstand:5})); // Erläuterung unter jeder Tabelle
   });
-  const funktionen=BEWERBSFUNKTIONEN.map(({feld,titel})=>{
-    const name=sichtbarerFunktionsname(b,feld);
-    return {titel,name,bild:unterschriften.get(name)};
-  }).filter(({name})=>name);
+  const funktionen=sichtbareBewerbsfunktionen(b).map(funktion=>({...funktion,bild:unterschriften.get(funktion.name)}));
   if(funktionen.length){
     const namen=[],titel=[];
     namen.unterschrift=funktionen;titel.nurExcel=true;
@@ -3522,7 +3539,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v73";
+const APP_VERSION="team-v74";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

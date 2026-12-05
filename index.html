@@ -41,6 +41,8 @@ h2{font-size:20px;margin:0 0 10px} h3{font-size:16px;margin:16px 0 8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .row>*{flex:1 1 160px}
 label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.bewerbsfunktion-export{display:flex;align-items:center;gap:8px;min-height:32px;margin:6px 0 0}
+.bewerbsfunktion-export input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
 button,input,select,textarea,a,label,summary,.chip,.click,[data-editsch]{touch-action:manipulation}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{-webkit-tap-highlight-color:rgba(0,0,0,0)}
@@ -60,6 +62,7 @@ details.standmehr>summary{list-style:none}
 details.standmehr>summary::-webkit-details-marker{display:none}
 .standpanel{position:absolute;z-index:10;top:56px;right:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);width:260px}
 .dgtab th,.dgtab td{padding:7px 4px}
+.dgtab .dg-verein{min-width:90px;overflow-wrap:anywhere}
 .kalbox{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 4px;margin:0;cursor:pointer;user-select:none}
 .kalbox input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
 .kalbox.on{border-color:var(--acc);background:var(--accsoft)}
@@ -77,6 +80,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .schtab th,.schtab td{padding:7px 5px}.schtab .sortth{letter-spacing:.2px}
 .sortth{cursor:pointer;user-select:none;white-space:nowrap}.sortth:hover{color:var(--acc)}.sortpfeil{font-size:11px;opacity:.8}.cbcol{width:36px;text-align:center}.cbcol input{width:20px;height:20px;cursor:pointer;margin:0}.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border:1px solid var(--acc);border-radius:8px}
+.antritt-sortkopf{padding:0}
+.antritt-sortkopf button{width:100%;min-height:40px;padding:7px 8px;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;cursor:pointer}
+.antritt-sortkopf[aria-sort] button{color:var(--acc)}
+.antritt-sortkopf button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
@@ -114,6 +121,8 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 #toast.on{opacity:1}
 .right{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ranglisten-aktionen{align-items:flex-end;justify-content:flex-end}
+.ranglisten-dateien{display:grid;gap:8px}
 .sp{flex:1}
 .tnrot{color:#c62828;font-weight:600}.tngruen{color:#2e7d32;font-weight:600}.list-pick .pickbelegt{cursor:default}.list-pick .pickbelegt:hover{background:none}.pickgem{flex:none;padding:8px 12px;min-width:150px;text-align:center;color:#c62828;border-color:#c62828;background:none}
 .pickrow{display:flex;align-items:center;gap:10px}.pickcb{width:20px;height:20px;margin:0;flex:none;pointer-events:none}.pickname{flex:1}.pickadd{flex:none;cursor:pointer;padding:8px 12px;min-width:150px;text-align:center;font-size:14px;font-weight:600}
@@ -136,9 +145,23 @@ body.mituhr main{padding-bottom:90px}.uhroptitel{margin-top:140px;padding-top:14
 .padkey.pm{background:#7a3e9d;color:#fff;border-color:#7a3e9d}.padkey.pm[aria-pressed="true"]{outline:4px solid #e0a800}
 .shot.padfokus{outline:3px solid var(--acc);outline-offset:1px;background:var(--accsoft)}
 body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mitpad #toast{bottom:160px;z-index:20}
-.planslot{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}.planslot.planlauf{border-color:var(--acc);background:var(--accsoft)}.plantab td,.plantab th{padding:6px 6px}.plantab select{width:100%}
+.plantag-1{--plantag-farbe:#298b82;--plantag-bg:#e7f5f2}
+.plantag-2{--plantag-farbe:#8562b3;--plantag-bg:#f2ecfa}
+.plantag-3{--plantag-farbe:#467caf;--plantag-bg:#eaf2fb}
+@media (prefers-color-scheme:dark){
+  .plantag-1{--plantag-farbe:#62bdb4;--plantag-bg:#193935}
+  .plantag-2{--plantag-farbe:#b69cdd;--plantag-bg:#322842}
+  .plantag-3{--plantag-farbe:#82b0dd;--plantag-bg:#1d334a}
+}
+.plantag-titel{margin:18px 0 0;padding:5px 8px;border-left:4px solid var(--plantag-farbe);font-size:15px}
+.plan-eingeteilt{font-size:clamp(18px,2.2vw,22px)}
+.planslot{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px;background:var(--plantag-bg,transparent);box-shadow:inset 4px 0 var(--plantag-farbe,transparent)}
+.planslot.planlauf{border-color:var(--acc);background:var(--plantag-bg,var(--accsoft))}
+.plantab td,.plantab th{padding:6px 6px}.plantab select{width:100%}
 .plannotiz{width:100%;min-width:110px;font-size:16px;padding:8px 6px}.plantab select{min-width:150px}
-.subtabs{display:flex;gap:8px;margin:0 0 12px}.subtab{display:flex;align-items:center;gap:6px;font:inherit;font-size:16px;font-weight:600;padding:10px 18px;min-height:44px;border:2px solid var(--acc);border-radius:999px;background:none;color:var(--acc);cursor:pointer}.subtab .tabico{margin:0}.subtab.on{background:var(--acc);color:#fff}
+.subtabs,.ueberblick-kennzahlen{position:sticky;top:var(--kopfhoehe,64px);z-index:4;padding:6px 0;background:var(--bg)}
+.subtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.subtab{display:flex;align-items:center;gap:6px;font:inherit;font-size:16px;font-weight:600;padding:10px 18px;min-height:44px;border:2px solid var(--acc);border-radius:999px;background:none;color:var(--acc);cursor:pointer}.subtab .tabico{margin:0}.subtab.on{background:var(--acc);color:#fff}
 .bezth{white-space:nowrap}.bezth .tabico{width:16px;height:16px;vertical-align:-3px;margin-right:4px;color:#2e7d32}
 .tngem th,.tngem td{padding:7px 5px}@media (max-width:1000px){.tnmeld,.beztxt{display:none}}
 .plandat.ausserhalb{border-color:#e67e22!important;background:#fff3e0;color:#a04b00}@media (prefers-color-scheme:dark){.plandat.ausserhalb{background:#3a2a14;color:#ffb366}}.planslot.planwarn{border-color:#e67e22}
@@ -154,6 +177,10 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 .kallegende{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--acc)}.kallegende.drin{background:var(--accsoft)}.kallegende.heute{border:2px solid #e0a800}
 .zahlhinweis{display:flex;align-items:center;gap:10px;background:#fff4e0;border:2px solid #e8a33d;border-left-width:6px;color:#7a4a00;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:16px}
 .zahlhinweis svg{width:26px;height:26px;flex:0 0 auto;stroke:#c77a00}.zahlhinweis span{flex:1}.zahlhinweis .b{background:#e8a33d;border-color:#e8a33d;color:#fff}
+.ueberblick-kennzahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 8px}
+.ueberblick-kennzahlen .card{margin:0}
+.ueberblick-kennzahlen dd{margin:0;color:var(--acc);font-size:clamp(24px,4vw,32px);font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.ueberblick-kennzahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ueberblick-kennzahlen .card{padding:10px 12px}.ueberblick-kennzahlen .card:last-child{grid-column:1/-1}}
  .sync-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
  .sync-value{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12em;overflow:auto;background:var(--bg);padding:8px;border-radius:6px;margin:4px 0 10px}
   .team-login-hinweis{width:calc(100% - 32px);max-width:1118px;margin:12px auto 0}
@@ -180,7 +207,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v41"></script>
+<script src="ksv-sync.js?v=team-v67"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -190,6 +217,8 @@ const S={bewerbe:{},schuetzen:{},ergebnisse:{},geloescht:{}};
 const UI={view:"bewerbe",bewerbId:null,tab:"wertung",filter:"gesamt",schuetzeEdit:null,erfassSid:null,editErg:null,suche:"",erfMode:"serie",dg:null,dgSerie:null};
 
 const ICO=(()=>{const w=d=>`<svg class="tabico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{
+  dokument:w('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h6"/>'),
+  tabelle:w('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 9v11M15 9v11"/>'),
   urkunde:w('<path d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6M8 7h8M8 11h4"/><circle cx="17" cy="15" r="3"/><path d="m15 17-1 5 3-2 3 2-1-5"/>'),
   pokal:w('<path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3.5 3.5 0 0 0 7.6 10M17 5h2.5v1.5A3.5 3.5 0 0 1 16.4 10"/><path d="M12 14v4M8 21h8M9.5 18h5"/>'),
   ziel:w('<circle cx="12" cy="12" r="8"/><line x1="12" y1="1.5" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="22.5" y2="12"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
@@ -787,19 +816,32 @@ function render(keepInputs){
   document.body.classList.remove("mitpad");
   // Stand-Auswahl zurücksetzen, sobald die Übersicht „Ergebnis erfassen“ verlassen wird
   if(!(UI.view==="bewerbe"&&UI.bewerbId&&UI.tab==="erfassung"&&!UI.dg&&!UI.editErg))UI.sw=null;
-  const dirty={};if(keepInputs)document.querySelectorAll("#app [data-dirty='1']").forEach(e=>{if(e.id&&e.tagName!=="SELECT"&&e.type!=="checkbox"&&e.type!=="file")dirty[e.id]=e.value});
+  const dirty={};if(keepInputs)document.querySelectorAll("#app [data-dirty='1']").forEach(e=>{
+    if(!e.id||e.tagName==="SELECT"||e.type==="file")return;
+    if(e.type!=="checkbox")dirty[e.id]=e.value;
+    else if(e.hasAttribute("data-keepchecked"))dirty[e.id]=e.checked;
+  });
   document.querySelectorAll("header [data-v]").forEach(bt=>bt.classList.toggle("on",bt.dataset.v===UI.view));
   const a=$("#app");
   const fa=document.activeElement; const keep=fa&&fa.id?{id:fa.id,ss:fa.selectionStart,se:fa.selectionEnd}:null;
   const ortKey=[UI.view,UI.bewerbId,UI.tab,UI.dg].join("|"),gleicherOrt=UI._ort===ortKey;UI._ort=ortKey;
-  const scr={};if(gleicherOrt)document.querySelectorAll("#app [data-keepscroll]").forEach(e=>{if(e.id)scr[e.id]=e.scrollTop});const winY=gleicherOrt?window.scrollY:null;
+  const scr={};if(gleicherOrt)document.querySelectorAll("#app [data-keepscroll]").forEach(e=>{if(e.id)scr[e.id]={top:e.scrollTop,left:e.scrollLeft}});const winY=gleicherOrt?window.scrollY:null;
   if(UI.view==="bewerbe")a.innerHTML=UI.bewerbId&&S.bewerbe[UI.bewerbId]?vBewerb():vBewerbe();
   else if(UI.view==="schuetzen")a.innerHTML=vSchuetzen();
   else a.innerHTML=vDaten();
   bind();
-  Object.entries(dirty).forEach(([id,v])=>{const e=document.getElementById(id);if(e&&e.value!==v){e.value=v;e.dataset.dirty="1";if(e.classList.contains("ser"))e.dispatchEvent(new Event("input"));if(e.classList.contains("shot"))e.dispatchEvent(new Event("change"))}else if(e)e.dataset.dirty="1"});
+  Object.entries(dirty).forEach(([id,v])=>{
+    const e=document.getElementById(id);
+    if(!e)return;
+    e.dataset.dirty="1";
+    if(typeof v==="boolean"){e.checked=v;return}
+    if(e.value===v)return;
+    e.value=v;
+    if(e.classList.contains("ser"))e.dispatchEvent(new Event("input"));
+    if(e.classList.contains("shot"))e.dispatchEvent(new Event("change"));
+  });
   if(keep){const e=document.getElementById(keep.id);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(keep.ss,keep.se)}catch(x){}}}
-  Object.entries(scr).forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.scrollTop=v});
+  Object.entries(scr).forEach(([id,position])=>{const e=document.getElementById(id);if(e){e.scrollTop=position.top;e.scrollLeft=position.left}});
   if(winY!=null&&Math.abs(window.scrollY-winY)>1)window.scrollTo(0,winY);
   uhrMiniUpdate();
   teamStatus();
@@ -950,10 +992,13 @@ function vBewerbe(){
   const card=b=>{
     const n=(b.teilnehmer||[]).length;
     const dgs=durchgangAnzahl(b);
+    const antritte=antrittListe(b).length;
+    const einnahmen=einnahmenEuro(b,antritte);
     return `<button type="button" class="bw" data-open="${esc(b.id)}"><span class="bw-titel">${esc(b.name)}</span>
     <span class="small muted">${esc(PROGRAMME[b.programm]?.name||"Freies Programm")}</span>
     <span class="small" style="display:block;margin-top:6px">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}</span>
     <span class="flex" style="margin-top:8px"><span class="pill">${n} Teilnehmer</span><span class="pill">${dgs} ${dgs===1?"Durchgang":"Durchgänge"}</span>
+    <span class="pill">${antritte} ${antritte===1?"Antritt":"Antritte"}</span><span class="pill"${einnahmen===null?' title="Startgeld in den Bewerbseinstellungen festlegen"':""}>Einnahmen ${einnahmen??"–"}</span>
     ${b.umlauf?'<span class="pill">Umlaufbewerb</span>':""}${b.status==="abgeschlossen"?'<span class="pill w">abgeschlossen</span>':""}</span></button>`};
   return `<div class="flex"><h2 class="sp">Bewerbe</h2><button class="b" id="neuBewerb">+ Neuer Bewerb</button></div>
   ${list.length?"":`<div class="card info">Noch keine Bewerbe angelegt. Lege mit „+ Neuer Bewerb“ den ersten an – z. B. einen Umlaufbewerb über mehrere Monate.</div>`}
@@ -974,7 +1019,7 @@ function vBewerb(){
   return `<div class="flex"><button class="b g" id="zurueck" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Bewerbe</button></div>
   <div class="flex" style="margin-top:8px"><h2 class="sp" style="margin:0">${esc(b.name)}</h2>
   <span class="small muted">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""} · max. ${maxGesamt(b)} Ringe · ${WERTUNG}</span></div>
-  <div class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${UI.tab===k?"on":""}"${k==="einstellungen"?' title="Einstellungen"':""}>${l}</button>`).join("")}</div>${zahlHinweis(b)}${body}`;
+  <div class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${UI.tab===k?"on":""}"${k==="einstellungen"?' title="Einstellungen"':""}>${l}</button>`).join("")}</div>${UI.tab==="antritte"?"":zahlHinweis(b)}${body}`;
 }
 
 function zahlHinweis(b){
@@ -984,9 +1029,9 @@ function zahlHinweis(b){
 }
 function abschlussHTML(b){const zu=b.status==="abgeschlossen";
   return `<div class="card" style="margin-top:18px">${zu?'<p class="small muted" style="margin-top:0">Dieser Bewerb ist abgeschlossen. Du kannst trotzdem weiterhin alles bearbeiten.</p>':""}
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-  <button class="b ${zu?"g":""}" id="bewerbAbschluss" style="font-size:18px;padding:14px 32px;margin:0">${zu?"↺ Bewerb wieder öffnen":"🏁 Bewerb abschließen"}</button>
-  <button class="b g" id="pdfListe" style="font-size:18px;padding:14px 32px;margin:0">📄 Ergebnisliste in PDF</button></div></div>`}
+  <div class="flex" style="justify-content:center">
+  <button type="button" class="b ${zu?"g":""}" id="bewerbAbschluss" style="font-size:18px;padding:14px clamp(14px,4vw,32px);white-space:normal">${zu?"↺ Bewerb wieder öffnen":"🏁 Bewerb abschließen"}</button>
+  </div></div>`}
 function vWertung(b){
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   if(!kals.includes(UI.kal))UI.kal=kals[0];
@@ -995,14 +1040,19 @@ function vWertung(b){
   const offen=ohneNamen(b).length;
   const laufend=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!komplett(b,r)).length;
   const offenHinweis=(laufend?`<div class="info">${laufend} Ergebnis${laufend===1?"":"se"} noch nicht vollständig (Durchgang läuft) – zählt erst nach der letzten Serie.</div>`:"")+(offen?`<div class="notice">${offen} Ergebnis${offen===1?"":"se"} noch ohne Namen – zählt erst nach der Zuordnung. <button class="b g sm" data-tab="antritte">Jetzt zuordnen</button></div>`:"");
-  if(!all.length)return offenHinweis+kalChips+`<div class="card info">Noch keine gewerteten Ergebnisse. Unter „Trefferaufnahme“ eintragen.</div>`+abschlussHTML(b);
+  const pdfButton=`<button type="button" class="b" id="pdfListe">${ICO.dokument}Ergebnisliste in PDF</button>`;
+  if(!all.length)return offenHinweis+kalChips+`<div class="right" style="margin:0 0 12px">${pdfButton}</div><div class="card info">Noch keine gewerteten Ergebnisse. Unter „Trefferaufnahme“ eintragen.</div>`+abschlussHTML(b);
   const klassen=wertungKlassen(all),klassenVorh=klassen.map(({k})=>k);
   const filters=[["gesamt","Gesamt"],["w","Damen"],["m","Herren"],...(all.some(r=>r.geschlecht==="x")?[["x","Inter"]]:[]),...klassenVorh.map(k=>["k:"+k,KLASSEN[k]]),["klassen","Alle Klassen"]];
   if(!filters.some(f=>f[0]===UI.filter))UI.filter="gesamt";
   let html=offenHinweis+kalChips+`<div class="flex">
     <div class="chips sp">${filters.map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}</div>
-    <button type="button" class="b g" id="urkundenTop5"${mitKal?` data-kaliber="${esc(UI.kal)}" title="Für alle Klassen im gewählten Kaliber"`:''}>${ICO.urkunde}Urkunden Top 5 je Klasse</button>
-    ${UI.filter==="gesamt"?`<button type="button" class="b g" id="urkundenGesamtZip"${mitKal?` data-kaliber="${esc(UI.kal)}"`:""}>${ICO.urkunde}Alle Urkunden</button>`:""}</div>`;
+    <div class="flex ranglisten-aktionen">
+      <button type="button" class="b g" id="urkundenTop5"${mitKal?` data-kaliber="${esc(UI.kal)}" title="Für alle Klassen im gewählten Kaliber"`:''}>${ICO.urkunde}Urkunden Top 5 je Klasse</button>
+      ${UI.filter==="gesamt"?`<button type="button" class="b g" id="urkundenGesamtZip"${mitKal?` data-kaliber="${esc(UI.kal)}"`:""}>${ICO.urkunde}Alle Urkunden</button>`:""}
+      <div class="ranglisten-dateien"><button type="button" class="b" id="xlsxListe">${ICO.tabelle}Excel Export</button>
+      ${pdfButton}</div>
+    </div></div>`;
   const tbl=(rows,titel,hinweis)=>{
     return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">${mitKal?esc(UI.kal||"–")+" · ":""}${esc(titel)}</h3><span class="small muted">${rows.length} Starter</span></div>${hinweis||""}
     <div class="tw"><table><thead><tr><th>Rang</th><th>Name</th><th class="urkunden-spalte">Urkunde</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
@@ -1024,8 +1074,7 @@ function vWertung(b){
   if(f==="gesamt")html+=tbl(rangiere(all),"Gesamtwertung");
   else if(f==="w"||f==="m"||f==="x")html+=tbl(rangiere(all.filter(r=>r.geschlecht===f&&!r.gast)),f==="w"?"Damen – alle Klassen":f==="m"?"Herren – alle Klassen":"Inter");
   else klassen.filter(({k})=>f==="klassen"||f==="k:"+k).forEach(({k,rows})=>{html+=tbl(rows,KLASSEN[k],k==="G"?"":wertbar(rows))});
-  html+=`<div class="right"><button class="b" id="xlsxListe">📊 Ergebnisliste als Excel</button><button class="b g" id="csvWertung">CSV</button><button class="b g" id="txtWertung">Text kopieren</button></div>
-  <p class="small muted">Reihung bei Ringgleichheit – ${reihungTexte(b).map(esc).join("<br>")}</p>`;
+  html+=`<p class="small muted">Reihung bei Ringgleichheit – ${reihungTexte(b).map(esc).join("<br>")}</p>`;
   return html+abschlussHTML(b);
 }
 
@@ -1039,6 +1088,7 @@ function standFrei(r){
   return !!r.dg&&!r.sid&&!(r.serien||[]).some(v=>v!=null&&v!=="")&&
     !(r.schuss||[]).some(Boolean)&&!(r.xs||[]).some(v=>Number(v));
 }
+function antrittListe(b){return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!standFrei(r))}
 function freieStaendeHinweis(anzahl){
   return anzahl===1?"1 Stand war nicht besetzt.":`${anzahl} Stände waren nicht besetzt.`;
 }
@@ -1055,8 +1105,6 @@ function dgTitel(b,nr){return `Durchgang ${nr} – ${esc(b.name)}`}
 function durchgangAnzahl(b,nurFertig=false){
   return durchgaenge(b).filter(d=>!nurFertig||d.fertig).length+
     Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!r.dg&&(!nurFertig||komplett(b,r))).length;
-}
-function dgNr(b,id){const d=durchgaenge(b).find(x=>x.id===id);return d?d.nr:null
 }
 function naechsteSerie(b,belegte){const n=(b.serien||[]).length;if(!belegte.length)return 0;for(let i=0;i<n;i++)if(belegte.some(r=>r.serien?.[i]==null||r.serien[i]===""))return i;return n-1}
 function uhr(iso){try{return new Date(iso).toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
@@ -1110,10 +1158,11 @@ function vDurchgang(b){
   <label style="margin-top:12px">Serie wählen</label>
   <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>r.serien?.[i]!=null&&r.serien[i]!=="");return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
   <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · je Schuss ${minRing<0?`${num(minRing)} bis ${num(maxRing)} Punkte`:`max. ${num(maxRing)} Ringe`}</span></div>
-  <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th><th></th></tr></thead><tbody>
+  <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th scope="col" class="namensaktion-spalte">Name ändern</th><th scope="col" class="dg-verein">Verein</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th><th></th></tr></thead><tbody>
   ${dg.rows.map((r,ix)=>{const vorher=r.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(r.xs||[])[i])).join(" ");
     return `<tr><td style="font-size:20px;font-weight:700">${esc(r.stand||"–")}</td>
-    ${namensZellen(b,r)}
+    ${namensZellen(b,r,true)}
+    <td class="dg-verein">${esc(S.schuetzen[r.sid]?.verein||"–")}</td>
     <td style="white-space:nowrap;width:1%"><div style="display:flex;flex-direction:row;gap:3px">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${esc(r.id)}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
     <td class="ser-small dg-bisher">${vorher}</td>
     <td><div class="flex" style="gap:4px;flex-wrap:nowrap">${(()=>{const alt=String((r.schuss||[])[si]||"").split(",");
@@ -1214,43 +1263,119 @@ function antrittErlaubt(b,sid,ergebnis){
   toast(`${sName(S.schuetzen[sid])} hat die Höchstzahl von ${limit} ${limit===1?"Durchgang":"Durchgängen"} erreicht.`);
   return false
 }
-function tblAntritte(b,list,mitNamensaktion=false){
-  list=[...list].sort((x,y)=>(y.datum||"").localeCompare(x.datum||"")||(y.erstellt||"").localeCompare(x.erstellt||""));
-  return `<div class="tw"><table><thead><tr><th>Datum</th><th>Durchgang</th><th>Stand</th><th>Kal.</th><th>Name</th>${mitNamensaktion?'<th scope="col" class="namensaktion-spalte">Name ändern</th>':""}<th>Serien</th><th class="n">Gesamt</th><th>Notiz</th><th></th></tr></thead><tbody>
-  ${list.map(r=>`<tr><td>${fmtD(r.datum)}</td><td>${r.dg?(dgNr(b,r.dg)||"–"):"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${esc(r.kal)}</span>`:"–"}</td>${namensZellen(b,r,mitNamensaktion)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
+const antrittSortStandard={k:"datum",d:-1};
+function tblAntritte(b,list,imUeberblick=false){
+  const nummern=new Map(durchgaenge(b).map(d=>[d.id,d.nr]));
+  const sortierung=(imUeberblick&&UI.antrittSort)||antrittSortStandard;
+  const neuesteZuerst=(a,b)=>(b.datum||"").localeCompare(a.datum||"")||(b.erstellt||"").localeCompare(a.erstellt||"");
+  const leer=v=>v==null||v==="";
+  const sortierwerte={
+    datum:r=>[r.datum,r.erstellt],
+    durchgang:r=>[nummern.get(r.dg)],
+    stand:r=>[r.stand],
+    kaliber:r=>[r.kal],
+    name:r=>[S.schuetzen[r.sid]?sName(S.schuetzen[r.sid]):""],
+    serien:r=>(r.serien||[]).map(v=>leer(v)?null:Number(v)),
+    gesamt:r=>[summe(r),xSumme(r)],
+    notiz:r=>[r.notiz]
+  };
+  const textSortierung=new Intl.Collator("de",{numeric:true,sensitivity:"base"});
+  const zeilen=list.map(r=>({r,werte:sortierwerte[sortierung.k](r)})).sort((a,b)=>{
+    for(let i=0;i<Math.max(a.werte.length,b.werte.length);i++){
+      const x=a.werte[i],y=b.werte[i],xLeer=leer(x),yLeer=leer(y);
+      if(xLeer!==yLeer)return xLeer?1:-1;
+      if(xLeer)continue;
+      const unterschied=typeof x==="number"&&typeof y==="number"?x-y:textSortierung.compare(x,y);
+      if(unterschied)return unterschied*sortierung.d;
+    }
+    return neuesteZuerst(a.r,b.r);
+  });
+  const th=(k,titel,cls="")=>{
+    if(!imUeberblick)return `<th class="${cls}">${titel}</th>`;
+    const aktiv=sortierung.k===k,aufsteigend=sortierung.d>0;
+    const status=aktiv?` aria-sort="${aufsteigend?"ascending":"descending"}"`:"";
+    const pfeil=aktiv?(aufsteigend?"▲":"▼"):"↕";
+    return `<th scope="col" class="sortth antritt-sortkopf ${cls}"${status}><button type="button" id="antrittSort-${k}" data-antrittsort="${k}">${titel} <span class="sortpfeil" aria-hidden="true">${pfeil}</span></button></th>`;
+  };
+  return `<div class="tw"${imUeberblick?' id="antritte-tabelle" data-keepscroll':""}><table><thead><tr>
+  ${th("datum","Datum")}${th("durchgang","Durchgang")}${th("stand","Stand")}${th("kaliber","Kal.")}${th("name","Name")}${imUeberblick?'<th scope="col" class="namensaktion-spalte">Name ändern</th>':""}${th("serien","Serien")}${th("gesamt","Gesamt","n")}${th("notiz","Notiz")}<th></th></tr></thead><tbody>
+  ${zeilen.map(({r})=>`<tr><td>${fmtD(r.datum)}</td><td>${nummern.get(r.dg)??"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${esc(r.kal)}</span>`:"–"}</td>${namensZellen(b,r,imUeberblick)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
   <td class="n"><b>${num(summe(r))}</b>${xSumme(r)?` <span class="small" style="color:var(--acc)">${xSumme(r)}x</span>`:""}${komplett(b,r)?"":`<div><span class="pill w">läuft ${r.serien.filter(v=>v!=null&&v!=="").length}/${b.serien.length}</span></div>`}</td><td class="small">${esc(r.notiz||"")}</td>
   <td class="n" style="white-space:nowrap"><button class="b g sm" data-editerg="${esc(r.id)}">Bearbeiten</button> <button class="b d sm" data-delerg="${esc(r.id)}">Löschen</button></td></tr>`).join("")}
   </tbody></table></div>`;
 }
 
+const euroFormat=new Intl.NumberFormat("de-AT",{style:"currency",currency:"EUR"});
+function startgeldCent(b){
+  const wert=b?.startgeldCent;
+  return Number.isSafeInteger(wert)&&wert>=0?wert:null;
+}
+function einnahmenEuro(b,antritte){
+  const startgeld=startgeldCent(b);
+  return startgeld===null?null:euroFormat.format(antritte*startgeld/100);
+}
+function startgeldLesen(eingabe){
+  const teile=eingabe.match(/^(\d+)(?:[,.](\d{1,2}))?$/);
+  if(!teile)return null;
+  const cent=Number(teile[1])*100+Number((teile[2]||"").padEnd(2,"0"));
+  return Number.isSafeInteger(cent)?cent:null;
+}
 function vAntritte(b){
-  const list=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!standFrei(r));
-  if(!list.length)return `<div class="card info">Noch keine Durchgänge.</div>`;
-  return `<div class="card">${tblAntritte(b,list,true)}</div><div class="right"><button class="b" id="xlsxAntritte">📊 Durchgänge als Excel</button><button class="b g" id="csvAntritte">Durchgänge als CSV</button></div>`;
+  const list=antrittListe(b);
+  const meldungen=(b.teilnehmer||[]).filter(t=>S.schuetzen[t.sid]);
+  const gemeldet=new Set(meldungen.map(t=>t.sid)).size;
+  const einnahmen=einnahmenEuro(b,list.length);
+  const kennzahlen=`<dl class="ueberblick-kennzahlen">
+  <div class="card"><dt>Teilnehmer</dt><dd>${gemeldet}</dd></div>
+  <div class="card"><dt>Antritte Gesamt</dt><dd>${list.length}</dd></div>
+  <div class="card"><dt>Einnahmen Gesamt</dt><dd>${einnahmen??"–"}</dd>${einnahmen===null?'<dd><button type="button" class="b g sm" data-tab="einstellungen">Startgeld festlegen</button></dd>':""}</div></dl>`;
+  const exportButton=list.length
+    ?`<div class="right" style="margin:0 0 14px"><button class="b" id="xlsxAntritte">${ICO.tabelle}Excel Export</button></div>`
+    :"";
+  const details=list.length
+    ?`<div class="card">${tblAntritte(b,list,true)}</div>`
+    :`<div class="card info">Noch keine Durchgänge.</div>`;
+  return kennzahlen+exportButton+zahlHinweis(b)+details;
 }
 function excelDurchgaenge(b){
-  const ser=b.serien||[],n=ser.length,dgs=durchgaenge(b).slice().reverse(); // Durchgang 1 zuerst
-  const zeit=iso=>{if(!iso)return "";const d=new Date(iso);return isNaN(d)?"":`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
-  const kopf=["DG","Datum","Beginn","Status","Stand","Name","Klasse","Kaliber",...ser.map((s,i)=>s.label||`Serie ${i+1}`),"Summe","X","Notiz"];
-  const nc=kopf.length,R=[[{v:"Durchgänge – "+b.name,s:1}],[{v:`${dgs.length} Durchgänge · ${dgs.filter(d=>d.fertig).length} abgeschlossen · Stand ${fmtD(today())}`,s:2}],[]],M=[`A2:${colName(nc-1)}2`];
-  R.push(kopf.map(v=>({v,s:3})));
-  if(!dgs.length)R.push([{v:"Noch keine Durchgänge",s:4}]);
-  dgs.forEach(d=>{const alt=(d.nr%2)===1,C=alt?7:5,L=alt?6:4;
-    const kopfzeile=r=>[{v:d.nr,s:C},{v:fmtD(r.datum),s:C},{v:zeit(d.start),s:C},{v:d.fertig?"abgeschlossen":"läuft",s:C}];
-    d.belegte.forEach(r=>{const sc=S.schuetzen[r.sid];
-      R.push([...kopfzeile(r),{v:r.stand||"",s:C},{v:sc?sName(sc):"(ohne Namen)",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:r.kal||"",s:C},
-        ...Array.from({length:n},(_,k)=>{const v=(r.serien||[])[k];return {v:v==null||v===""?"":Number(v),s:C}}),{v:summe(r),s:C},{v:xSumme(r)||"",s:C},{v:r.notiz||"",s:L}]);
-    });
-    if(d.frei){
-      const hinweis=[...kopfzeile(d),{v:freieStaendeHinweis(d.frei),s:10}];
-      R.push(hinweis);
-      M.push(`E${R.length}:${colName(nc-1)}${R.length}`);
+  const ser=b.serien||[],dgs=durchgaenge(b).reverse();
+  for(const r of Object.values(S.ergebnisse)){
+    if(r.bewerbId===b.id&&!r.dg)dgs.push({datum:r.datum,start:r.erstellt,belegte:[r],fertig:komplett(b,r)});
+  }
+  const planNachDurchgang=new Map(planListe(b).filter(p=>p.dg).map(p=>[p.dg,p]));
+  const uhrzeitWien=new Intl.DateTimeFormat("de-AT",{timeZone:"Europe/Vienna",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  const eintraege=dgs.map(d=>{
+    const start=new Date(d.start||"");
+    const beginn=Number.isFinite(start.getTime())?uhrzeitWien.format(start):"";
+    const plan=planNachDurchgang.get(d.id);
+    const planDatum=typeof plan?.datum==="string"?datumLesen(plan.datum):null;
+    const planZeit=plan&&(!planDatum||planDatum===d.datum)?String(plan.zeit??"").trim():"";
+    return {...d,beginn,zeit:planZeit||beginn};
+  });
+  const kopf=["DG","Datum","Beginn","Status","Stand","Name","Klasse","Kaliber",...ser.map((s,i)=>s.label||`Serie ${i+1}`),"Summe","X","Notiz"].map(v=>({v,s:3}));
+  const letzteSpalte=colName(kopf.length-1);
+  const rows=[[],[{v:"Durchgänge – "+b.name,s:1}],[{v:`${dgs.length} Durchgänge · ${dgs.filter(d=>d.fertig).length} abgeschlossen · Stand ${fmtD(today())}`,s:2}]];
+  const merges=[`A3:${letzteSpalte}3`],heights={0:54,1:24,2:20};
+  const blatt={name:"Durchgänge",rows,merges,heights,cols:[5,13,9,13,7,26,16,8,...ser.map(()=>8),8,5,22],quer:true};
+  if(!eintraege.length)rows.push([],kopf,[{v:"Noch keine Durchgänge",s:4}]);
+  excelStartzeitgruppen(blatt,kopf,eintraege,"Durchgänge ohne Datum",gruppe=>{
+    for(const [index,d] of gruppe.entries()){
+      const hell=((d.nr??index+1)%2)===1,C=hell?7:5,L=hell?6:4;
+      const kopfzeile=datum=>[{v:d.nr??"",s:C},{v:fmtD(datum),s:C},{v:d.beginn,s:C},{v:d.fertig?"abgeschlossen":"läuft",s:C}];
+      for(const r of d.belegte){
+        const sc=S.schuetzen[r.sid];
+        const serienwerte=ser.map((_,k)=>{const v=r.serien?.[k];return {v:v==null||v===""?"":Number(v),s:C}});
+        rows.push([...kopfzeile(r.datum),{v:r.stand||"",s:C},{v:sc?sName(sc):"(ohne Namen)",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:r.kal||"",s:C},
+          ...serienwerte,{v:summe(r),s:C},{v:xSumme(r)||"",s:C},{v:r.notiz||"",s:L}]);
+      }
+      if(d.frei){
+        rows.push([...kopfzeile(d.datum),{v:freieStaendeHinweis(d.frei),s:10}]);
+        merges.push(`E${rows.length}:${letzteSpalte}${rows.length}`);
+      }
     }
   });
-  R.push([]);R.push([{v:"DG = Durchgang (nach Startzeit nummeriert) · X = Innenzehner · leer = noch nicht erfasst",s:10}]);
-  const sh={name:"Durchgänge",rows:R,merges:M,heights:{0:24,1:20},cols:[5,11,8,13,7,26,16,8,...ser.map(()=>8),8,5,22],quer:true};
-  sh.rows=[[],[],[],[],...sh.rows];sh.merges=sh.merges.map(m=>m.replace(/([A-Z]+)(\d+)/g,(_,c,x)=>c+(Number(x)+4)));const nh={};Object.entries(sh.heights).forEach(([k,v])=>nh[Number(k)+4]=v);sh.heights=nh;
-  return xlsxDatei([sh]);
+  rows.push([],[{v:"DG = Durchgang (nach Startzeit nummeriert) · X = Innenzehner · leer = noch nicht erfasst",s:10}]);
+  return xlsxDatei([blatt]);
 }
 
 
@@ -1293,15 +1418,21 @@ function planListe(b){return [...(b.plan||[])].sort((x,y)=>((x.datum||"")+(x.zei
 function wochentag(d){try{return ["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(d+"T12:00").getDay()]}catch(e){return ""}}
 function vZeitplan(b,tn){
   const plan=planListe(b),dgs=new Map(durchgaenge(b).map(d=>[d.id,d]));
+  const tagesfarben=new Map();
   const eingeteilt=new Set();plan.forEach(p=>(p.staende||[]).forEach(s=>s.sid&&eingeteilt.add(s.sid)));
   const offen=tn.filter(x=>!eingeteilt.has(x.s.id));
   const wo=sid=>plan.filter(p=>(p.staende||[]).some(s=>s.sid===sid)).map(p=>`${p.datum?fmtD(p.datum).slice(0,6):""} ${p.zeit||""}`.trim());
   return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">Aufstellung</h3>
-    ${plan.length?`<button class="b g" id="planXlsx">📊 Als Excel</button>`:""}<button class="b" id="planNeu">+ Startzeit hinzufügen</button></div>
+    ${plan.length?`<button class="b" id="planXlsx">${ICO.tabelle}Excel Export</button>`:""}<button class="b" id="planNeu">+ Startzeit hinzufügen</button></div>
     <p class="small muted">Plane, wer wann auf welchem Stand schießt. Mit „▶ Durchgang starten“ wird daraus direkt ein Durchgang in der Trefferaufnahme – mit allen Namen schon eingetragen.</p>
-  ${tn.length?`<p class="small" style="margin:6px 0">Eingeteilt: <b>${tn.length-offen.length}</b> von ${tn.length} gemeldeten Teilnehmern${offen.length?` · <span style="color:var(--warn)">noch nicht eingeteilt:</span> ${offen.map(x=>esc(sName(x.s))).join(", ")}`:" ✓"}</p>`:`<p class="small muted">Melde zuerst unter <a href="#" data-tnsub="teilnehmer">„Teilnehmer“</a> Personen an.</p>`}
+  ${tn.length?`<p class="small" style="margin:6px 0"><span class="plan-eingeteilt">Eingeteilt: <b>${tn.length-offen.length}</b> von ${tn.length} gemeldeten Teilnehmern${offen.length?"":" ✓"}</span>${offen.length?` · <span style="color:var(--warn)">noch nicht eingeteilt:</span> ${offen.map(x=>esc(sName(x.s))).join(", ")}`:""}</p>`:`<p class="small muted">Melde zuerst unter <a href="#" data-tnsub="teilnehmer">„Teilnehmer“</a> Personen an.</p>`}
   ${plan.map((p,pi)=>{const dg=dgs.get(p.dg),gestartet=!!dg;const belegt=(p.staende||[]).filter(s=>s.sid).length;
-    return `<div class="planslot${gestartet?" planlauf":""}${planAusserhalb(b,p.datum)?" planwarn":""}">
+    const tag=typeof p.datum==="string"?datumLesen(p.datum):null;
+    const neuerTag=tag&&!tagesfarben.has(tag);
+    if(neuerTag)tagesfarben.set(tag,"plantag-"+(tagesfarben.size%3+1));
+    const tagesfarbe=tagesfarben.get(tag)||"";
+    return `${neuerTag?`<h4 class="plantag-titel ${tagesfarbe}">${wochentag(tag)}, ${fmtD(tag)}</h4>`:""}
+    <div class="planslot ${tagesfarbe}${gestartet?" planlauf":""}${planAusserhalb(b,p.datum)?" planwarn":""}">
     <div class="flex" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
       <div><label>Startzeit ${pi+1}</label><div class="flex" style="gap:6px;align-items:center">
         <input type="text" class="plandat ${planAusserhalb(b,p.datum)?"ausserhalb":""}" data-plandatum="${esc(p.id)}" value="${p.datum?fmtD(p.datum):""}" placeholder="TT.MM.JJJJ" maxlength="10" autocomplete="off" style="width:130px">
@@ -1328,28 +1459,24 @@ function vZeitplan(b,tn){
   </div>`;
 }
 function planSpeichern(b,fn){const cur=S.bewerbe[b.id];const plan=(cur.plan||[]).map(p=>({...p,staende:(p.staende||[]).map(s=>({...s}))}));fn(plan);put("bewerbe",{...cur,plan})}
-function planExcel(b){
-  const rows=[[],[{v:"Aufstellung – "+b.name,s:1}],[{v:`${VEREIN.name} · Stand: ${fmtD(today())}`,s:2}]];
-  const merges=["A3:I3"],heights={0:54,1:24,2:20};
-  const kopf=["Datum","Tag","Uhrzeit","Stand","Name","Klasse","Kaliber","Notiz","E-Mail"].map(v=>({v,s:3}));
-  const kaliber=kaliberErlaubt(b),standardKaliber=kaliber.length===1?kaliber[0]:"";
+function excelStartzeitgruppen({rows,merges,heights},kopf,eintraege,ohneDatum,schreibeGruppe){
+  const letzteSpalte=colName(kopf.length-1);
   const tage=new Map();
-  for(const start of planListe(b)){
-    const tag=typeof start.datum==="string"?(datumLesen(start.datum)||""):"";
-    const rohzeit=String(start.zeit??"").trim(),zeit=zeitLesen(rohzeit)||rohzeit;
+  for(const eintrag of eintraege){
+    const tag=typeof eintrag.datum==="string"?(datumLesen(eintrag.datum)||""):"";
+    const rohzeit=String(eintrag.zeit??"").trim(),zeit=zeitLesen(rohzeit)||rohzeit;
     if(!tage.has(tag))tage.set(tag,new Map());
     const startzeiten=tage.get(tag);
     if(!startzeiten.has(zeit))startzeiten.set(zeit,[]);
-    startzeiten.get(zeit).push(...(start.staende||[]));
+    startzeiten.get(zeit).push(eintrag);
   }
   const sortierteTage=[...tage.keys()].filter(Boolean).sort();
   if(tage.has(""))sortierteTage.push("");
   const wochentagLang=new Intl.DateTimeFormat("de-AT",{weekday:"long",timeZone:"UTC"});
   for(const tag of sortierteTage){
-    const datum=fmtD(tag),kurz=wochentag(tag)||"";
-    const titel=tag?`${wochentagLang.format(new Date(tag+"T12:00:00Z"))}, ${datum}`:"Startzeiten ohne Datum";
+    const titel=tag?`${wochentagLang.format(new Date(tag+"T12:00:00Z"))}, ${fmtD(tag)}`:ohneDatum;
     rows.push([],[{v:titel,s:11}]);
-    merges.push(`A${rows.length}:I${rows.length}`);
+    merges.push(`A${rows.length}:${letzteSpalte}${rows.length}`);
     heights[rows.length-1]=23;
     rows.push(kopf);
     const startzeiten=tage.get(tag);
@@ -1358,18 +1485,28 @@ function planExcel(b){
     for(const [gruppe,zeit] of sortierteZeiten.entries()){
       if(gruppe)rows.push([]);
       rows.push([{v:zeit?"Startzeit "+zeit:"Ohne Uhrzeit",s:6},...kopf.slice(1).map(()=>({v:"",s:6}))]);
-      merges.push(`A${rows.length}:I${rows.length}`);
+      merges.push(`A${rows.length}:${letzteSpalte}${rows.length}`);
       heights[rows.length-1]=20;
-      for(const [zeile,stand] of startzeiten.get(zeit).entries()){
-        const person=S.schuetzen[stand.sid],hell=zeile%2===0;
-        const links=hell?6:4,mitte=hell?7:5;
-        rows.push([{v:datum,s:mitte},{v:kurz,s:mitte},{v:zeit,s:mitte},{v:stand.stand,s:mitte},
-          {v:person?sName(person):"— frei —",s:links},{v:person?KLASSEN[klasseVon(b,person.id)]||"":"",s:links},
-          {v:stand.kal||standardKaliber,s:mitte},{v:stand.notiz||"",s:links},{v:person?.email||"",s:links}]);
-      }
+      schreibeGruppe(startzeiten.get(zeit),tag,zeit);
     }
   }
-  return xlsxDatei([{name:"Aufstellung",rows,merges,heights,cols:[13,7,10,8,30,20,9,26,34],quer:true}]);
+}
+function planExcel(b){
+  const rows=[[],[{v:"Aufstellung – "+b.name,s:1}],[{v:`${VEREIN.name} · Stand: ${fmtD(today())}`,s:2}]];
+  const kopf=["Datum","Tag","Uhrzeit","Stand","Name","Klasse","Kaliber","Notiz","E-Mail"].map(v=>({v,s:3}));
+  const blatt={name:"Aufstellung",rows,merges:["A3:I3"],heights:{0:54,1:24,2:20},cols:[13,7,10,8,30,20,9,26,34],quer:true};
+  const kaliber=kaliberErlaubt(b),standardKaliber=kaliber.length===1?kaliber[0]:"";
+  excelStartzeitgruppen(blatt,kopf,planListe(b),"Startzeiten ohne Datum",(gruppe,tag,zeit)=>{
+    const datum=fmtD(tag),kurz=wochentag(tag)||"";
+    for(const [zeile,stand] of gruppe.flatMap(start=>start.staende||[]).entries()){
+      const person=S.schuetzen[stand.sid],hell=zeile%2===0;
+      const links=hell?6:4,mitte=hell?7:5;
+      rows.push([{v:datum,s:mitte},{v:kurz,s:mitte},{v:zeit,s:mitte},{v:stand.stand,s:mitte},
+        {v:person?sName(person):"— frei —",s:links},{v:person?KLASSEN[klasseVon(b,person.id)]||"":"",s:links},
+        {v:stand.kal||standardKaliber,s:mitte},{v:stand.notiz||"",s:links},{v:person?.email||"",s:links}]);
+    }
+  });
+  return xlsxDatei([blatt]);
 }
 function bindZeitplan(b){
   on("planNeu","click",()=>{const pl=planListe(S.bewerbe[b.id]),last=pl[pl.length-1];
@@ -1441,6 +1578,7 @@ function vTeilnehmer(b){
   const sub=UI.tnSub==="teilnehmer"?"teilnehmer":"aufstellung";
   const subnav=`<div class="subtabs"><button class="subtab ${sub==="aufstellung"?"on":""}" data-tnsub="aufstellung">${ICO.liste}Aufstellung</button><button class="subtab ${sub==="teilnehmer"?"on":""}" data-tnsub="teilnehmer">${ICO.schuetze}Teilnehmer (${tn.length})</button></div>`;
   if(sub==="aufstellung")return subnav+vZeitplan(b,tn);
+  tn.sort((x,y)=>Number(!!x.t.bezahlt)-Number(!!y.t.bezahlt));
   return subnav+`<div class="card"><div class="flex"><h3 class="sp" style="margin:0">Teilnehmer hinzufügen</h3><button class="b" id="tnNeu">+ Neue Person anlegen &amp; melden</button></div>
   <p class="small muted">Teilnehmer können jederzeit – auch während eines laufenden Bewerbs – nachgemeldet werden.</p>
   <input id="tnSuche" placeholder="Aus der Schützenliste suchen …" value="${esc(UI.suche)}">
@@ -1462,16 +1600,120 @@ function vTeilnehmer(b){
   <p class="small muted">„Startet in Klasse“: z. B. Senioren 2 auf eigenen Wunsch in Senioren 1 (FFWGK 2.1.7). Gäste werden in einer eigenen Klasse geführt (2.1.6).</p></div>`;
 }
 
+const BEWERBSFUNKTIONEN=[
+  {feld:"rangeOfficer",id:"fRangeOfficer",titel:"Range Officer"},
+  {feld:"leiter",id:"fLeiter",titel:"Bewerbsleiter"},
+  {feld:"schuetzenmeister",id:"fSM",titel:"Schützenmeister"}
+];
+function funktionSichtbar(b,feld){return b.ergebnisFunktionen?.[feld]!==false}
+function sichtbarerFunktionsname(b,feld){return funktionSichtbar(b,feld)&&typeof b[feld]==="string"?b[feld].trim():""}
+
+const UNTERSCHRIFTEN_KEY="ksv_unterschriften";
+function unterschriftSchluessel(name){
+  return String(name??"").normalize("NFC").toLocaleLowerCase("de-AT").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
+function unterschriftDateiSchluessel(dateiname){
+  return /\.(?:png|jpe?g)$/i.test(dateiname)?unterschriftSchluessel(dateiname.replace(/\.[^.]+$/,"")):"";
+}
+function passendeUnterschrift(name,verfuegbar,namen){
+  if(verfuegbar.has(name))return name;
+  const teile=name.split(" ");
+  const umgekehrt=teile.length===2?teile.slice().reverse().join(" "):"";
+  if(umgekehrt&&verfuegbar.has(umgekehrt)&&!namen.has(umgekehrt))return umgekehrt;
+  const treffer=[...new Set([teile[0],teile.at(-1)])].filter(teil=>verfuegbar.has(teil));
+  if(treffer.length!==1)return "";
+  const nachname=treffer[0];
+  for(const anderer of namen){
+    if(anderer!==name&&(anderer.startsWith(nachname+" ")||anderer.endsWith(" "+nachname)||anderer===nachname))return "";
+  }
+  return nachname;
+}
+async function unterschriftenGeraet(){
+  const eintraege=IDB_OK?await IDB.get(UNTERSCHRIFTEN_KEY):JSON.parse(localStorage.getItem(UNTERSCHRIFTEN_KEY)||"[]");
+  return new Map(eintraege||[]);
+}
+async function unterschriftenErgaenzen(neu,ersetzen=true){
+  const zusammenfuehren=alt=>{
+    const bestand=new Map(alt||[]);
+    for(const [name,bild] of neu)if(ersetzen||!bestand.has(name))bestand.set(name,bild);
+    return [...bestand];
+  };
+  if(IDB_OK){
+    await IDB.tx("readwrite",st=>{
+      const request=st.get(UNTERSCHRIFTEN_KEY);
+      request.onsuccess=()=>st.put(zusammenfuehren(request.result),UNTERSCHRIFTEN_KEY);
+    });
+  }else{
+    const alt=JSON.parse(localStorage.getItem(UNTERSCHRIFTEN_KEY)||"[]");
+    localStorage.setItem(UNTERSCHRIFTEN_KEY,JSON.stringify(zusammenfuehren(alt)));
+  }
+}
+async function unterschriftVorbereiten(datei){
+  const kopf=new Uint8Array(await datei.slice(0,8).arrayBuffer());
+  const png=[137,80,78,71,13,10,26,10].every((wert,index)=>kopf[index]===wert);
+  if(!png&&!(kopf[0]===255&&kopf[1]===216&&kopf[2]===255))throw new Error("Nur PNG- und JPEG-Bilder werden unterstützt.");
+  const url=URL.createObjectURL(datei);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const canvas=document.createElement("canvas");
+    const faktor=Math.min(1,800/img.naturalWidth,400/img.naturalHeight);
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*faktor));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*faktor));
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    return {d:canvas.toDataURL("image/jpeg",.92),w:canvas.width,h:canvas.height};
+  }finally{URL.revokeObjectURL(url)}
+}
+async function lokaleUnterschriftsdateien(){
+  if(!["localhost","127.0.0.1","[::1]"].includes(location.hostname))return new Map();
+  try{
+    const antwort=await fetch("./lokale-unterschriften.json",{cache:"no-store"});
+    if(!antwort.ok)return new Map();
+    const dateien=await antwort.json();
+    return new Map(dateien.filter(name=>typeof name==="string"&&!/[\\/]/.test(name)&&unterschriftDateiSchluessel(name))
+      .map(datei=>[unterschriftDateiSchluessel(datei),datei]));
+  }catch(e){return new Map()}
+}
+async function unterschriftenFuerBewerb(b){
+  const bilder=new Map(),fehlend=[];
+  const sichtbar=[...new Set(BEWERBSFUNKTIONEN.map(({feld})=>sichtbarerFunktionsname(b,feld)).filter(Boolean))];
+  if(!sichtbar.length)return {bilder,fehlend};
+  const namen=new Set(BEWERBSFUNKTIONEN.map(({feld})=>unterschriftSchluessel(b[feld])).filter(Boolean));
+  const [gespeichert,ordner]=await Promise.all([unterschriftenGeraet().catch(()=>new Map()),lokaleUnterschriftsdateien()]);
+  const verfuegbar=new Set([...gespeichert.keys(),...ordner.keys()]),neu=new Map();
+  for(const name of sichtbar){
+    const schluessel=passendeUnterschrift(unterschriftSchluessel(name),verfuegbar,namen);
+    let bild=gespeichert.get(schluessel)||neu.get(schluessel);
+    if(!bild&&ordner.has(schluessel)){
+      try{
+        const antwort=await fetch("./"+encodeURIComponent(ordner.get(schluessel)),{cache:"no-store"});
+        if(antwort.ok){
+          bild=await unterschriftVorbereiten(await antwort.blob());
+          neu.set(schluessel,bild);
+        }
+      }catch(e){}
+    }
+    if(bild)bilder.set(name,bild);
+    else fehlend.push(name);
+  }
+  if(neu.size)await unterschriftenErgaenzen(neu,false).catch(()=>{});
+  return {bilder,fehlend};
+}
+
 function vBewerbForm(b){
   const n=!b;b=b||{name:"",programm:"frei",start:today(),ende:"",modus:"best",bestN:2,maxAntritte:"",umlauf:false,zehntel:false,interFallback:false,minHinweis:false,s4:false,waffg:false,status:"offen",serien:Array.from({length:4},(_,i)=>({label:"Serie "+(i+1),schuss:5,maxRing:10})),jahr:""};
   const ser=b.serien||[];
+  const startgeld=startgeldCent(b);
   const fixiert=Object.values(S.ergebnisse).some(r=>r.bewerbId===b.id);
   const gesperrt=fixiert?" disabled":"";
   return `<div class="card"><h3 style="margin-top:0">${n?"Neuer Bewerb":"Einstellungen"}</h3>
   <div class="row"><div style="flex:2 1 300px"><label>Name des Bewerbs</label><input id="fName" value="${esc(b.name)}" placeholder="z. B. KSV Herbst-Umlaufbewerb 2026"></div>
+  <div><label for="fStartgeld">Startgeld in Euro</label><input id="fStartgeld" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 10,00" value="${startgeld===null?"":(startgeld/100).toFixed(2).replace(".",",")}"${n||startgeld!==null?" required":""}></div>
   <div><label>Status</label><select id="fStatus"><option value="offen" ${b.status!=="abgeschlossen"?"selected":""}>offen</option><option value="abgeschlossen" ${b.status==="abgeschlossen"?"selected":""}>abgeschlossen</option></select></div></div>
-  <div class="row" style="margin-top:10px"><div><label>Bewerbsleiter</label><input id="fLeiter" value="${esc(b.leiter||"")}" placeholder="Vor- und Nachname" autocomplete="off"></div>
-  <div><label>Schützenmeister</label><input id="fSM" value="${esc(b.schuetzenmeister||"")}" placeholder="Vor- und Nachname" autocomplete="off"></div></div>
+  <div class="row" style="margin-top:10px">${BEWERBSFUNKTIONEN.map(({feld,id,titel})=>`
+    <div><label for="${id}">${titel}</label><input id="${id}" value="${esc(b[feld]||"")}" placeholder="Vor- und Nachname" autocomplete="off">
+    ${n?"":`<label class="bewerbsfunktion-export" for="${id}Export"><input type="checkbox" id="${id}Export" data-keepchecked aria-label="${titel} in Ergebnisliste anzeigen"${funktionSichtbar(b,feld)?" checked":""}>In Ergebnisliste anzeigen</label>`}</div>`).join("")}</div>
   <div class="row" style="margin-top:10px"><div><label>Beginn</label><input type="date" id="fStart" value="${esc(b.start)}"></div>
   <div><label for="fEnde">Ende</label><input type="date" id="fEnde" value="${esc(b.ende||"")}"></div>
 </div>
@@ -1513,7 +1755,7 @@ function vSchuetzen(){
   const sel=UI.sSel||(UI.sSel=new Set());[...sel].forEach(id=>{if(!S.schuetzen[id])sel.delete(id)});
   const alleAn=list.length&&list.every(s=>sel.has(s.id));
   const th=(k,l,cls)=>`<th class="sortth ${cls||""}" data-ssort="${k}">${l}<span class="sortpfeil">${so.k===k?(so.d>0?" ▲":" ▼"):" ↕"}</span></th>`;
-  return `<div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b g" id="xlsxSchuetzen">📊 Schützen Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
+  return `<div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
   <div class="card"><input id="sSuche" placeholder="Suchen nach Name, Verein oder Notiz …" value="${esc(UI.suche)}">
   <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
   ${list.length?`<div class="tw" style="margin-top:8px"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
@@ -1886,6 +2128,10 @@ function vDaten(){
   <p class="small muted">Beim Zusammenführen wird nichts ersetzt: Neues kommt dazu, bei Änderungen gewinnt der neuere Stand, Gelöschtes wird auch hier gelöscht. Eine ältere Datei bringt deshalb meist nichts – dafür „Backup einspielen“ verwenden.</p>
   <div style="margin-top:8px"><label>⬇ Datei zusammenführen</label><input type="file" id="impFile" style="max-width:360px"></div>
   <div style="margin-top:8px"><button class="b g sm" id="cpJson">Verschlüsselte Sicherung kopieren</button></div></details>`}
+  <h3>Unterschriften für Ergebnislisten</h3>
+  <p class="small muted">Die App ordnet die Bilder anhand der Dateinamen zu, z. B. „Nachname.jpg“ oder „Vorname Nachname.png“. Geladene Bilder werden auf diesem Gerät gespeichert.</p>
+  <button type="button" class="b g" id="unterschriftenLaden">Unterschriften laden</button>
+  <input type="file" id="unterschriftenDateien" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple hidden>
   <h3>Personen per CSV importieren</h3>
   <p class="small muted">Spalten: Nachname;Vorname;Geburtsjahr;Geschlecht (m/w/x);Verein – eine Person pro Zeile.</p>
   <div class="notice small" style="margin:6px 0 8px"><b>Achtung Reihenfolge:</b> zuerst der <b>Nachname</b>, dann der <b>Vorname</b> – also <b>Nachname;Vorname;Geburtsjahr;Geschlecht;Verein</b> (z. B. <i>Schaidl;Roman;1980;m;KSV Siemens</i>). Steht in deiner Liste der Vorname vorne, werden die Namen vertauscht gespeichert.</div>
@@ -1997,27 +2243,6 @@ async function anbieten(filename,text,mime){
 }
 async function kopieren(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||"In die Zwischenablage kopiert.")}catch(e){
   modal(`<h3 style="margin-top:0">Zum Kopieren markieren</h3><textarea rows="12" id="cpT">${esc(text)}</textarea><div class="right"><button class="b" id="cpX">Schließen</button></div>`,()=>{$("#cpT").select();$("#cpX").onclick=closeModal})}}
-const csvCell=v=>{
-  const text=String(v??"");
-  const sicher=typeof v==="string"&&/^[\s\uFEFF]*[=+@\-]/u.test(text)&&!/^[-+]?[0-9]+(?:[.,][0-9]+)?$/.test(text)?"'"+text:text;
-  return /[;"\r\n]/.test(sicher)?'"'+sicher.replace(/"/g,'""')+'"':sicher;
-};
-function wertungCSV(b){
-  const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
-  const head=["Kaliber","Rang","Nachname","Vorname","Verein","Jahrgang","Geschlecht","Klasse","Durchgänge","Wertung","X",...(b.serien||[]).map(s=>s.label)];
-  const lines=[head.map(csvCell).join(";")];
-  kals.forEach(k=>rangiere(auswertung(b,mitKal?k:undefined)).forEach(r=>lines.push([mitKal?(k||"–"):"",r.rang,r.s?.nachname,r.s?.vorname,r.s?.verein,r.s?.geburtsjahr,r.geschlecht,KLASSEN[r.klasse],r.antritte,num(r.wert),r.xs||0,...r.tb.map(num)].map(csvCell).join(";"))));
-  return "﻿"+lines.join("\r\n");
-}
-function wertungText(b){
-  let t=`${b.name}\n${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}\n`;
-  const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
-  kals.forEach(k=>{const all=rangiere(auswertung(b,mitKal?k:undefined));if(mitKal)t+=`\n=== ${KAL[k].toUpperCase()} ===\n`;
-  const block=(titel,rows)=>{rows=rangiere(rows);if(!rows.length)return;t+=`\n${titel}\n`;rows.forEach(r=>t+=`${String(r.rang).padStart(3)}. ${sName(r.s)}${r.s?.verein?" ("+r.s.verein+")":""} – ${num(r.wert)}${r.xs?" ("+r.xs+"x)":""}\n`)};
-  block("GESAMT",all);
-  KLASSEN_ORD.forEach(kl=>block(KLASSEN[kl].toUpperCase(),all.filter(r=>r.klasse===kl)));});
-  return t;
-}
 
 /* ================= Ergebnisliste (Druck / Excel) ================= */
 const VEREIN={name:"KSV-Siemens Sportschützen",adresse:"Wielandweg 25, 1220 Wien",web:"https://ksvsiemens.at/sportschuetzen",logo:"data:image/jpeg;base64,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"};
@@ -2159,7 +2384,7 @@ const XLSX_STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><style
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F9ED5"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC8EDFB"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="16">
+<cellXfs count="17">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
@@ -2174,7 +2399,8 @@ const XLSX_STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><style
 <xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 function sheetXML(sh){ // sh={rows:[[{v,s}|null]], cols:[breiten], merges:["A1:F1"], heights:{rowIdx:h}}
   const rows=sh.rows.map((r,ri)=>{const cells=(r||[]).map((c,ci)=>{if(c==null)return "";const ref=colName(ci)+(ri+1),s=c.s||0;
     if(c.v===""||c.v==null)return `<c r="${ref}" s="${s}"/>`;
@@ -2190,12 +2416,12 @@ function logoBytes(){const b64=VEREIN.logo.split(",")[1],s=atob(b64),u=new Uint8
 function xlsxDatei(sheets){
   const NS='xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   const REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-  const pic=(id,rid,name,row,cx,cy)=>`<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="${name}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+  const pic=(id,rid,name,row,cx,cy,{col=0,colOff=0,rowOff=0}={})=>`<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${colOff}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${rowOff}</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="${xe(name)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
   const extra=[{name:"xl/media/logo.jpeg",data:logoBytes()}];
   sheets.forEach((s,i)=>{const pics=[],rels=[];
     if(!s.ohneLogo){pics.push(pic(2,"rId1","KSV Logo",0,853440,640080));rels.push(`<Relationship Id="rId1" Type="${REL}/image" Target="../media/logo.jpeg"/>`)}
     (s.bilder||[]).forEach((bi,k)=>{const rid="rId"+(k+2),m=`bild${i+1}_${k+1}.jpeg`;extra.push({name:"xl/media/"+m,data:bi.bytes});
-      pics.push(pic(k+3,rid,"Seite "+(k+1),bi.row,bi.cx,bi.cy));rels.push(`<Relationship Id="${rid}" Type="${REL}/image" Target="../media/${m}"/>`)});
+      pics.push(pic(k+3,rid,bi.name||"Seite "+(k+1),bi.row,bi.cx,bi.cy,bi));rels.push(`<Relationship Id="${rid}" Type="${REL}/image" Target="../media/${m}"/>`)});
     s.logo=pics.length>0;if(!s.logo)return;
     extra.push({name:`xl/drawings/drawing${i+1}.xml`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr ${NS}>${pics.join("")}</xdr:wsDr>`},
       {name:`xl/drawings/_rels/drawing${i+1}.xml.rels`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join("")}</Relationships>`},
@@ -2229,7 +2455,7 @@ function ausschreibungsBlatt(b,aus){
     const t=(z.s==="li"?"•  ":"")+z.t,st=z.s==="h"?14:z.s==="b"?15:z.s==="l"?0:2;
     if(st===2||st===15||st===14){const n=t.split("\n").reduce((a,x)=>a+Math.max(1,Math.ceil(x.length/(st===14?BR*0.8:BR))),0);if(n>1||st===14)H[R.length]=Math.round(n*(st===14?18:15))+2}
     R.push([{v:t,s:st}])});
-  return {name:"Ausschreibung",rows:R,heights:H,cols:[110],autor:b.leiter};
+  return {name:"Ausschreibung",rows:R,heights:H,cols:[110],autor:sichtbarerFunktionsname(b,"leiter")};
 }
 /* ---- PDF-Schreiber (ohne Bibliothek): rendert Blätter wie in Excel auf A4-Seiten ---- */
 const PDF_W={n:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,556,222,556,333,1000,556,556,333,1000,667,333,1000,556,611,556,556,222,222,333,333,350,556,1000,333,1000,500,333,944,556,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,611,278,556,500,1000,556,556,333,1000,667,333,1000,611,611,611,611,278,278,500,500,350,556,1000,333,1000,556,333,944,611,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
@@ -2250,13 +2476,15 @@ function jpegGroesse(u){let i=2;while(i<u.length){if(u[i]!==0xFF){i++;continue}c
 const PDF_STIL={ // aus den Excel-Stilen: gr, fett, fill, rand, mitte, unter, umbruch, frei(=darf in leere Nachbarzellen laufen)
   0:{gr:9,frei:1},1:{gr:15,fett:1,frei:1},2:{gr:9,umbruch:1,frei:1},3:{gr:8.5,fett:1,fill:"0F9ED5",weiss:1,rand:1,umbruch:1},4:{gr:9,rand:1,umbruch:1},5:{gr:9,rand:1,mitte:1},
   6:{gr:9,rand:1,fill:"C8EDFB",umbruch:1},7:{gr:9,rand:1,fill:"C8EDFB",mitte:1},8:{gr:9,rand:1,mitte:1,unter:1},9:{gr:9,rand:1,mitte:1,unter:1,fill:"C8EDFB"},
-  10:{gr:7.5,frei:1},11:{gr:11,fett:1,frei:1},12:{gr:8.5,fett:1,fill:"0F9ED5",weiss:1,rand:1,mitte:1,umbruch:1},13:{gr:11,fett:1,mitte:1},14:{gr:12,fett:1,umbruch:1,frei:1},15:{gr:9,fett:1,umbruch:1,frei:1}};
+  10:{gr:7.5,frei:1},11:{gr:11,fett:1,frei:1},12:{gr:8.5,fett:1,fill:"0F9ED5",weiss:1,rand:1,mitte:1,umbruch:1},13:{gr:11,fett:1,mitte:1},14:{gr:12,fett:1,umbruch:1,frei:1},15:{gr:9,fett:1,umbruch:1,frei:1},16:{gr:9,mitte:1}};
 function pdfDokument(b,blaetter,seitenVorher=0){
   const PW=595.28,PH=841.89,ML=40,MR=40,MT=78,BW=PW-ML-MR;
-  const autor=b.leiter?pdfUmbruch("Autor: "+b.leiter,0,7.5,BW).filter(Boolean):[];
+  const leiter=sichtbarerFunktionsname(b,"leiter");
+  const autor=leiter?pdfUmbruch("Autor: "+leiter,0,7.5,BW).filter(Boolean):[];
   const MB=62+Math.max(0,autor.length-1)*10;
   const seiten=[],ausschreibungsSeiten=new Set();let ops=null,y=0;
   const BILDER=[];const bildName=d=>{let i=BILDER.findIndex(x=>x.d===d);if(i<0){BILDER.push({d});i=BILDER.length-1}return "Im"+i};
+  let mitUnterschriften=false;
   const rgb=h=>[0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(" ");
   const neueSeite=()=>{ops=[];seiten.push(ops);y=PH-MT};
   const text=(x,yy,t,gr,fett,farbe)=>ops.push(`BT /${fett?"F2":"F1"} ${gr} Tf ${farbe?rgb(farbe)+" rg ":"0 0 0 rg "}${x.toFixed(2)} ${yy.toFixed(2)} Td ${pdfStr(t)} Tj ET`);
@@ -2314,10 +2542,17 @@ function pdfDokument(b,blaetter,seitenVorher=0){
         const rest=sh.rows.slice(untenStart).map((r,k)=>r&&!leer(r)?zeile(r,untenStart+k,true,true):7).reduce((a,v)=>a+v,0);
         if(y-rest-10<MB)neueSeite();y=MB+rest+6;
         sh.rows.slice(untenStart).forEach((r,k)=>{if(!r||leer(r)){y-=7;return}zeile(r,untenStart+k,true)});return}
-      if(row.unterschrift){y-=66;if(y-34<MB)neueSeite();
-        row.unterschrift.forEach((n,k)=>{if(!n)return;const mx=ML+BW*(k?0.75:0.25),lab=k?"Schützenmeister":"Bewerbsleiter";
-          ops.push(`0.5 w 0.3 0.3 0.3 RG ${(mx-80).toFixed(2)} ${(y+2).toFixed(2)} m ${(mx+80).toFixed(2)} ${(y+2).toFixed(2)} l S`);
-          text(mx-pdfBreite(n,0,10)/2,y-11,n,10,0);text(mx-pdfBreite(lab,0,7.5)/2,y-22,lab,7.5,0,"555555")});
+      if(row.unterschrift){if(y-96<MB)neueSeite();y-=66;
+        const breite=BW/row.unterschrift.length,linie=Math.min(80,breite/2-8);
+        row.unterschrift.forEach(({name,titel,bild},k)=>{
+          const mx=ML+breite*(k+0.5),gr=Math.min(10,10*(breite-16)/pdfBreite(name,0,10));
+          if(bild){
+            const faktor=Math.min((2*linie-8)/bild.w,38/bild.h),w=bild.w*faktor,h=bild.h*faktor;
+            mitUnterschriften=true;
+            ops.push(`q /Unterschrift gs ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${(mx-w/2).toFixed(2)} ${(y+2).toFixed(2)} cm /${bildName(bild.d)} Do Q`);
+          }
+          ops.push(`0.5 w 0.3 0.3 0.3 RG ${(mx-linie).toFixed(2)} ${(y+2).toFixed(2)} m ${(mx+linie).toFixed(2)} ${(y+2).toFixed(2)} l S`);
+          text(mx-pdfBreite(name,0,gr)/2,y-11,name,gr,0);text(mx-pdfBreite(titel,0,7.5)/2,y-22,titel,7.5,0,"555555")});
         y-=30;return}
       if(!row.some(c=>c&&(c.v!==""&&c.v!=null||PDF_STIL[c.s||0].rand))){kopf=[];y-=7;if(y<MB)neueSeite();return}
       zeile(row,ri,false)});
@@ -2349,11 +2584,12 @@ function pdfDokument(b,blaetter,seitenVorher=0){
   const f1=add(latin("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"));
   const f2=add(latin("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"));
   const logoStil=add(latin("<< /Type /ExtGState /ca 0.12 /BM /Multiply >>"));
+  const unterschriftStil=mitUnterschriften?add(latin("<< /Type /ExtGState /BM /Multiply >>")):null;
   const im=add([latin(`<< /Type /XObject /Subtype /Image /Width ${lg.w} /Height ${lg.h} /ColorSpace /${lg.c===1?"DeviceGray":lg.c===4?"DeviceCMYK":"DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.length} >>\nstream\n`),logo,latin("\nendstream")]);
   const imgObj=BILDER.map(B=>{const u=dataUrlBytes(B.d),g=jpegGroesse(u);return add([latin(`<< /Type /XObject /Subtype /Image /Width ${g.w} /Height ${g.h} /ColorSpace /${g.c===1?"DeviceGray":"DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode /Length ${u.length} >>\nstream\n`),u,latin("\nendstream")])});
   const xo=`/Logo ${im} 0 R `+imgObj.map((o,i)=>`/Im${i} ${o} 0 R`).join(" ");
   const kids=seiten.map(o=>{const st=latin(o.join("\n"));const c=add([latin(`<< /Length ${st.length} >>\nstream\n`),st,latin("\nendstream")]);
-    return add(latin(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${xo} >> /ExtGState << /LogoWasserzeichen ${logoStil} 0 R >> >> /Contents ${c} 0 R >>`))});
+    return add(latin(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${xo} >> /ExtGState << /LogoWasserzeichen ${logoStil} 0 R${unterschriftStil?` /Unterschrift ${unterschriftStil} 0 R`:""} >> >> /Contents ${c} 0 R >>`))});
   objs[cat-1]=latin(`<< /Type /Catalog /Pages ${pages} 0 R >>`);
   objs[pages-1]=latin(`<< /Type /Pages /Kids [${kids.map(k=>k+" 0 R").join(" ")}] /Count ${kids.length} >>`);
   const info=add(latin(`<< /Title ${pdfStr("Ergebnisliste - "+b.name)} /Author ${pdfStr(VEREIN.name)} /Producer (KSV Siemens Bewerbe) >>`));
@@ -2363,8 +2599,8 @@ function pdfDokument(b,blaetter,seitenVorher=0){
   teile.push(latin(xref));
   return new Blob(teile,{type:"application/pdf"});
 }
-async function pdfListe(b){
-  const {shA,sh1,sh3}=listeBlaetter(b),aus=ausschreibungVon(b);
+async function pdfListe(b,unterschriften){
+  const {shA,sh1,sh3}=listeBlaetter(b,unterschriften),aus=ausschreibungVon(b);
   const original=aus?.originalPdf;
   if(original){
     const {PDFDocument}=await ladePdfLib(),bytes=dataUrlBytes(original);
@@ -2504,9 +2740,10 @@ async function urkundenAnbieten(button,b,eintraege,datei,alsZip=false){
   finally{button.disabled=false}
 }
 
-function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung) – für Excel und PDF
+function listeBlaetter(b,unterschriften=new Map()){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung) – für Excel und PDF
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   const mitX=b.programm!=="spass";
+  const autor=sichtbarerFunktionsname(b,"leiter");
   const blocks=kals.map(k=>({k,L:listeDaten(b,mitKal?k:undefined)}));
   const L0=listeDaten(b);
   const maxDG=Math.max(1,...blocks.map(x=>x.L.maxDG));
@@ -2533,19 +2770,20 @@ function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung
     if(kals.includes("GK")&&kals.includes("KK")){R.push([{v:"GK / KK",s:10},{v:"Großkaliber / Kleinkaliber – getrennte Wertung",s:10}])}
   });
   R.push([]);R.push([{v:"Hinweis:",s:11}]);reihungTexte(b).forEach(t=>{const ri=R.length;R.push([{v:t,s:2}]);M.push(`A${ri+1}:${colName(nc-1)}${ri+1}`);H[ri]=Math.ceil(t.length/95)*15+2});
-  const sh1={name:"Ergebnisliste",rows:R,merges:M,heights:H,autor:b.leiter,cols:spalten};
+  const sh1={name:"Ergebnisliste",rows:R,merges:M,heights:H,autor,cols:spalten};
   // Blatt 2: Klassen (je Kaliber)
   const R2=[[{v:"Wertung nach Klassen – "+b.name,s:1}],[]],M2=[];
   blocks.forEach(({k,L})=>L.klassen.forEach(kl=>{const r0=R2.length;R2.push([{v:(mitKal?k+" · ":"")+KLASSEN[kl.k],s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12},{v:"",s:12}]);M2.push(`A${r0+1}:F${r0+1}`);
     R2.push([{v:"Rang",s:3},{v:"Name",s:3},{v:"Verein",s:3},{v:"Jg.",s:12},{v:"Bestes Ergebnis",s:12},{v:"X",s:12}]);
     kl.rows.forEach((r,i)=>{const alt=i%2===0,C=alt?7:5,Lf=alt?6:4;R2.push([{v:r.rang,s:C},{v:sName(r.s),s:Lf},{v:r.s?.verein||"",s:Lf},{v:Number(r.s?.geburtsjahr)||"",s:C},{v:r.wert,s:C},{v:r.xs||0,s:C}])});
     R2.push([])}));
-  const sh2={name:"Klassen",rows:R2,merges:M2,autor:b.leiter,cols:[7,30,24,8,12,6]};
+  const sh2={name:"Klassen",rows:R2,merges:M2,autor,cols:[7,30,24,8,12,6]};
   // Blatt 3: Trefferdetail (GK und KK getrennt)
   const details=blocks.flatMap(x=>x.L.details);
   const dc=trefferSpalten(details).filter(c=>mitX||c!=="X");const sh3m=[];const nc3=dc.length+4;
+  const spalten3=[36,4.5,...dc.map(()=>4.5),10,16];
   const kopf3=()=>[{v:"Name",s:3},{v:"DG",s:12},...dc.map(c=>({v:c,s:12})),{v:"Gesamt",s:12},{v:"Anmerkung",s:3}];
-  const R3=[[{v:"Trefferauswertung – "+b.name,s:1}]];
+  const R3=[[{v:"Trefferauswertung – "+b.name,s:1}]],bilder3=[],hoehen3={};
   blocks.forEach(({k,L})=>{
     R3.push([]);
     if(mitKal){const r0=R3.length;R3.push(Object.assign([{v:KAL[k],s:12},...Array(nc3-1).fill({v:"",s:12})],{neueSeite:r0>2}));sh3m.push(`A${r0+1}:${colName(nc3-1)}${r0+1}`)}
@@ -2554,11 +2792,50 @@ function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung
     L.details.forEach((d,i)=>{const alt=i%2===0,C=alt?7:5,Lf=alt?6:4;R3.push([{v:d.name,s:Lf},{v:d.dg,s:C},...dc.map(c=>({v:d.c?(d.c[c]||0):"–",s:C})),{v:d.total,s:C},{v:d.notiz,s:Lf}])});
     R3.push(Object.assign([{v:`DG = Durchgang · ${mitX?"X = Innenzehner · ":""}F = Fehlschuss · negative Werte = Minuspunkte · – = keine Einzelschüsse erfasst`,s:10}],{vorAbstand:5})); // Erläuterung unter jeder Tabelle
   });
-  if(b.leiter||b.schuetzenmeister){R3.push([]);R3.push([]);const u=[{v:b.leiter||"",s:0},null,null,null,null,null,null,{v:b.schuetzenmeister||"",s:0}];u.unterschrift=[b.leiter||"",b.schuetzenmeister||""];R3.push(u);
-    const u2=[{v:b.leiter?"Bewerbsleiter":"",s:10},null,null,null,null,null,null,{v:b.schuetzenmeister?"Schützenmeister":"",s:10}];u2.nurExcel=true;R3.push(u2)}
+  const funktionen=BEWERBSFUNKTIONEN.map(({feld,titel})=>{
+    const name=sichtbarerFunktionsname(b,feld);
+    return {titel,name,bild:unterschriften.get(name)};
+  }).filter(({name})=>name);
+  if(funktionen.length){
+    const namen=[],titel=[];
+    namen.unterschrift=funktionen;titel.nurExcel=true;
+    R3.push([],[],namen,titel);
+    const bildzeile=R3.length-3;
+    const gesamtbreite=spalten3.reduce((summe,breite)=>summe+breite,0);
+    let start=0,breiteBisher=0;
+    for(const [index,funktion] of funktionen.entries()){
+      const ziel=gesamtbreite*(index+1)/funktionen.length,maxEnde=nc3-funktionen.length+index;
+      let ende=start;
+      while(ende<maxEnde&&breiteBisher+spalten3[ende]<ziel){
+        breiteBisher+=spalten3[ende];ende++;
+      }
+      breiteBisher+=spalten3[ende];
+      namen[start]={v:funktion.name,s:16};
+      titel[start]={v:funktion.titel,s:16};
+      if(start<ende){
+        for(const zeile of [R3.length-1,R3.length])sh3m.push(`${colName(start)}${zeile}:${colName(ende)}${zeile}`);
+      }
+      if(funktion.bild){
+        const bild=funktion.bild;
+        const breiten=spalten3.slice(start,ende+1).map(w=>Math.floor(w*7+5));
+        const block=breiten.reduce((summe,w)=>summe+w,0);
+        const faktor=Math.min((block-12)/bild.w,44/bild.h),w=bild.w*faktor,h=bild.h*faktor;
+        let links=(block-w)/2,col=start;
+        while(col<ende&&links>=breiten[col-start]){
+          links-=breiten[col-start];col++;
+        }
+        const emu=px=>Math.round(px*9525);
+        bilder3.push({row:bildzeile,col,colOff:emu(links),rowOff:emu(48-h),cx:emu(w),cy:emu(h),
+          name:"Unterschrift "+funktion.titel,bytes:dataUrlBytes(bild.d)});
+        hoehen3[bildzeile]=38;
+      }
+      start=ende+1;
+    }
+  }
   {R3.push([]);const hw=[{v:"Hinweis zur waffenrechtlichen Relevanz",s:11}];hw.unten=true;R3.push(hw);R3.push(Object.assign([{v:"Diese Ergebnisliste dient zum Nachweis des ständigen Gebrauches als Sportwaffe gemäß §5, Abs. 2 der 2. Waffengesetz-Durchführungsverordnung zum Waffengesetz 1996.",s:2}],{unten:true}));
     const ri=R3.length;sh3m.push(`A${ri}:${colName(nc3-1)}${ri}`)}
-  const sh3={name:"Trefferauswertung",rows:R3,merges:sh3m,heights:{[R3.length-1]:32},autor:b.leiter,cols:[36,4.5,...dc.map(()=>4.5),10,16]};
+  hoehen3[R3.length-1]=32;
+  const sh3={name:"Trefferauswertung",rows:R3,merges:sh3m,heights:hoehen3,bilder:bilder3,autor,cols:spalten3};
   // Blatt 4: alle angemeldeten Teilnehmer – mind. 1 Durchgang? bezahlt?
   const R4=[],tnl=(b.teilnehmer||[]).map(x=>({t:x,s:S.schuetzen[x.sid]})).filter(x=>x.s).sort((x,y)=>sName(x.s).localeCompare(sName(y.s),"de"));
   const dgAlle=durchgaenge(b).slice().reverse(),hhmm=iso=>{if(!iso)return "";const d=new Date(iso);return isNaN(d)?"":`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
@@ -2577,14 +2854,25 @@ function listeBlaetter(b){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung
   const aus=b.ausschreibungText,shA=aus&&aus.zeilen&&aus.zeilen.some(z=>z.t)?ausschreibungsBlatt(b,aus):null;
   return {shA,sh1,sh2,sh3,sh4};
 }
-function excelListe(b){
-  const {shA,sh1,sh2,sh3,sh4}=listeBlaetter(b);
+function excelListe(b,unterschriften){
+  const {shA,sh1,sh2,sh3,sh4}=listeBlaetter(b,unterschriften);
   [shA,sh1,sh2,sh3,sh4].filter(Boolean).forEach(sh=>{ // 4 Zeilen Platz für Logo + Vereinsname
-    const nc=Math.max(...sh.rows.map(r=>(r||[]).length),sh.cols.length);
     sh.rows=[[],[],[],[],...sh.rows];
     sh.merges=[...(sh.merges||[]).map(m=>m.replace(/([A-Z]+)(\d+)/g,(_,c,n)=>c+(Number(n)+4)))];
+    if(sh.bilder)sh.bilder.forEach(bild=>bild.row+=4);
     if(sh.heights){const nh={};Object.entries(sh.heights).forEach(([k,v])=>nh[Number(k)+4]=v);sh.heights=nh}});
   return xlsxDatei([shA,sh1,sh3,sh2,sh4].filter(Boolean)); // Ausschreibung, Ergebnisliste, Trefferauswertung (+ waffenrechtl. Hinweis), Klassen, Teilnehmer
+}
+async function ergebnislisteExportieren(b,pdf){
+  try{
+    const {bilder,fehlend}=await unterschriftenFuerBewerb(b);
+    const datei=pdf?await pdfListe(b,bilder):excelListe(b,bilder);
+    const name=dateiname(b)+(pdf?"_Ergebnisliste.pdf":"_Ergebnisliste.xlsx");
+    const mime=pdf?"application/pdf":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    if(await anbieten(name,datei,mime)&&fehlend.length){
+      toast("Unterschrift auf diesem Gerät nicht gefunden: "+fehlend.join(", "));
+    }
+  }catch(e){console.error(e);toast(pdf?"PDF konnte nicht erstellt werden.":"Excel-Export fehlgeschlagen.")}
 }
 
 /* ================= Events ================= */
@@ -2598,10 +2886,13 @@ function bind(){
   onAll("[data-open]","click",e=>{UI.bewerbId=e.dataset.open;UI.tab="wertung";UI.editErg=null;UI.suche="";render()});
   on("zurueck","click",()=>{UI.bewerbId=null;render()});
   onAll("[data-tab]","click",e=>{UI.tab=e.dataset.tab;UI.editErg=null;UI.suche="";render()});
+  onAll("[data-antrittsort]","click",e=>{
+    const k=e.dataset.antrittsort,sortierung=UI.antrittSort||antrittSortStandard;
+    UI.antrittSort={k,d:sortierung.k===k?-sortierung.d:1};
+    render(true);
+  });
   onAll("[data-filter]","click",e=>{UI.filter=e.dataset.filter;render()});
   if(b){
-    on("csvWertung","click",()=>anbieten(dateiname(b)+"_Wertung.csv",wertungCSV(b),"text/csv"));
-    on("txtWertung","click",()=>kopieren(wertungText(b)));
     onAll("[data-urkunde]","click",button=>{
       const {urkunde,rang,wertung,kaliber:kal}=button.dataset,s=S.schuetzen[urkunde];
       if(!s)return;
@@ -2619,12 +2910,8 @@ function bind(){
       const datei=[dateiname(b),"Urkunden_Gesamt",kal].filter(Boolean).join("_")+".zip";
       return urkundenAnbieten(button,b,eintraege,datei,true)
     });
-    on("xlsxListe","click",()=>{try{const blob=excelListe(b);anbieten(dateiname(b)+"_Ergebnisliste.xlsx",blob,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
+    on("xlsxListe","click",()=>ergebnislisteExportieren(S.bewerbe[b.id],false));
     on("xlsxAntritte","click",()=>{try{anbieten(dateiname(b)+"_Durchgaenge.xlsx",excelDurchgaenge(b),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
-  on("csvAntritte","click",()=>{const l=[["Datum","Durchgang","Stand","Nachname","Vorname","Verein","Klasse","Gesamt","X",...(b.serien||[]).map(s=>s.label),"Notiz"].map(csvCell).join(";")];
-      Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!standFrei(r)).sort((x,y)=>(x.datum||"").localeCompare(y.datum||"")).forEach(r=>{const s=S.schuetzen[r.sid]||{};
-      l.push([fmtD(r.datum),r.dg?dgNr(b,r.dg)||"":"",r.stand||"",s.nachname,s.vorname,s.verein,r.sid?KLASSEN[klasseVon(b,r.sid)]:"(ohne Namen)",num(summe(r)),xSumme(r),...r.serien.map((v,i)=>serText(v,(r.xs||[])[i])),r.notiz].map(csvCell).join(";"))});
-      anbieten(dateiname(b)+"_Durchgaenge.csv","﻿"+l.join("\r\n"),"text/csv")});
     // Teilnehmer
     on("tnSuche","input",e=>{UI.suche=e.target.value;render()});
     onAll("[data-addtn]","click",(e,ev)=>{ev&&ev.stopPropagation();const s=S.schuetzen[e.dataset.addtn];melde(b,e.dataset.addtn);UI.tnMark&&UI.tnMark.delete(e.dataset.addtn);toast((s?sName(s):"")+" gemeldet.")});
@@ -2637,7 +2924,7 @@ function bind(){
       UI.tnMark=new Set();toast(ids.length+" Schützen gemeldet.")});
     on("tnNeu","click",()=>schuetzeDialog(null,o=>{melde(S.bewerbe[b.id],o.id);toast(sName(o)+" angelegt und gemeldet.")}));
     bindZeitplan(b);
-    on("pdfListe","click",async()=>{try{await anbieten(dateiname(b)+"_Ergebnisliste.pdf",await pdfListe(S.bewerbe[b.id]),"application/pdf")}catch(e){console.error(e);toast("PDF konnte nicht erstellt werden.")}});
+    on("pdfListe","click",()=>ergebnislisteExportieren(S.bewerbe[b.id],true));
     on("bewerbAbschluss","click",()=>{const cur=S.bewerbe[b.id],zu=cur.status==="abgeschlossen";
       bestaetigen(zu?`„${esc(cur.name)}“ wieder öffnen? Er erscheint dann wieder bei den laufenden Bewerben.`:`„${esc(cur.name)}“ abschließen? Er erscheint dann in der Bewerbsübersicht unter „Abgeschlossen“. Bearbeiten ist weiterhin möglich.`,
         ()=>{put("bewerbe",{...cur,status:zu?"offen":"abgeschlossen"});toast(zu?"Bewerb wieder geöffnet.":"Bewerb abgeschlossen.")},zu?"Ja, öffnen":"Ja, abschließen"," ")});
@@ -2980,6 +3267,25 @@ function bind(){
       try{await datenErsetzen(v.daten);toast("Rückgängig gemacht ✓")}
       catch(x){console.error(x);toast("Der frühere Stand konnte nicht gespeichert werden.")}},"Ja, rückgängig"," ")});
   on("xlsxSchuetzen","click",()=>{try{const d=new Date(),p=n=>String(n).padStart(2,"0");anbieten(`KSV_Schuetzen_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`,excelSchuetzen(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
+  on("unterschriftenLaden","click",()=>$("#unterschriftenDateien").click());
+  on("unterschriftenDateien","change",async e=>{
+    const dateien=[...e.target.files];
+    e.target.value="";
+    if(!dateien.length)return;
+    const neu=new Map(),fehler=[];
+    for(const datei of dateien){
+      const name=unterschriftDateiSchluessel(datei.name);
+      if(!name){fehler.push(datei.name);continue}
+      try{neu.set(name,await unterschriftVorbereiten(datei))}
+      catch(x){fehler.push(datei.name)}
+    }
+    try{
+      if(neu.size)await unterschriftenErgaenzen(neu);
+      const erfolg=neu.size?`${neu.size} ${neu.size===1?"Unterschrift":"Unterschriften"} geladen.`:"";
+      const hinweis=fehler.length?"Bild konnte nicht geladen werden: "+fehler.join(", "):"";
+      toast([erfolg,hinweis].filter(Boolean).join(" "));
+    }catch(x){console.error(x);toast("Die Unterschriften konnten auf diesem Gerät nicht gespeichert werden.")}
+  });
   on("csvPImp","click",()=>{const t=$("#csvP").value.replace(/^\uFEFF/,"");if(!t.trim())return;
     let zeilen;try{zeilen=personenCsvZeilen(t)}catch(error){toast(error.message);return}
     let n=0;const doppelt=[];
@@ -3009,10 +3315,11 @@ function ausAnzeige(a){const i=$("#fAusInfo"),v=$("#fAusVorschau"),d=$("#fAusDel
 function bindForm(b){
   let ausschreibung=ausschreibungVon(b),laedt=false;
   const speichern=$("#fSave"),hochladen=$("#fAusBtn"),entfernen=$("#fAusDel");
-  const beginn=$("#fStart"),ende=$("#fEnde");
+  const beginn=$("#fStart"),ende=$("#fEnde"),startgeld=$("#fStartgeld");
   ausAnzeige(ausschreibung);
   on("fStart","input",()=>ende.setCustomValidity(""));
   on("fEnde","input",()=>ende.setCustomValidity(""));
+  on("fStartgeld","input",()=>startgeld.setCustomValidity(""));
   on("fAusBtn","click",()=>$("#fAusPdf").click());
   on("fAusPdf","change",async e=>{const f=e.target.files?.[0];e.target.value="";if(!f||laedt)return;
     if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){toast("Bitte eine PDF-Datei auswählen.");return}
@@ -3062,6 +3369,10 @@ function bindForm(b){
     ende.setCustomValidity(start&&schluss&&schluss<start?"Das Ende muss am oder nach dem Beginn liegen.":"");
     if(!ende.reportValidity())return;
     const aktuell=b&&S.bewerbe[b.id];
+    const eingabe=startgeld.value.trim(),startgeldWert=startgeldLesen(eingabe);
+    const fehlt=!eingabe&&(!b||startgeldCent(aktuell)!==null);
+    startgeld.setCustomValidity(fehlt?"Bitte das Startgeld eingeben.":eingabe&&startgeldWert===null?"Bitte einen Eurobetrag ab 0 mit höchstens zwei Nachkommastellen eingeben.":"");
+    if(!startgeld.reportValidity())return;
     const fixiert=aktuell&&Object.values(S.ergebnisse).some(r=>r.bewerbId===b.id);
     const prog=fixiert?aktuell.programm:$("#fProg").value;
     let serien;
@@ -3074,15 +3385,24 @@ function bindForm(b){
     const o={...(b?S.bewerbe[b.id]:{id:uid(),teilnehmer:[],erstellt:new Date().toISOString(),ausschreibungText:ausschreibung||null}),name,programm:prog,serien,
       kaliber:[...document.querySelectorAll(".katbtn.on")].map(x=>x.dataset.katbtn),start,ende:schluss,jahr:"",status:$("#fStatus").value,zehntel:fixiert?!!aktuell.zehntel:false,
       modus:"best",maxAntritte,umlauf:!!schluss||!!maxAntritte&&maxAntritte!=="1",
-      kategorie:b?.kategorie||"",leiter:($("#fLeiter")?.value||"").trim(),schuetzenmeister:($("#fSM")?.value||"").trim(),team:b?.team||"",beschreibung:b?.beschreibung||"",waffg:b?b.waffg:false,
+      kategorie:b?.kategorie||"",team:b?.team||"",beschreibung:b?.beschreibung||"",waffg:b?b.waffg:false,
       interFallback:b?b.interFallback:false,s4:b?b.s4:false,minHinweis:b?b.minHinweis:false};
+    const ergebnisFunktionen={...aktuell?.ergebnisFunktionen};
+    for(const {feld,id} of BEWERBSFUNKTIONEN){
+      o[feld]=($("#"+id)?.value||"").trim();
+      const checked=$("#"+id+"Export")?.checked;
+      if(checked===false)ergebnisFunktionen[feld]=false;
+      else if(checked===true)delete ergebnisFunktionen[feld];
+    }
+    if(b)o.ergebnisFunktionen=ergebnisFunktionen;
+    if(startgeldWert!==null)o.startgeldCent=startgeldWert;
     put("bewerbe",o);UI.bewerbId=o.id;UI.tab=b?"einstellungen":"teilnehmer";if(!b)UI.tnSub="teilnehmer";render();toast(b?"Gespeichert.":"Bewerb angelegt – jetzt Teilnehmer melden.");
   });
 }
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v41";
+const APP_VERSION="team-v67";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})
@@ -3125,6 +3445,13 @@ async function appStart(){
     return
   }
   appReady=true;
+  const kopfzeile=$("header");
+  if(kopfzeile){
+    const kopfhoeheAktualisieren=()=>document.documentElement.style.setProperty("--kopfhoehe",kopfzeile.getBoundingClientRect().height+"px");
+    kopfhoeheAktualisieren();
+    if(typeof ResizeObserver==="function")new ResizeObserver(kopfhoeheAktualisieren).observe(kopfzeile);
+    else window.addEventListener("resize",kopfhoeheAktualisieren);
+  }
   if(TEAM.data){
     TEAM.say(navigator.onLine?"Abgleich wartet":"Offline");
     TEAM.kick(0);

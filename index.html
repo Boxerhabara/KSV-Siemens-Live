@@ -108,6 +108,35 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .tabico{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
 .urkunden-spalte,.namensaktion-spalte{text-align:center;width:1%;white-space:nowrap}
 .tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+.range-officer{--ro-karte:#cddad7;--ro-trenner:#e0e8e6;--ro-besetzt:#dcefe5;--ro-besetzt-text:#1d443b;--ro-besetzt-linie:#28594a;--ro-besetzt-gestell:#90ad9b;--ro-besetzt-punkt:#df9956;--ro-besetzt-status:#235c49;--ro-besetzt-statuspunkt:#b8e3cc;--ro-frei:#ffe4a8;--ro-frei-text:#5d3910;--ro-frei-linie:#865816;--ro-frei-gestell:#a57a38;--ro-frei-punkt:#b77925;--ro-frei-status:#ffca61;--ro-frei-rand:#ab711d;--ro-zielmitte:#fff;--ro-frei-zielmitte:#fff9ed}
+@media(prefers-color-scheme:dark){
+  .range-officer{--ro-karte:#3a5250;--ro-trenner:#30413f;--ro-besetzt:#203f35;--ro-besetzt-text:#e0f6eb;--ro-besetzt-linie:#a6d7bf;--ro-besetzt-gestell:#7eab96;--ro-besetzt-status:#295e4d;--ro-frei:#654918;--ro-frei-text:#ffebbe;--ro-frei-linie:#f5cf7a;--ro-frei-gestell:#d6ac57;--ro-frei-punkt:#f7ce73;--ro-zielmitte:#203f35;--ro-frei-zielmitte:#654918}
+}
+.ro-kopf,.ro-durchgang-kopf,.ro-durchgang-zeit{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.ro-kopf{justify-content:space-between;margin:0 0 14px}
+.ro-kopf h2{margin:0;font-size:26px}
+.ro-tag{display:flow-root}
+.ro-durchgang{background:var(--plantag-bg,var(--card));border:1px solid var(--ro-karte);border-radius:15px;margin-bottom:16px;overflow:hidden;box-shadow:inset 4px 0 var(--plantag-farbe,transparent)}
+.ro-durchgang-kopf{justify-content:space-between;padding:10px 18px;min-height:53px;border-bottom:1px solid var(--ro-trenner)}
+.ro-durchgang-kopf h4{margin:0;font-size:22px}
+.ro-uhrzeit{padding:2px 8px;border-radius:4px;background:var(--card);color:var(--ink);font-size:21px;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ro-tag .plantag-titel{position:sticky;top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px));z-index:3;margin:0 0 8px;background:var(--plantag-bg);border-radius:0 6px 6px 0}
+.ro-durchgang-kopf .ro-marke{font-size:13px;font-weight:650;padding:3px 12px}
+.ro-durchgang-kopf .ro-laeuft{background:var(--ro-besetzt);color:var(--ro-besetzt-text)}
+.ro-durchgang-kopf .ro-geplant,.ro-durchgang-kopf .ro-fertig{background:var(--bg);color:var(--muted)}
+.ro-staende{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:13px;list-style:none;margin:0;padding:9px 7px}
+.ro-leer{margin:12px 18px}
+.ro-stand{--ro-flache:var(--ro-besetzt);--ro-standtext:var(--ro-besetzt-text);--ro-linie:var(--ro-besetzt-linie);--ro-gestell:var(--ro-besetzt-gestell);--ro-punkt:var(--ro-besetzt-punkt);--ro-mitte:var(--ro-zielmitte);--ro-status:var(--ro-besetzt-status);--ro-statuspunkt:var(--ro-besetzt-statuspunkt);--ro-statustext:#fff;--ro-statusrand:transparent;background:var(--ro-flache);color:var(--ro-standtext);border-radius:8px;display:flex;flex-direction:column;align-items:center;min-height:178px;min-width:0;padding:5px 7px 4px;text-align:center;position:relative}
+.ro-stand-frei{--ro-flache:var(--ro-frei);--ro-standtext:var(--ro-frei-text);--ro-linie:var(--ro-frei-linie);--ro-gestell:var(--ro-frei-gestell);--ro-punkt:var(--ro-frei-punkt);--ro-mitte:var(--ro-frei-zielmitte);--ro-status:var(--ro-frei-status);--ro-statuspunkt:#865816;--ro-statustext:#4a2d0b;--ro-statusrand:var(--ro-frei-rand)}
+.ro-stand:not(:last-child)::after{content:"";position:absolute;inset:5px -7px 7px auto;width:1px;background:var(--ro-trenner)}
+.ro-ziel{width:74px;height:54px;flex:none}
+.ro-stand-label{font-size:13px;font-weight:650;letter-spacing:2px}
+.ro-nummer{font-size:30px;font-weight:750;line-height:1.15;margin:7px 0 0;font-variant-numeric:tabular-nums}
+.ro-name{font-size:24px;font-weight:650;line-height:1.16;min-height:28px;margin:2px 0 3px;max-width:100%;overflow-wrap:anywhere}
+.ro-stand-frei .ro-name{font-size:18px}
+.ro-status{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:25px;padding:2px 13px;margin-top:auto;border-radius:20px;border:1px solid var(--ro-statusrand);background:var(--ro-status);color:var(--ro-statustext);font-size:13px;font-weight:700}
+.ro-status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ro-statuspunkt)}
+@media(max-width:600px){.ro-durchgang-kopf h4{font-size:19px}.ro-name{font-size:21px}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .chip{font:inherit;font-size:14px;padding:9px 14px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -156,6 +185,13 @@ body.mituhr main{padding-bottom:90px}.uhroptitel{margin-top:140px;padding-top:14
 .padkey.px{background:var(--acc);color:#fff;border-color:var(--acc)}.padkey.pf{background:#c0392b;color:#fff;border-color:#c0392b}
 .padkey.pb,.padkey.pr{font-size:17px;max-width:200px;flex:2 1 0}.padkey.pn{font-size:20px}
 .padkey.pm{background:#7a3e9d;color:#fff;border-color:#7a3e9d}.padkey.pm[aria-pressed="true"]{outline:4px solid #e0a800}
+.padrow.spass-werte{justify-content:flex-start;overflow-x:auto}
+.spass-werte .padkey{flex:0 0 auto;min-width:50px;max-width:none;padding:0 8px}
+.spass-werte .padkey:first-child{margin-inline-start:auto}.spass-werte .padkey:last-child{margin-inline-end:auto}
+.spass-trefferwerte{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.spass-vorschau{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.spass-vorschau .pill{font-variant-numeric:tabular-nums}
+.spass-vorschau .minus{background:#7a3e9d;color:white}.spass-vorschau .null{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .shot.padfokus{outline:3px solid var(--acc);outline-offset:1px;background:var(--accsoft)}
 body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mitpad #toast{bottom:160px;z-index:20}
 .plantag-1{--plantag-farbe:#298b82;--plantag-bg:#e7f5f2}
@@ -248,7 +284,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v92"></script>
+<script src="ksv-sync.js?v=team-v100"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -266,6 +302,7 @@ const ICO=(()=>{const w=d=>`<svg class="tabico" viewBox="0 0 24 24" fill="none" 
   schuetze:w('<circle cx="7.5" cy="6.5" r="3.5"/><path d="M2.5 21v-2.5A5.5 5.5 0 0 1 8 13"/><path d="M14 11.2h7.5v2.6h-4.3l-.8 3.2h-2.4z" fill="currentColor" stroke-width="1.2"/>'),
   liste:w('<line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>'),
   uhr:w('<circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.5 2.5M10 2.5h4M12 2.5v3M19 6l1.5-1.5"/>'),
+  pfeife:w('<path d="M8.5 8h13v5h-5.8l-2.2 4.1A5.6 5.6 0 1 1 8.5 8Z"/><circle cx="8.5" cy="13.6" r="2"/><path d="M18 8v2.5m-2.5-5.5V2.5m3 2 1.8-1.6"/>'),
   patrone:w('<path d="M9 10V7.5C9 5 10.3 2.5 12 2.5S15 5 15 7.5V10"/><rect x="8.5" y="10" width="7" height="9" rx=".6"/><path d="M7.5 21.5h9M8.5 19.5v2M15.5 19.5v2"/>'),
   geld:w('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'),
   zahnrad:w('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>')}})();
@@ -275,6 +312,7 @@ const KLASSEN={
   I:"Inter",G:"Gäste"
 };
 const KLASSEN_ORD=["F","SW1","SW2","SW3","SW4","M","SM1","SM2","SM3","SM4","I","G"];
+const MAX_ANTRITTE=globalThis.KSVTeam?.MAX_ANTRITTE??10;
 
 const PROGRAMME={
   "3030voll":{name:"FFWGK 30/30 – 60 Schuss Vollprogramm",serien:[...rep(6,"150 s"),...rep(6,"20 s")]},
@@ -709,9 +747,36 @@ function klasseVon(b,sid){
   }
   return altersKlasse(s,b);
 }
+const SPASS_STANDARD=[20,15,10,5,-5,-10];
+function spassTrefferwerte(serie){
+  return Array.isArray(serie?.trefferwerte)?serie.trefferwerte.filter(n=>Number.isSafeInteger(n)&&n!==0).sort((a,b)=>b-a):null;
+}
+function spassWerteLesen(text,vorzeichen){
+  const teile=text.replace(/−/g,"-").split(",").map(v=>v.trim()).filter(Boolean);
+  const muster=vorzeichen>0?/^\+?\d+$/:/^-?\d+$/;
+  const zahlen=teile.map(v=>vorzeichen*Math.abs(Number(v)));
+  if(teile.some((v,i)=>!muster.test(v)||!Number.isSafeInteger(zahlen[i])||zahlen[i]===0))return null;
+  return [...new Set(zahlen)].sort((a,b)=>b-a);
+}
+const spassPunkte=n=>(n>0?"+":n<0?"−":"")+Math.abs(n);
+function spassSchuss(text,werte){
+  const eingabe=text.trim().toLowerCase().replace(/−/g,"-");
+  if(eingabe==="f")return 0;
+  if(!/^[+-]?\d+$/.test(eingabe))return null;
+  const wert=Number(eingabe);
+  return wert===0||werte.includes(wert)?wert:null;
+}
 /* Serien-Eingabe: Summe ("47"), Summe + X ("47xx" = 47 Ringe, davon 2 X) oder Einzelschüsse ("x 10 9 9 8"). x = 10er-Treffer (Innenzehner). */
 function parseSerie(str,se,zehntel){
   let s=String(str??"").trim().toLowerCase().replace(/−/g,"-");if(!s)return {leer:true,ok:true};
+  const trefferwerte=spassTrefferwerte(se);
+  if(trefferwerte){
+    const teile=s.split(/[\s,;/]+/).filter(Boolean),erwartet=Number(se.schuss)||5;
+    const schuesse=teile.map(v=>spassSchuss(v,trefferwerte));
+    if(schuesse.some(v=>v===null))return {ok:false};
+    if(schuesse.length!==erwartet)return {ok:false,anzahl:schuesse.length,erwartet};
+    return {ok:true,v:schuesse.reduce((summe,v)=>summe+v,0),x:0,schuss:schuesse.map(v=>v===0?"F":String(v)).join(",")};
+  }
   s=s.replace(/(\d),(\d)/g,"$1.$2");
   const maxR=Number(se.maxRing)||10,minR=Math.min(0,Number(se.minRing)||0),sch=Number(se.schuss)||5,mx=maxSerie(se),mn=minSerie(se);
   const parts=s.split(/[\s,;+\/]+/).filter(Boolean),einzel=[];let v=0,x=0;
@@ -738,7 +803,7 @@ function serText(v,x){return v==null||v===""?"":String(v).replace(".",",")+(x?"x
 function serAnzeige(v,x){return v==null||v===""?"·":num(v)+(Number(x)?`<sup style="color:var(--acc);font-weight:700">${num(x)}x</sup>`:"")}
 function xSumme(r){return (r.xs||[]).reduce((a,v)=>a+(Number(v)||0),0)}
 function minSerie(se){return (Number(se.schuss)||5)*Math.min(0,Number(se.minRing)||0)}
-function maxSerie(se){return (Number(se.schuss)||5)*(Number(se.maxRing)||10)}
+function maxSerie(se){return (Number(se.schuss)||5)*(Number(se.maxRing)||(Array.isArray(se.trefferwerte)?0:10))}
 function maxGesamt(b){return (b.serien||[]).reduce((a,s)=>a+maxSerie(s),0)}
 /* Reihung bei Ringgleichheit – FFWGK-Regel 8.2.1: Summe der beiden letzten Serien, sind diese gleich, die beiden davor usw. */
 function serPaare(b){ // vom Ende her immer 2 Serien derselben Art (z. B. 20-s-Serien), übrig bleibende einzeln
@@ -749,7 +814,14 @@ const REIHUNG_GK="Bei Ringgleichheit entscheidet laut FFWGK-Regel 8.2.1 die Summ
 const REIHUNG_KK="Bei Ringgleichheit gilt für Kleinkaliber die ISSF-Regel 6.15.1: a) mehr Innenzehner, b) höhere Ringzahl der letzten 10 Schuss, dann der 10 Schuss davor usw., c) Schuss für Schuss ab dem letzten Schuss (ein Innenzehner schlägt einen Zehner). Ist danach alles gleich, gilt derselbe Rang (alphabetisch nach Familienname).";
 const REIHUNG_SPASS="Bei Punktegleichstand entscheidet die Anzahl der Treffer mit dem höchsten positiven Punktwert. Die Trefferzahlen werden absteigend verglichen, z. B. +20, +15, +10 und +5. Sind alle Trefferzahlen gleich oder fehlen Einzelschüsse, gilt derselbe Rang.";
 function reihungTexte(b){
-  if(b.programm==="spass")return [REIHUNG_SPASS];
+  if(b.programm==="spass"){
+    const listen=(b.serien||[]).map(spassTrefferwerte);
+    if(!listen.length||listen.some(l=>l===null))return [REIHUNG_SPASS];
+    const plus=[...new Set(listen.flat().filter(n=>n>0))].sort((a,b)=>b-a);
+    return [plus.length
+      ?`Bei Punktegleichstand werden die Trefferzahlen in dieser Reihenfolge verglichen: ${plus.map(spassPunkte).join(", ")}. Sind alle Trefferzahlen gleich oder fehlen Einzelschüsse, gilt derselbe Rang.`
+      :"Bei Punktegleichstand gilt derselbe Rang."];
+  }
   const k=kaliberListe(b);const l=[];if(k.some(x=>x!=="KK"))l.push((k.includes("KK")?"Großkaliber: ":"")+REIHUNG_GK);if(k.includes("KK"))l.push((k.some(x=>x!=="KK")?"Kleinkaliber: ":"")+REIHUNG_KK);return l
 }
 function gespeicherteSchuesse(r,i,anzahl){
@@ -765,7 +837,12 @@ function spassVektor(b,r){
     const schuesse=gespeicherteSchuesse(r,i,Number(serie.schuss)||5);
     if(!schuesse)return [];
     const max=Number(serie.maxRing)||10;
-    for(const schuss of schuesse)werte.push(Math.max(0,schussPunktwert(schuss,max)));
+    const trefferwerte=spassTrefferwerte(serie);
+    for(const schuss of schuesse){
+      const wert=trefferwerte?spassSchuss(schuss,trefferwerte):schussPunktwert(schuss,max);
+      if(wert===null)return [];
+      werte.push(Math.max(0,wert));
+    }
   }
   // Absteigend sortierte Einzelwerte vergleichen die Häufigkeit der positiven Punktwerte.
   return werte.sort((a,b)=>b-a);
@@ -846,7 +923,12 @@ function kaliberListe(b){ // vorkommende Kaliber bei vollständigen Ergebnissen;
   const fest=b.kaliber&&b.kaliber.length?b.kaliber:[];
   const l=["GK","KK"].filter(k=>fest.includes(k)||vor.has(k));if(vor.has(""))l.push("");return l.length?l:[""];
 }
-function kaliberErlaubt(b){return b.kaliber&&b.kaliber.length?["GK","KK"].filter(k=>b.kaliber.includes(k)):["GK","KK"]}
+const kaliberErlaubt=globalThis.KSVTeam?.kaliberErlaubt??(b=>b.kaliber?.length?["GK","KK"].filter(k=>b.kaliber.includes(k)):["GK","KK"]);
+const antrittKaliber=globalThis.KSVTeam?.antrittKaliber??((b,kal)=>{
+  if(kal==="GK"||kal==="KK")return kal;
+  const erlaubt=kaliberErlaubt(b);
+  return erlaubt.length===1?erlaubt[0]:"";
+});
 function wertbareErgebnisse(b,kal){
   return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&(kal===undefined||(r.kal||"")===kal)
     &&!r.antrittStatus&&r.sid&&S.schuetzen[r.sid]&&komplett(b,r));
@@ -962,11 +1044,15 @@ function render(keepInputs){
 function padAn(){return true} // Ziffernblock in der Trefferaufnahme immer aktiv (Tastatur am PC funktioniert zusätzlich)
 function padHTML(b,si){
   const se=b.serien[si]||{},mr=Number(se.maxRing)||10,minus=Number(se.minRing)<0;
-  const zahlen=[];for(let n=mr;n>=1;n--)zahlen.push(n); // keine 0-Taste: dafür gibt es F
+  const werte=spassTrefferwerte(se),zahlen=[];
+  if(!werte)for(let n=mr;n>=1;n--)zahlen.push(n); // keine 0-Taste: dafür gibt es F
   const k=(v,l,c,extra)=>`<button type="button" class="padkey ${c||""}" data-pad="${v}" ${extra||""}>${l}</button>`;
+  const punktTasten=werte
+    ?werte.filter(n=>n>0).map(n=>k(n,spassPunkte(n),"px")).join("")+k("F","F","pf")+werte.filter(n=>n<0).map(n=>k(n,spassPunkte(n),"pm")).join("")
+    :k("X","X","px")+zahlen.map(n=>k(n,n)).join("")+k("F","F","pf");
   return `<div class="ziffernblock" id="zblock">
-    <div class="padrow">${k("X","X","px")}${zahlen.map(n=>k(n,n)).join("")}${k("F","F","pf")}</div>
-    <div class="padrow">${minus?k("-","−","pm",UI.padMinus?'aria-pressed="true"':""):""}${k("back","⌫ Löschen","pb")}${k("prev","◀","pn")}${k("next","▶","pn")}${k("row","Nächster Stand ↵","pr")}</div>
+    <div class="padrow${werte?" spass-werte":""}">${punktTasten}</div>
+    <div class="padrow">${minus&&!werte?k("-","−","pm",UI.padMinus?'aria-pressed="true"':""):""}${k("back","⌫ Löschen","pb")}${k("prev","◀","pn")}${k("next","▶","pn")}${k("row","Nächster Stand ↵","pr")}</div>
   </div>`;
 }
 /* ================= Bildschirm wach halten (iPad sperrt sonst nach kurzer Zeit) ================= */
@@ -1108,30 +1194,31 @@ function vBewerbe(){
     <span class="small" style="display:block;margin-top:6px">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}</span>
     <span class="flex" style="margin-top:8px"><span class="pill">${n} Teilnehmer</span><span class="pill">${dgs} ${dgs===1?"Durchgang":"Durchgänge"}</span>
     <span class="pill">${antritte} ${antritte===1?"Antritt":"Antritte"}</span><span class="pill">Einnahmen ${einnahmen}</span>
-    ${b.umlauf?'<span class="pill">Umlaufbewerb</span>':""}${b.status==="abgeschlossen"?'<span class="pill w">abgeschlossen</span>':""}</span></button>`};
+    ${b.status==="abgeschlossen"?'<span class="pill w">abgeschlossen</span>':""}</span></button>`};
   return `<div class="flex"><h2 class="sp">Bewerbe</h2><button class="b" id="neuBewerb">+ Neuer Bewerb</button></div>
-  ${list.length?"":`<div class="card info">Noch keine Bewerbe angelegt. Lege mit „+ Neuer Bewerb“ den ersten an – z. B. einen Umlaufbewerb über mehrere Monate.</div>`}
+  ${list.length?"":`<div class="card info">Noch keine Bewerbe angelegt. Lege mit „+ Neuer Bewerb“ den ersten an.</div>`}
   ${aktiv.length?`<div class="grid">${aktiv.map(card).join("")}</div>`:""}
   ${alt.length?`<h3>Abgeschlossen</h3><div class="grid">${alt.map(card).join("")}</div>`:""}`;
 }
 
 function vBewerb(){
   const b=S.bewerbe[UI.bewerbId];
-  const tabs=[["wertung",ICO.pokal+"Rangliste"],["erfassung",ICO.ziel+"Trefferaufnahme"],["teilnehmer",`${ICO.schuetze}Aufstellung (${(b.teilnehmer||[]).length})`],["antritte",`${ICO.liste}Überblick (${durchgangAnzahl(b,true)})`],["stoppuhr",ICO.uhr+"Stoppuhr"],["einstellungen",ICO.zahnrad]];
-  const zahlungen=zahlungsDaten(b);
+  const tabs=[["wertung",ICO.pokal+"Rangliste"],["erfassung",ICO.ziel+"Trefferaufnahme"],["teilnehmer",`${ICO.schuetze}Aufstellung (${(b.teilnehmer||[]).length})`],["antritte",`${ICO.liste}Überblick (${durchgangAnzahl(b,true)})`],["stoppuhr",ICO.uhr+"Stoppuhr"],["rangeofficer",ICO.pfeife+"Range Officer"],["einstellungen",ICO.zahnrad]];
+  const zahlungen=UI.tab==="rangeofficer"?null:zahlungsDaten(b);
   let body="";
   if(UI.tab==="wertung")body=vWertung(b);
   else if(UI.tab==="erfassung")body=vErfassung(b);
   else if(UI.tab==="teilnehmer")body=vTeilnehmer(b,zahlungen);
   else if(UI.tab==="antritte")body=vAntritte(b,zahlungen);
   else if(UI.tab==="stoppuhr")body=vStoppuhr();
+  else if(UI.tab==="rangeofficer")body=vRangeOfficer(b);
   else body=vBewerbForm(b);
   return `<div class="flex"><button class="b g" id="zurueck" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Bewerbe</button></div>
   <div class="bewerbskopf" id="bewerbskopf">
     <div class="flex bewerbstitel"><h2>${esc(b.name)}</h2>
     <span class="small muted">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""} · max. ${maxGesamt(b)} Ringe · ${WERTUNG}</span></div>
     <nav class="tabs" id="bewerbsreiter" aria-label="Bewerbsbereiche">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${UI.tab===k?"on":""}"${k==="einstellungen"?' title="Einstellungen"':""}>${l}</button>`).join("")}</nav>
-  </div>${UI.tab==="antritte"||UI.tab==="teilnehmer"&&UI.tnSub==="zahlungen"?"":zahlHinweis(b,zahlungen)}${body}`;
+  </div>${!zahlungen||UI.tab==="antritte"||UI.tab==="teilnehmer"&&UI.tnSub==="zahlungen"?"":zahlHinweis(b,zahlungen)}${body}`;
 }
 
 function zahlHinweis(b,daten){
@@ -1273,12 +1360,14 @@ function vDurchgang(b){
   UI.dgAktiv=si;
   const serie=b.serien[si],schuss=Number(serie.schuss)||5;
   const minRing=Math.min(0,Number(serie.minRing)||0),maxRing=Number(serie.maxRing)||10;
+  const trefferwerte=spassTrefferwerte(serie);
+  const schussLaenge=trefferwerte?trefferwerte.reduce((laenge,n)=>Math.max(laenge,spassPunkte(n).length),3):3;
   return `<div class="card">
   <div class="flex"><button class="b g" id="dgBack" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Übersicht</button><h3 class="sp" style="margin:0">${dgTitel(b,dg.nr)} <span class="muted small" style="font-weight:400">· ${fmtD(dg.datum)}</span></h3>${dg.fertig?'<span class="pill">Abgeschlossen ✓</span>':'<span class="pill w">läuft</span>'}</div>
   ${dg.fertig&&dg.frei?`<p class="small muted">${freieStaendeHinweis(dg.frei)}</p>`:""}
   <label style="margin-top:12px">Serie wählen</label>
   <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>r.serien?.[i]!=null&&r.serien[i]!=="");return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
-  <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · je Schuss ${minRing<0?`${num(minRing)} bis ${num(maxRing)} Punkte`:`max. ${num(maxRing)} Ringe`}</span></div>
+  <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · ${trefferwerte?`Trefferwerte: ${trefferwerte.map(spassPunkte).concat("F (0)").join(", ")}`:minRing<0?`je Schuss ${num(minRing)} bis ${num(maxRing)} Punkte`:`je Schuss max. ${num(maxRing)} Ringe`}</span></div>
   <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th scope="col" class="namensaktion-spalte">Name ändern</th><th scope="col" class="dg-verein">Verein</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th><th></th></tr></thead><tbody>
   ${dg.rows.map((r,ix)=>{const vorher=r.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(r.xs||[])[i])).join(" ");
     return `<tr><td style="font-size:20px;font-weight:700">${esc(r.stand||"–")}</td>
@@ -1287,9 +1376,9 @@ function vDurchgang(b){
     <td style="white-space:nowrap;width:1%"><div style="display:flex;flex-direction:row;gap:3px">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${esc(r.id)}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
     <td class="ser-small dg-bisher">${vorher}</td>
     <td><div class="flex" style="gap:4px;flex-wrap:nowrap">${(()=>{const alt=String((r.schuss||[])[si]||"").split(",");
-      return Array.from({length:schuss},(_,k)=>`<input type="text" autocomplete="off" class="shot" id="sh_${esc(r.id)}_${si}_${k}" data-rid="${esc(r.id)}" data-k="${k}" inputmode="${padAn()?"none":minRing<0?"text":"numeric"}" maxlength="3" value="${esc(String(alt[k]||"").replace(/^x$/,"X").replace(/^f$/,"F"))}" style="text-align:center;font-size:19px;padding:8px 1px;width:39px">`).join("")})()}
-      <button class="b g" data-rowx="${esc(r.id)}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:8px;font-weight:700">X</button>
-      <button class="b d" data-rowx="${esc(r.id)}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:28px;font-weight:700">F</button>
+      return Array.from({length:schuss},(_,k)=>`<input type="text" autocomplete="off" class="shot" id="sh_${esc(r.id)}_${si}_${k}" data-rid="${esc(r.id)}" data-k="${k}" inputmode="${padAn()?"none":minRing<0?"text":"numeric"}" maxlength="${schussLaenge}" value="${esc(String(alt[k]||"").replace(/^x$/,"X").replace(/^f$/,"F"))}" style="text-align:center;font-size:19px;padding:8px 1px;width:${schussLaenge>3?`calc(${schussLaenge}ch + 6px)`:"39px"}">`).join("")})()}
+      ${trefferwerte?"":`<button class="b g" data-rowx="${esc(r.id)}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:8px;font-weight:700">X</button>`}
+      <button class="b d" data-rowx="${esc(r.id)}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:${trefferwerte?8:28}px;font-weight:700">F</button>
       </div>
       ${r.serien[si]!=null&&r.serien[si]!==""&&!(r.schuss||[])[si]?`<div class="small muted">gespeichert: ${serAnzeige(r.serien[si],(r.xs||[])[si])} (ohne Einzelschüsse)</div>`:""}</td>
     <td class="n"><b id="dgsum_${esc(r.id)}">${standFrei(r)?"–":num(summe(r))}</b><div class="small" style="color:var(--acc)" id="dgx_${esc(r.id)}">${xSumme(r)?xSumme(r)+"x":""}</div></td>
@@ -1299,7 +1388,9 @@ function vDurchgang(b){
   ${padAn()?padHTML(b,si):""}
   <div class="flex" style="margin-top:12px"><div class="flex sp"><input id="dgAddStand" type="number" min="1" placeholder="Stand Nr." style="width:110px"><button class="b g sm" id="dgAdd">+ Stand hinzufügen</button></div>
   <button class="b" id="dgSave" style="font-size:16px;padding:10px 20px">Serie ${si+1} speichern${si<n-1?" → weiter":""}</button></div>
-  <p class="small muted">${padAn()?"<b>Ziffernblock:</b> Feld antippen, dann je Schuss eine Taste (X, 10 … 1, F für 0) – der Cursor springt automatisch weiter. „Nächster Stand ↵“ springt zum nächsten Schützen. ":""}Eingabe je Schuss: 0–10, x (Innenzehner = 10 Ringe) oder F (Fehlschuss = 0)${minRing<0?`, im Spaß-Programm auch Minuspunkte bis ${num(minRing)} (lila „−“-Taste schaltet das Vorzeichen um)`:""}. Nach jedem Wert springt der Cursor zum nächsten Schuss desselben Teilnehmers (nach „1“ wartet er auf die 0). Werte über 10 werden als Warnung markiert und nicht gespeichert. Mit Enter oder Tab geht es weiter zum nächsten Stand. Gespeichert wird erst mit „Serie … speichern“. Leere Felder bleiben offen und können später nachgetragen werden. Bereits gespeicherte Serien lassen sich über „Serie wählen“ korrigieren.</p>
+  <p class="small muted">${trefferwerte
+    ?'Feld antippen und einen Trefferwert oder F für 0 wählen. Über „Nächster Stand ↵“ geht es zur nächsten Person. Bei Tastatureingabe mit Enter oder Tab zum nächsten Feld wechseln.'
+    :`${padAn()?`<b>Ziffernblock:</b> Feld antippen, dann je Schuss eine Taste (X, ${num(maxRing)} … 1, F für 0) – der Cursor springt automatisch weiter. „Nächster Stand ↵“ springt zum nächsten Schützen. `:""}Eingabe je Schuss: 0–${num(maxRing)}, X (Innenzehner) oder F (Fehlschuss = 0)${minRing<0?`, im Spaß-Programm auch Minuspunkte bis ${num(minRing)} (lila „−“-Taste schaltet das Vorzeichen um)`:""}. Nach jedem Wert springt der Cursor zum nächsten Schuss desselben Teilnehmers (nach „1“ wartet er auf die 0). Werte über ${num(maxRing)} werden als Warnung markiert und nicht gespeichert. Mit Enter oder Tab geht es zum nächsten Feld.`} Gespeichert wird erst mit „Serie … speichern“. Leere Felder bleiben offen und können später nachgetragen werden. Bereits gespeicherte Serien lassen sich über „Serie wählen“ korrigieren.</p>
   </div>`;
 }
 function vKomplett(b){
@@ -1309,9 +1400,9 @@ function vKomplett(b){
   const sid=UI.erfassSid&&teilnahme(b,UI.erfassSid)?UI.erfassSid:"";
   const vorh=sid?antrittListe(b,true).filter(r=>r.sid===sid):[];
   const gewertet=vorh.filter(r=>!r.antrittStatus);
-  const maxA=globalThis.KSVTeam?.antrittLimit?.(b)??(Number(b.maxAntritte)||0);
-  const voll=!edit&&maxA&&gewertet.length>=maxA;
-  const step=b.zehntel?"0.1":"1";
+  const antritte=kaliberErlaubt(b).map(k=>({kal:k,anzahl:gewertet.filter(r=>antrittKaliber(b,r.kal)===k).length}));
+  const voll=!edit&&antritte.every(a=>a.anzahl>=MAX_ANTRITTE);
+  const mitTrefferwerten=(b.serien||[]).some(se=>spassTrefferwerte(se)!==null);
   const standWert=edit?(edit.stand||""):(UI.erfassStand||"");
   return `<div class="card">
   <h3 style="margin-top:0">${edit?"Ergebnis bearbeiten":"Neues Ergebnis"}</h3>
@@ -1322,15 +1413,20 @@ function vKomplett(b){
     <div><label for="eDatum">${edit?.dg?"Datum des Durchgangs":"Datum"}</label><input type="date" id="eDatum" value="${esc(edit?edit.datum:today())}" min="${esc(b.start||"")}" max="${esc(b.ende||"")}"></div>
     <div style="flex:0 0 auto"><button class="b g" id="schnellNeu" title="Neuen Teilnehmer sofort anlegen">+ Neuer Teilnehmer</button></div>
   </div>
-  ${sid?`<p class="small muted">Klasse: <b>${KLASSEN[klasseVon(b,sid)]}</b> · bisherige Durchgänge: ${gewertet.length}${maxA?" / "+maxA:""}${gewertet.length?" · bisher bestes: "+num(Math.max(...gewertet.map(r=>r.total))):""}</p>`:""}
-  ${voll?`<div class="notice">Maximale Anzahl an Durchgängen (${maxA}) erreicht.</div>`:""}
+  ${sid?`<p class="small muted">Klasse: <b>${KLASSEN[klasseVon(b,sid)]}</b> · bisherige Durchgänge: ${antritte.map(a=>`${a.kal} ${a.anzahl} / ${MAX_ANTRITTE}`).join(" · ")}${gewertet.length?" · bisher bestes: "+num(Math.max(...gewertet.map(r=>r.total))):""}</p>`:""}
+  ${voll?`<div class="notice">Höchstzahl von ${MAX_ANTRITTE} Durchgängen je Kaliber erreicht.</div>`:""}
   <h3>Serien</h3>
-  <div class="series">${(b.serien||[]).map((se,i)=>`<div><label style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(se.label)}</label>
-    <div class="flex" style="gap:4px;flex-wrap:nowrap"><input type="text" autocomplete="off" placeholder="max ${maxSerie(se)}" inputmode="decimal" class="ser" id="ser${i}" data-i="${i}" value="${edit?esc(serText(edit.serien[i],(edit.xs||[])[i])):""}" style="min-width:0"><button class="b g sm xbtn" data-addx="ser${i}" tabindex="-1" title="X (Innenzehner) hinzufügen">x</button></div></div>`).join("")}</div>
+  <div class="series">${(b.serien||[]).map((se,i)=>{
+    const werte=spassTrefferwerte(se);
+    const wert=edit&&(werte&&edit.schuss?.[i]?edit.schuss[i].split(",").join(" "):serText(edit.serien[i],edit.xs?.[i]));
+    return `<div><label for="ser${i}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(se.label)}</label>
+    <div class="flex" style="gap:4px;flex-wrap:nowrap"><input type="text" autocomplete="off" placeholder="${werte?"Einzelschüsse":`max ${maxSerie(se)}`}" inputmode="${werte?"text":"decimal"}" class="ser" id="ser${i}" data-i="${i}" value="${esc(wert||"")}" style="min-width:0">${werte?"":`<button class="b g sm xbtn" data-addx="ser${i}" tabindex="-1" title="X (Innenzehner) hinzufügen">x</button>`}</div>
+    ${werte?`<p class="small muted" style="margin:4px 0">${werte.map(spassPunkte).concat("F (0)").join(", ")}</p>`:""}</div>`;
+  }).join("")}</div>
   <div class="flex" style="margin-top:14px"><div class="sp"><div class="small muted">Gesamt</div><div class="total" id="eTotal">0</div><div class="small muted" id="eX"></div></div>
   <div style="flex:2 1 220px"><label>Notiz (optional)</label><input id="eNotiz" value="${esc(edit?edit.notiz:"")}"></div></div>
   <div class="right">${edit?`<button class="b g" id="eAbbr">Abbrechen</button>`:""}<button class="b" id="eSave" ${voll?"disabled":""}>${edit?"Änderung speichern":"Speichern"}</button></div>
-  <p class="small muted">Eingabe je Serie: Summe (47), Summe mit X (47xx) oder Einzelschüsse (x 10 9 9 8) – die x-Taste hängt ein X an. Serien mit Enter durchtippen – nach der letzten Serie wird gespeichert. Den Namen musst du nicht sofort wählen: Ergebnisse ohne Namen kannst du unten (oder unter „Überblick“) nachträglich zuordnen.</p>
+  <p class="small muted">${mitTrefferwerten?"Trefferwerte einzeln eingeben und mit Leerzeichen trennen. F steht für 0 Punkte.":"Eingabe je Serie: Summe (47), Summe mit X (47xx) oder Einzelschüsse (x 10 9 9 8) – die x-Taste hängt ein X an."} Serien mit Enter durchtippen – nach der letzten Serie wird gespeichert. Den Namen musst du nicht sofort wählen: Ergebnisse ohne Namen kannst du unten (oder unter „Überblick“) nachträglich zuordnen.</p>
   </div>
   ${offen.length?`<div class="card" style="border-color:var(--warn)"><div class="flex"><h3 class="sp" style="margin:0">Ohne Namen (${offen.length})</h3>
 </div>
@@ -1383,12 +1479,13 @@ function zuordnen(bid,rid,sid){
   if(cur!==S.bewerbe[bid])put("bewerbe",cur);
   toast(`${r.stand?"Stand "+r.stand:"Ergebnis "+num(r.total)} → ${sName(S.schuetzen[sid])}`);
 }
-function antrittErlaubt(b,sid,ergebnis){
-  const limit=globalThis.KSVTeam?.antrittLimit?.(b)??Number(b.maxAntritte);
-  if(!sid||limit<=0||!limit||ergebnis?.sid===sid)return true;
-  const antritte=antrittListe(b).filter(r=>r.sid===sid).length;
-  if(antritte<limit)return true;
-  toast(`${sName(S.schuetzen[sid])} hat die Höchstzahl von ${limit} ${limit===1?"Durchgang":"Durchgängen"} erreicht.`);
+function antrittErlaubt(b,sid,ergebnis,kal=ergebnis?.kal){
+  const typ=antrittKaliber(b,kal);
+  if(!sid||ergebnis?.sid===sid&&typ===antrittKaliber(b,ergebnis.kal))return true;
+  const antritte=antrittListe(b).filter(r=>r.sid===sid&&r.id!==ergebnis?.id);
+  const kaliber=typ?[typ]:kaliberErlaubt(b);
+  if(kaliber.some(k=>antritte.filter(r=>antrittKaliber(b,r.kal)===k).length<MAX_ANTRITTE))return true;
+  toast(`${sName(S.schuetzen[sid])} hat die Höchstzahl von ${MAX_ANTRITTE} Durchgängen ${typ?`für ${KAL[typ]}`:"je Kaliber"} erreicht.`);
   return false
 }
 const antrittSortStandard={k:"datum",d:-1};
@@ -1739,6 +1836,72 @@ function kalenderWahl(b,wert,ok){
     zeichne();$("#kalAbbr").onclick=closeModal;$("#kalHeute").onclick=()=>{closeModal();ok(today())}});
 }
 function planListe(b){return [...(b.plan||[])].sort((x,y)=>((x.datum||"")+(x.zeit||"")).localeCompare((y.datum||"")+(y.zeit||"")))}
+const planTag=eintrag=>typeof eintrag?.datum==="string"?datumLesen(eintrag.datum):null;
+function planTagesfarbe(farben,tag){
+  if(tag&&!farben.has(tag))farben.set(tag,"plantag-"+(farben.size%3+1));
+  return farben.get(tag)||"";
+}
+function rangeOfficerDurchgaenge(b,plan){
+  const gestartet=new Map(durchgaenge(b).map(d=>[d.id,d]));
+  let naechsteNummer=gestartet.size;
+  const liste=plan.map(p=>{
+    const dg=gestartet.get(p.dg);
+    if(dg)gestartet.delete(dg.id);
+    return {nr:dg?.nr??++naechsteNummer,datum:planTag(dg)||planTag(p),zeit:p.zeit||(dg?.start?uhr(dg.start):""),
+      staende:dg?.rows??p.staende??[],gestartet:!!dg,fertig:!!dg?.fertig};
+  });
+  for(const dg of gestartet.values()){
+    liste.push({nr:dg.nr,datum:planTag(dg),zeit:dg.start?uhr(dg.start):"",staende:dg.rows,gestartet:true,fertig:dg.fertig});
+  }
+  return liste.sort((a,b)=>(a.datum||"").localeCompare(b.datum||"")||
+    (a.zeit||"").localeCompare(b.zeit||"")||a.nr-b.nr);
+}
+const RANGE_OFFICER_ZIEL=`<svg class="ro-ziel" viewBox="0 0 74 54" aria-hidden="true">
+  <path d="M14 25 2 50h70L60 25" fill="none" stroke="var(--ro-gestell)" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="37" cy="21" r="20" fill="var(--ro-mitte)" stroke="var(--ro-linie)" stroke-width="2.6"/>
+  <circle cx="37" cy="21" r="12" fill="none" stroke="var(--ro-linie)" stroke-width="2"/>
+  <circle cx="37" cy="21" r="4.6" fill="var(--ro-punkt)"/>
+</svg>`;
+function vRangeOfficerDurchgang(d){
+  const staende=[...d.staende].sort((a,b)=>String(a.stand??"").localeCompare(String(b.stand??""),"de-AT",{numeric:true}));
+  const belegt=s=>!!s.sid||d.gestartet&&!standFrei(s);
+  const anzahl=staende.filter(belegt).length;
+  const status=d.fertig?["fertig","Abgeschlossen"]:d.gestartet?["laeuft","Läuft"]:["geplant","Geplant"];
+  return `<article class="ro-durchgang" aria-labelledby="ro-durchgang-${d.nr}">
+    <div class="ro-durchgang-kopf">
+      <div class="ro-durchgang-zeit"><h4 id="ro-durchgang-${d.nr}">Durchgang ${d.nr}</h4>
+        ${d.zeit?`<span class="ro-uhrzeit">${esc(d.zeit)} Uhr</span>`:""}<span class="pill ro-marke ro-${status[0]}">${status[1]}</span>
+      </div><span class="muted">${anzahl} besetzt · ${staende.length-anzahl} frei</span>
+    </div>
+    ${staende.length?`<ul class="ro-staende" role="list">${staende.map(s=>{
+      const besetzt=belegt(s),person=besetzt?S.schuetzen[s.sid]:null;
+      const name=besetzt?([person?.vorname,person?.nachname].filter(Boolean).join(" ").trim()||"Ohne Namen"):"–";
+      return `<li class="ro-stand${besetzt?"":" ro-stand-frei"}">${RANGE_OFFICER_ZIEL}
+        <span class="ro-stand-label">Stand</span><strong class="ro-nummer">${esc(s.stand||"–")}</strong>
+        <span class="ro-name">${esc(name)}</span><span class="ro-status">${besetzt?"Besetzt":"Frei"}</span>
+      </li>`;
+    }).join("")}</ul>`:`<p class="ro-leer muted">Für diesen Durchgang sind noch keine Stände eingeteilt.</p>`}
+  </article>`;
+}
+function vRangeOfficer(b){
+  const plan=planListe(b),tage=new Map(),tagesfarben=new Map();
+  plan.forEach(p=>planTagesfarbe(tagesfarben,planTag(p)));
+  for(const d of rangeOfficerDurchgaenge(b,plan)){
+    if(!tage.has(d.datum))tage.set(d.datum,[]);
+    tage.get(d.datum).push(d);
+  }
+  return `<section class="range-officer" aria-labelledby="ro-titel">
+    <div class="ro-kopf"><h2 id="ro-titel">Standbelegung</h2><span class="muted">Nur Ansicht</span></div>
+    ${tage.size?Array.from(tage,([tag,durchgaenge])=>{
+      const karten=durchgaenge.map(vRangeOfficerDurchgang).join("");
+      if(!tag)return `<div class="ro-tag">${karten}</div>`;
+      return `<section class="ro-tag ${planTagesfarbe(tagesfarben,tag)}" aria-labelledby="ro-tag-${tag}">
+        <h3 class="plantag-titel" id="ro-tag-${tag}">${wochentag(tag)}, ${fmtD(tag)}</h3>
+        ${karten}
+      </section>`;
+    }).join(""):`<p class="muted">Für diesen Bewerb sind noch keine Durchgänge angelegt.</p>`}
+  </section>`;
+}
 function wochentag(d){try{return ["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(d+"T12:00").getDay()]}catch(e){return ""}}
 function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
   const plan=planListe(b),dgs=new Map(durchgaenge(b).map(d=>[d.id,d]));
@@ -1751,10 +1914,9 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
     <p class="small muted">Plane, wer wann auf welchem Stand schießt. Mit „▶ Durchgang starten“ wird daraus direkt ein Durchgang in der Trefferaufnahme – mit allen Namen schon eingetragen.</p>
   ${tn.length?`<p class="small" style="margin:6px 0"><span class="plan-eingeteilt">Eingeteilt: <b>${tn.length-offen.length}</b> von ${tn.length} gemeldeten Teilnehmern${offen.length?"":" ✓"}</span>${offen.length?` · <span style="color:var(--warn)">noch nicht eingeteilt:</span> ${offen.map(x=>esc(sName(x.s))).join(", ")}`:""}</p>`:`<p class="small muted">Melde zuerst unter <a href="#" data-tnsub="teilnehmer">„Teilnehmer“</a> Personen an.</p>`}
   ${plan.map((p,pi)=>{const dg=dgs.get(p.dg),gestartet=!!dg;const belegt=(p.staende||[]).filter(s=>s.sid).length;
-    const tag=typeof p.datum==="string"?datumLesen(p.datum):null;
+    const tag=planTag(p);
     const neuerTag=tag&&!tagesfarben.has(tag);
-    if(neuerTag)tagesfarben.set(tag,"plantag-"+(tagesfarben.size%3+1));
-    const tagesfarbe=tagesfarben.get(tag)||"";
+    const tagesfarbe=planTagesfarbe(tagesfarben,tag);
     return `${neuerTag?`<h4 class="plantag-titel ${tagesfarbe}">${wochentag(tag)}, ${fmtD(tag)}</h4>`:""}
     <div class="planslot ${tagesfarbe}${gestartet?" planlauf":""}${planAusserhalb(b,p.datum)?" planwarn":""}">
     <div class="flex" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
@@ -1884,16 +2046,18 @@ function bindZeitplan(b){
       const gemeldet=slot.staende.filter(s=>s.sid);
       if(gemeldet.some(s=>!S.schuetzen[s.sid]||!teilnahme(cur,s.sid))){toast("Bitte ungültige Zuordnungen in der Aufstellung korrigieren.");return}
       if(new Set(gemeldet.map(s=>s.sid)).size!==gemeldet.length){toast("Eine Person ist in dieser Startzeit mehrfach eingeteilt.");return}
-      if(gemeldet.some(s=>!antrittErlaubt(cur,s.sid)))return;
+      const erlaubt=kaliberErlaubt(cur);
+      const kaliberAmStand=s=>antrittKaliber(cur,erlaubt.includes(s.kal)?s.kal:"");
+      if(gemeldet.some(s=>!antrittErlaubt(cur,s.sid,null,kaliberAmStand(s))))return;
 
       // Dieselbe Startzeit und derselbe Stand erhalten auch offline dieselben IDs.
       const dgid=slot.dg?"plan-neu-"+slot.dg:"plan-"+cur.id+"-"+slot.id;
-      const now=new Date().toISOString(),n=cur.serien.length,ka=kaliberErlaubt(cur);
+      const now=new Date().toISOString(),n=cur.serien.length;
       const vorher=batch;batch=true;
       try{
         for(const s of slot.staende){
           const standId=standKennung(s.stand);
-          const kal=s.kal&&ka.includes(s.kal)?s.kal:(ka.length===1?ka[0]:"");
+          const kal=kaliberAmStand(s);
           put("ergebnisse",{id:dgid+"-s-"+standId,bewerbId:cur.id,sid:s.sid||"",stand:s.stand,dg:dgid,startzeitId:slot.id,
             datum,serien:Array(n).fill(null),total:0,notiz:s.notiz||"",erstellt:now,...(kal?{kal}:{})});
         }
@@ -2068,13 +2232,15 @@ async function unterschriftenFuerBewerb(b){
 }
 
 function vBewerbForm(b){
-  const n=!b;b=b||{name:"",programm:"frei",start:today(),ende:"",modus:"best",bestN:2,maxAntritte:"",umlauf:false,zehntel:false,interFallback:false,minHinweis:false,s4:false,waffg:false,status:"offen",serien:Array.from({length:4},(_,i)=>({label:"Serie "+(i+1),schuss:5,maxRing:10})),jahr:""};
+  const n=!b;b=b||{name:"",programm:"frei",start:today(),ende:"",modus:"best",bestN:2,zehntel:false,interFallback:false,minHinweis:false,s4:false,waffg:false,status:"offen",serien:Array.from({length:4},(_,i)=>({label:"Serie "+(i+1),schuss:5,maxRing:10})),jahr:""};
   const ser=b.serien||[];
   const startgeld=startgeldCent(b);
   const fixiert=Object.values(S.ergebnisse).some(r=>r.bewerbId===b.id);
   const gesperrt=fixiert?" disabled":"";
+  const spass=b.programm==="spass",gespeicherteWerte=spassTrefferwerte(ser[0]),altSpass=spass&&gespeicherteWerte===null;
+  const punkte=altSpass?[]:gespeicherteWerte||SPASS_STANDARD;
   return `<div class="card"><h3 style="margin-top:0">${n?"Neuer Bewerb":"Einstellungen"}</h3>
-  <div class="row"><div style="flex:2 1 300px"><label>Name des Bewerbs</label><input id="fName" value="${esc(b.name)}" placeholder="z. B. KSV Herbst-Umlaufbewerb 2026"></div>
+  <div class="row"><div style="flex:2 1 300px"><label>Name des Bewerbs</label><input id="fName" value="${esc(b.name)}" placeholder="z. B. KSV Herbstbewerb 2026"></div>
   <div><label for="fStartgeld">Startgeld in Euro</label><input id="fStartgeld" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 10,00" value="${startgeld===null?"":(startgeld/100).toFixed(2).replace(".",",")}"${n||startgeld!==null?" required":""}></div>
   <div><label>Status</label><select id="fStatus"><option value="offen" ${b.status!=="abgeschlossen"?"selected":""}>offen</option><option value="abgeschlossen" ${b.status==="abgeschlossen"?"selected":""}>abgeschlossen</option></select></div></div>
   <div class="row" style="margin-top:10px">${BEWERBSFUNKTIONEN.map(({feld,id,titel})=>`
@@ -2090,18 +2256,28 @@ function vBewerbForm(b){
   <p class="small muted" style="margin:4px 0 0">In Excel erscheint der Text im Blatt „Ausschreibung“. Im PDF stehen die Originalseiten vor der Ergebnisliste. Die Ergebnisseiten verwenden das KSV-Logo als Wasserzeichen.</p></div>
 
   <div class="row" style="margin-top:10px"><div style="flex:2 1 300px"><label>Programm</label><select id="fProg"${gesperrt}>${Object.entries(PROGRAMME).map(([k,p])=>`<option value="${k}" ${b.programm===k?"selected":""}>${p.name}</option>`).join("")}</select></div></div>
+  <div id="fSpassBox" class="spass-trefferwerte"${spass&&(!altSpass||!fixiert)?"":" hidden"}>
+    <h3 style="margin:0">Trefferwerte</h3>
+    <p id="fSpassHilfe" class="small muted" style="margin:4px 0">Werte mit Komma trennen. F steht für 0 Punkte.${altSpass?" Leere Felder behalten den bisherigen Wertebereich bei.":""}</p>
+    <div class="row">
+      <div><label for="fSpassPlus">Pluswerte</label><input id="fSpassPlus" value="${punkte.filter(n=>n>0).map(spassPunkte).join(", ")}" placeholder="+20, +15, +10, +5" autocomplete="off" aria-describedby="fSpassHilfe"${gesperrt}></div>
+      <div><label for="fSpassMinus">Minuswerte</label><input id="fSpassMinus" value="${punkte.filter(n=>n<0).map(spassPunkte).join(", ")}" placeholder="−5, −10" autocomplete="off" aria-describedby="fSpassHilfe"${gesperrt}></div>
+    </div>
+    <div id="fSpassVorschau" aria-live="polite"></div>
+  </div>
   ${fixiert?'<p class="small muted">Das Serienprogramm ist gesperrt, weil bereits Durchgänge vorhanden sind.</p>':""}
   <div style="margin-top:12px"><label>Kategorie (für Wertung und Excel – eine oder beide wählen)</label>
   <div class="flex">${[["GK","Großkaliber"],["KK","Kleinkaliber"]].map(([k,l])=>`<button type="button" class="katbtn ${(b.kaliber||[]).includes(k)?"on":""}" data-katbtn="${k}">${(b.kaliber||[]).includes(k)?"✓ ":""}${l}</button>`).join("")}</div></div>
   <div id="freiBox" style="${b.programm==="frei"||b.programm==="spass"?"":"display:none"}"><h3 id="freiTitel">${b.programm==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)"}</h3>
     <div class="row"><div><label>Anzahl Serien</label><input type="number" id="fAnz" min="1" max="40" value="${ser.length||4}"${gesperrt}></div>
     <div><label>Schuss je Serie</label><input type="number" id="fSchuss" min="1" value="${esc(ser[0]?.schuss||5)}"${gesperrt}></div>
-    <div><label>Größter Wert je Schuss</label><input type="number" id="fMaxRing" min="1" value="${esc(ser[0]?.maxRing||10)}"${gesperrt}></div>
-    <div id="minBox" style="${b.programm==="spass"?"":"display:none"}"><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${esc(ser[0]?.minRing!=null&&ser[0].minRing<0?ser[0].minRing:-10)}"${gesperrt}></div>
+    <div id="fMaxBox"${spass&&!altSpass?" hidden":""}><label>Größter Wert je Schuss</label><input type="number" id="fMaxRing" min="1" value="${esc(ser[0]?.maxRing||10)}"${gesperrt}></div>
+    <div id="minBox"${altSpass?"":" hidden"}><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${esc(ser[0]?.minRing??0)}"${gesperrt}></div>
     <div><label>Bezeichnung</label><input id="fLabel" value="${esc((b.programm==="frei"||b.programm==="spass")&&ser[0]?.label?ser[0].label.replace(/\s*\d+$/,""):"Serie")}"${gesperrt}></div></div></div>
-  <h3>Umlauf / Wertungsmodus</h3>
-  <div class="row"><p class="small muted" style="flex:2 1 280px">${WERTUNG}.</p>
-  <div><label>Max. Durchgänge je Person</label><input type="number" id="fMaxA" min="0" value="${esc(b.maxAntritte||"")}" placeholder="unbegrenzt"></div></div>
+  <h3>Wertungsmodus</h3>
+  <p class="small muted">${WERTUNG}.</p>
+  <h3>Max. Durchgänge je Person</h3>
+  <p class="small muted">${MAX_ANTRITTE} je Kaliber.</p>
   <div class="right">${n?`<button class="b g" id="fAbbr">Abbrechen</button>`:`<button class="b d" id="fDel">Bewerb löschen</button>`}<button class="b" id="fSave">${n?"Bewerb anlegen":"Speichern"}</button></div></div>`;
 }
 
@@ -2333,13 +2509,14 @@ function teamNeuenStandUebernehmen(){
 }
 
 function antrittKonfliktDialog(r,auswahl){
-  const b=S.bewerbe[r.bewerbId],person=S.schuetzen[r.sid],limit=KSVTeam.antrittLimit(b);
-  const aktiv=antrittListe(b).filter(x=>x.sid===r.sid);
-  const ersetzen=!!limit&&aktiv.length>=limit;
+  const b=S.bewerbe[r.bewerbId],person=S.schuetzen[r.sid];
+  const kal=antrittKaliber(b,r.kal);
+  const aktiv=antrittListe(b).filter(x=>x.sid===r.sid&&antrittKaliber(b,x.kal)===kal);
+  const ersetzen=!!kal&&aktiv.length>=MAX_ANTRITTE;
   const beschreibung=x=>[fmtD(x.datum),x.stand?"Stand "+x.stand:"",komplett(b,x)?num(summe(x))+" Ringe":"Ergebnis offen"].filter(Boolean).join(" · ");
   modal(`<h3 style="margin-top:0">Antrittslimit prüfen</h3>${auswahl}
     <p><b>${esc(sName(person))}</b> · ${esc(b.name)}</p>
-    <p>Wartender Antritt · ${esc(beschreibung(r))}</p>
+    <p>Wartender Antritt · ${esc(KAL[kal])} · ${esc(beschreibung(r))}</p>
     ${ersetzen?`<label for="antrittErsetzen">Welchen gewerteten Antritt möchtest du ersetzen?</label>
       <select id="antrittErsetzen"><option value="">Bitte auswählen</option>${aktiv.map(x=>`<option value="${esc(x.id)}">${esc(beschreibung(x))}</option>`).join("")}</select>`:""}
     <p class="small muted">Beide Ergebnisse bleiben im Überblick erhalten.</p><p class="small" id="teamConflictError" role="status"></p>
@@ -3363,6 +3540,12 @@ async function ergebnislisteExportieren(b,pdf){
 /* ================= Events ================= */
 function on(id,ev,fn){const e=document.getElementById(id);if(e)e.addEventListener(ev,fn)}
 function onAll(sel,ev,fn){document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,x=>fn(e,x)))}
+function rangeOfficerOffen(){
+  return UI.view==="bewerbe"&&UI.tab==="rangeofficer"&&!!S.bewerbe[UI.bewerbId];
+}
+function rangeOfficerAbgleich(){
+  if(rangeOfficerOffen()&&document.visibilityState==="visible"&&navigator.onLine!==false&&TEAM.data?.session)TEAM.kick(0);
+}
 function bind(){
   document.querySelectorAll("[data-addx]").forEach(bt=>{bt.addEventListener("mousedown",e=>e.preventDefault());bt.addEventListener("click",()=>{
     const i=document.getElementById(bt.dataset.addx);if(!i)return;i.value=(i.value||"")+"x";i.dataset.dirty="1";i.dispatchEvent(new Event("input"));i.focus()})});
@@ -3373,7 +3556,7 @@ function bind(){
   onAll("[data-tab]","click",e=>{
     const gewechselt=UI.tab!==e.dataset.tab;
     UI.tab=e.dataset.tab;UI.editErg=null;UI.suche="";render();
-    if(gewechselt)window.scrollTo(0,0);
+    if(gewechselt){window.scrollTo(0,0);rangeOfficerAbgleich()}
   });
   onAll("[data-antrittsort]","click",e=>{
     const k=e.dataset.antrittsort,sortierung=UI.antrittSort||antrittSortStandard;
@@ -3480,7 +3663,15 @@ function bind(){
     on("eStand","keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();const s=$("#eSid");s&&s.focus()}});
     on("schnellNeu","click",()=>schuetzeDialog(null,o=>{melde(S.bewerbe[b.id],o.id);UI.erfassSid=o.id;render();setTimeout(()=>{const f=$("#ser0");f&&f.focus()},50)}));
     const sers=[...document.querySelectorAll(".ser")];
-    const recalc=()=>{let t=0,xx=0;sers.forEach(i=>{const p=parseSerie(i.value,b.serien[+i.dataset.i],b.zehntel);
+    const leseSerie=(feld,ergebnis=S.ergebnisse[UI.editErg])=>{
+      const i=Number(feld.dataset.i),serie=b.serien[i];
+      const p=parseSerie(feld.value,serie,b.zehntel);
+      if(Array.isArray(serie.trefferwerte)&&!p.leer&&ergebnis&&!ergebnis.schuss?.[i]&&feld.value.trim()===serText(ergebnis.serien[i],ergebnis.xs?.[i])){
+        return {ok:true,v:Number(ergebnis.serien[i]),x:Number(ergebnis.xs?.[i])||0,schuss:""};
+      }
+      return p;
+    };
+    const recalc=()=>{let t=0,xx=0;sers.forEach(i=>{const p=leseSerie(i);
       i.classList.toggle("bad",!p.ok);if(p.ok&&!p.leer){t+=p.v;xx+=p.x}});
       const e=$("#eTotal");if(e)e.textContent=num(Math.round(t*10)/10);const ex=$("#eX");if(ex)ex.textContent=xx?xx+" x (Innenzehner)":""};
     sers.forEach((i,ix)=>{i.addEventListener("input",recalc);i.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();if(sers[ix+1])sers[ix+1].focus();else $("#eSave").click()}})});
@@ -3525,28 +3716,43 @@ function bind(){
       UI.dg=dgid;UI.dgSerie=0;render();focusDg();
     });
     const shots=[...document.querySelectorAll(".shot")];
+    const aktiveTrefferwerte=spassTrefferwerte(b.serien[UI.dgAktiv]);
+    const trefferPraefix=wert=>aktiveTrefferwerte?.some(n=>{
+      const zahl=String(n),eingabe=wert.replace(/^\+/,"").replace(/−/g,"-");
+      return eingabe!==zahl&&zahl.startsWith(eingabe)&&(!wert.startsWith("+")||n>0);
+    });
     const shotInfo=i=>{const v=i.value.trim().toLowerCase().replace("−","-");const se=b.serien[UI.dgAktiv]||{};const mr=Number(se.maxRing)||10,mnr=Math.min(0,Number(se.minRing)||0);
+      if(aktiveTrefferwerte){
+        if(!v)return {leer:true};
+        const n=spassSchuss(v,aktiveTrefferwerte);
+        return n===null?{warn:`„${i.value}“ ist für diesen Bewerb kein Trefferwert.`}:{v:n,x:0};
+      }
       if(v===""||(v==="-"&&mnr<0))return {leer:true};if(v==="x")return {v:mr,x:1};if(v==="f")return {v:0,x:0,f:1};
       if(/^-?\d+$/.test(v)){const n=+v;if(n>mr)return {warn:`${n} ist mehr als ${mr}`};if(n<mnr)return {warn:mnr<0?`${n} ist kleiner als ${mnr}`:`Minuspunkte sind nur im Spaß-Programm erlaubt`};return {v:n,x:0}}
       return {warn:`„${i.value}“ ist kein gültiger Wert`}};
     const rowState=rid=>{const ins=shots.filter(i=>i.dataset.rid===rid);let v=0,x=0,f=0,warn=[];
-      ins.forEach(i=>{const s=shotInfo(i);i.classList.toggle("bad",!!s.warn);if(s.warn)warn.push({k:+i.dataset.k,msg:s.warn});else if(!s.leer){f++;v+=s.v;x+=s.x}});
-      return {ins,v,x,f,n:ins.length,warn,vals:ins.map(i=>{const t=i.value.trim().toLowerCase();return t==="f"?"F":t==="x"?"X":t})}};
+      const vals=ins.map(i=>{const s=shotInfo(i);i.classList.toggle("bad",!!s.warn);if(s.warn)warn.push({k:+i.dataset.k,msg:s.warn});else if(!s.leer){f++;v+=s.v;x+=s.x}
+        if(aktiveTrefferwerte)return s.v===0?"F":String(s.v??"");
+        const t=i.value.trim().toLowerCase();return t==="f"?"F":t==="x"?"X":t;
+      });
+      return {ins,v,x,f,n:ins.length,warn,vals}};
     const dgUpdate=()=>{const msgs=[];
       [...new Set(shots.map(i=>i.dataset.rid))].forEach(rid=>{const r=S.ergebnisse[rid];if(!r)return;const st=rowState(rid);
         const ser=[...r.serien],xs=[...(r.xs||[])];if(st.f){ser[UI.dgAktiv]=st.v;xs[UI.dgAktiv]=st.x}
         const s=$("#dgsum_"+rid);if(s)s.textContent=!st.f&&standFrei(r)?"–":num(summe({serien:ser}));const sx=$("#dgx_"+rid);if(sx){const t=xSumme({xs});sx.textContent=t?t+"x":""}
-        st.warn.forEach(w=>msgs.push(`Stand ${esc(r.stand||"?")}, Schuss ${w.k+1}: ${esc(w.msg)} – höchstens ${Number(b.serien[UI.dgAktiv].maxRing)||10} Ringe pro Schuss möglich.`))});
+        st.warn.forEach(w=>msgs.push(`Stand ${esc(r.stand||"?")}, Schuss ${w.k+1}: ${esc(w.msg)}`))});
       const box=$("#dgWarn");if(box)box.innerHTML=msgs.length?`<div class="notice"><b>⚠ Bitte prüfen:</b><br>${msgs.join("<br>")}</div>`:"";return msgs.length};
     const weiter=i=>{const ix=shots.indexOf(i);if(shots[ix+1])shots[ix+1].focus()}; // Enter: nächstes Feld (kein automatisches Speichern)
     const weiterInZeile=i=>{const row=shots.filter(s=>s.dataset.rid===i.dataset.rid),k=row.indexOf(i);if(row[k+1])row[k+1].focus()}; // automatisch nur bis zum letzten Schuss dieses Teilnehmers
     shots.forEach(i=>{
       i.addEventListener("focus",()=>{UI.lastShot=i.id;i.select&&i.select()});
       i.addEventListener("change",dgUpdate);
-      i.addEventListener("input",()=>{const n=dgUpdate();const v=i.value.trim().toLowerCase();
-        const s=shotInfo(i);if(s.warn){toast("⚠ "+s.warn+" – höchstens "+(Number(b.serien[UI.dgAktiv].maxRing)||10)+" Ringe pro Schuss!");return}
+      i.addEventListener("input",()=>{dgUpdate();const v=i.value.trim().toLowerCase();
+        const praefix=trefferPraefix(v),s=shotInfo(i);
+        if(s.warn){if(!praefix)toast("⚠ "+s.warn);return}
         if(v==="f"&&i.value!=="F")i.value="F";
         if(v==="x"&&i.value!=="X")i.value="X";
+        if(aktiveTrefferwerte){if(!s.leer&&!praefix)weiterInZeile(i);return}
         if(v==="x"||v==="f"||/^-?[02-9]$/.test(v)||/^-?10$/.test(v))weiterInZeile(i); // nach „1“ bzw. „-1“ auf die 0 warten
         });
       i.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();weiter(i)}else if(ev.key==="Backspace"&&i.value===""){const ix=shots.indexOf(i);if(ix>0){ev.preventDefault();shots[ix-1].focus()}}});
@@ -3577,7 +3783,7 @@ function bind(){
         if(v==="next"){fokus(shots[ix+1]||t);return}
         if(v==="row"){const rids=[...new Set(shots.map(s=>s.dataset.rid))],ri=rids.indexOf(t.dataset.rid),nr=rids[ri+1];if(nr){const nrow=shots.filter(s=>s.dataset.rid===nr);fokus(nrow.find(s=>s.value==="")||nrow[0])}else toast("Das war der letzte Stand – jetzt „Serie speichern“.");return}
         if(v==="-"){UI.padMinus=!UI.padMinus;bt.setAttribute("aria-pressed",UI.padMinus?"true":"false");return}
-        let w=v;if(/^\d+$/.test(v)&&UI.padMinus&&v!=="0"){w="-"+v;UI.padMinus=false;const m=document.querySelector('[data-pad="-"]');m&&m.setAttribute("aria-pressed","false")}
+        let w=v;if(!aktiveTrefferwerte&&/^\d+$/.test(v)&&UI.padMinus&&v!=="0"){w="-"+v;UI.padMinus=false;const m=document.querySelector('[data-pad="-"]');m&&m.setAttribute("aria-pressed","false")}
         t.value=w;t.dataset.dirty="1";dgUpdate();
         const s=shotInfo(t);if(s.warn){toast("⚠ "+s.warn);fokus(t);return}
         const k=row.indexOf(t);fokus(row[k+1]||t)});
@@ -3585,7 +3791,7 @@ function bind(){
     if(padAn()&&shots.length&&document.getElementById("zblock")){markiere();document.body.classList.add("mitpad")}
     if(shots.length)dgUpdate();
     on("dgSave","click",async()=>{
-      if(dgUpdate()){toast("⚠ Werte über 10 bzw. ungültige Werte – bitte korrigieren.");const f=shots.find(i=>i.classList.contains("bad"));f&&f.focus();return}
+      if(dgUpdate()){toast("⚠ Ungültige Trefferwerte – bitte korrigieren.");const f=shots.find(i=>i.classList.contains("bad"));f&&f.focus();return}
       const si=UI.dgAktiv,n=b.serien.length,dgid=UI.dg;
       const rids=[...new Set(shots.map(i=>i.dataset.rid))];
       const belegte=rids.map(rid=>({r:S.ergebnisse[rid],st:rowState(rid)})).filter(({r,st})=>r&&(!standFrei(r)||st.f>0));
@@ -3643,7 +3849,7 @@ function bind(){
       if(sid&&andere.some(r=>r.sid===sid)){
         toast("Diese Person ist im Durchgang bereits einem anderen Stand zugeordnet.");$("#eSid").focus();return;
       }
-      const ps=sers.map(i=>parseSerie(i.value,b.serien[+i.dataset.i],b.zehntel));
+      const ps=sers.map(i=>leseSerie(i,ed));
       const fehler=ps.findIndex(p=>!p.ok||p.leer);
       if(fehler>=0){
         const p=ps[fehler];
@@ -3671,7 +3877,12 @@ function bind(){
     onAll("[data-editerg]","click",e=>{const r0=S.ergebnisse[e.dataset.editerg];
       if(r0&&r0.dg&&!komplett(b,r0)){UI.tab="erfassung";UI.erfMode="serie";UI.dg=r0.dg;UI.dgSerie=null;render();window.scrollTo(0,0);return}
       UI.editErg=e.dataset.editerg;UI.erfassSid=(S.ergebnisse[e.dataset.editerg]||{}).sid||"";UI.tab="erfassung";render();window.scrollTo(0,0)});
-    onAll("[data-kal]","change",e=>{const r=S.ergebnisse[e.dataset.rid];if(!r)return;const kal=e.checked?e.dataset.kal:"";if((r.kal||"")===kal)return;put("ergebnisse",{...r,kal})});
+    onAll("[data-kal]","change",e=>{
+      const r=S.ergebnisse[e.dataset.rid];if(!r)return;
+      const kal=e.checked?e.dataset.kal:"";if((r.kal||"")===kal)return;
+      if(!antrittErlaubt(S.bewerbe[b.id],r.sid,r,kal)){e.checked=r.kal===e.dataset.kal;return}
+      put("ergebnisse",{...r,kal});
+    });
     onAll("[data-kalfilter]","click",e=>{UI.kal=e.dataset.kalfilter;render()});
     onAll("[data-namechg]","click",e=>{const r=S.ergebnisse[e.dataset.namechg];if(!r)return;
       bestaetigen(`Stand ${esc(r.stand||"?")} ist <b>${esc(sName(S.schuetzen[r.sid]))}</b> zugeordnet. Möchtest du den Namen wirklich ändern?`,()=>{UI.nameEdit=r.id;render(true);const s=document.querySelector(`[data-assign="${r.id}"]`);s&&s.focus()},"Ja, Namen ändern","");});
@@ -3885,7 +4096,23 @@ function bindForm(b){
   let ausschreibung=ausschreibungVon(b),laedt=false;
   const speichern=$("#fSave"),hochladen=$("#fAusBtn"),entfernen=$("#fAusDel");
   const beginn=$("#fStart"),ende=$("#fEnde"),startgeld=$("#fStartgeld");
+  const plusFeld=$("#fSpassPlus"),minusFeld=$("#fSpassMinus");
+  const altSpass=b?.programm==="spass"&&spassTrefferwerte(b.serien?.[0])===null;
+  const spassWerte=()=>[spassWerteLesen(plusFeld.value,1),spassWerteLesen(minusFeld.value,-1)];
+  const alterBereich=()=>altSpass&&!plusFeld.value.trim()&&!minusFeld.value.trim();
+  const spassVorschau=()=>{
+    const [plus,minus]=spassWerte(),vorschau=$("#fSpassVorschau");
+    const bereich=alterBereich();
+    $("#fMaxBox").hidden=$("#fProg").value==="spass"&&!bereich;
+    $("#minBox").hidden=$("#fProg").value!=="spass"||!bereich;
+    if(bereich||!plus||!minus){vorschau.innerHTML="";return}
+    const taste=(wert,klasse="")=>`<span class="pill ${klasse}">${wert}</span>`;
+    vorschau.innerHTML=`<p class="small muted" style="margin:10px 0 0">Vorschau der Trefferaufnahme</p>
+      <div class="spass-vorschau">${plus.map(n=>taste(spassPunkte(n))).join("")}${taste("F (0)","null")}${minus.map(n=>taste(spassPunkte(n),"minus")).join("")}</div>
+      ${plus.length?`<p class="small muted" style="margin:0">Reihenfolge bei Punktegleichstand · ${plus.map(spassPunkte).join(" → ")}</p>`:""}`;
+  };
   ausAnzeige(ausschreibung);
+  spassVorschau();
   on("fStart","input",()=>ende.setCustomValidity(""));
   on("fEnde","input",()=>ende.setCustomValidity(""));
   on("fStartgeld","input",()=>startgeld.setCustomValidity(""));
@@ -3922,8 +4149,10 @@ function bindForm(b){
     if(b&&S.bewerbe[b.id]){const o={...S.bewerbe[b.id],ausschreibungText:null};delete o.ausschreibungPdf;put("bewerbe",o);toast("Ausschreibung entfernt.")}
   },"Ja, entfernen"));
   document.querySelectorAll("[data-katbtn]").forEach(bt=>bt.addEventListener("click",()=>{bt.dataset.dirty="1";bt.classList.toggle("on");const l=bt.dataset.katbtn==="GK"?"Großkaliber":"Kleinkaliber";bt.textContent=(bt.classList.contains("on")?"✓ ":"")+l}));
-  on("fProg","change",e=>{const v=e.target.value;$("#freiBox").style.display=v==="frei"||v==="spass"?"":"none";$("#minBox").style.display=v==="spass"?"":"none";
-    $("#freiTitel").textContent=v==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)"});
+  on("fProg","change",e=>{const v=e.target.value;$("#freiBox").style.display=v==="frei"||v==="spass"?"":"none";
+    $("#fSpassBox").hidden=v!=="spass";
+    $("#freiTitel").textContent=v==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)";spassVorschau()});
+  for(const id of ["fSpassPlus","fSpassMinus"])on(id,"input",e=>{e.target.setCustomValidity("");spassVorschau()});
   on("fAbbr","click",()=>{UI.bewerbId=null;render()});
   on("fDel","click",()=>{const n=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id);
     const tn=(b.teilnehmer||[]).length,dgs=durchgaenge(b).length;
@@ -3946,14 +4175,31 @@ function bindForm(b){
     const prog=fixiert?aktuell.programm:$("#fProg").value;
     let serien;
     if(fixiert)serien=aktuell.serien;
-    else if(prog==="frei"||prog==="spass"){const n=Math.min(40,Math.max(1,Number($("#fAnz").value)||1)),sch=Math.max(1,Number($("#fSchuss").value)||5),mr=Math.max(1,Number($("#fMaxRing").value)||10),lb=$("#fLabel").value.trim()||"Serie";
-      const minR=prog==="spass"?Math.min(-1,Math.round(Number($("#fMinRing").value)||-10)):0;
-      serien=Array.from({length:n},(_,i)=>prog==="spass"?{label:lb+" "+(i+1),schuss:sch,maxRing:mr,minRing:minR}:{label:lb+" "+(i+1),schuss:sch,maxRing:mr})}
+    else if(prog==="frei"||prog==="spass"){
+      const n=Math.min(40,Math.max(1,Number($("#fAnz").value)||1)),sch=Math.max(1,Number($("#fSchuss").value)||5);
+      const lb=$("#fLabel").value.trim()||"Serie";
+      let definition={schuss:sch,maxRing:Math.max(1,Number($("#fMaxRing").value)||10)};
+      if(prog==="spass"){
+        if(alterBereich())definition.minRing=Math.min(0,Number($("#fMinRing").value)||0);
+        else{
+          const [plus,minus]=spassWerte();
+          plusFeld.setCustomValidity(plus===null?"Bitte nur positive ganze Zahlen mit Komma getrennt eingeben.":"");
+          minusFeld.setCustomValidity(minus===null?"Bitte nur negative ganze Zahlen mit Komma getrennt eingeben.":"");
+          if(!plusFeld.reportValidity()||!minusFeld.reportValidity())return;
+          const maxRing=plus[0]??0,minRing=minus.at(-1)??0;
+          if(!Number.isSafeInteger(n)||!Number.isSafeInteger(sch)||!Number.isSafeInteger(Math.max(maxRing,-minRing)*sch*n*10)){
+            toast("Bitte ganze Serien- und Schusszahlen oder kleinere Trefferwerte eingeben.");return;
+          }
+          definition={schuss:sch,maxRing,minRing,trefferwerte:[...plus,...minus]};
+        }
+      }
+      serien=Array.from({length:n},(_,i)=>({label:lb+" "+(i+1),...definition}));
+    }
     else serien=PROGRAMME[prog].serien;
-    const maxAntritte=$("#fMaxA").value;
+    const kaliber=[...document.querySelectorAll(".katbtn.on")].map(x=>x.dataset.katbtn);
     const o={...(b?S.bewerbe[b.id]:{id:uid(),teilnehmer:[],erstellt:new Date().toISOString(),ausschreibungText:ausschreibung||null}),name,programm:prog,serien,
-      kaliber:[...document.querySelectorAll(".katbtn.on")].map(x=>x.dataset.katbtn),start,ende:schluss,jahr:"",status:$("#fStatus").value,zehntel:fixiert?!!aktuell.zehntel:false,
-      modus:"best",maxAntritte,umlauf:!!schluss||!!maxAntritte&&maxAntritte!=="1",
+      kaliber,start,ende:schluss,jahr:"",status:$("#fStatus").value,zehntel:fixiert?!!aktuell.zehntel:false,
+      modus:"best",maxAntritte:MAX_ANTRITTE*kaliber.length,
       kategorie:b?.kategorie||"",team:b?.team||"",beschreibung:b?.beschreibung||"",waffg:b?b.waffg:false,
       interFallback:b?b.interFallback:false,s4:b?b.s4:false,minHinweis:b?b.minHinweis:false};
     const ergebnisFunktionen={...aktuell?.ergebnisFunktionen};
@@ -3971,7 +4217,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v92";
+const APP_VERSION="team-v100";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})
@@ -4030,7 +4276,8 @@ async function appStart(){
       if(teamWrites||teamWriteError){event.preventDefault();event.returnValue=""}
     });
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")TEAM.kick(0)});
-    setInterval(()=>{if(document.visibilityState==="visible")TEAM.kick(0)},12000)
+    setInterval(()=>{if(document.visibilityState==="visible"&&!rangeOfficerOffen())TEAM.kick(0)},12000);
+    setInterval(rangeOfficerAbgleich,2000)
   }
 }
 appStart().catch(error=>{console.error(error);startHinweis("Der Gerätespeicher konnte nicht gelesen werden. Bitte lade die App erneut.")});

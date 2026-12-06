@@ -47,52 +47,94 @@ globalThis.KSVTeam = (() => {
   const empty = () => Object.fromEntries(dataCollections.map(key => [key, {}]));
   const boxed = value => value === undefined ? { vorhanden: false } : { vorhanden: true, wert: value };
   const unbox = value => value.vorhanden ? value.wert : undefined;
-  function antrittLimit(bewerb) {
-    const limit = Number(bewerb?.maxAntritte);
-    return Number.isSafeInteger(limit) && limit > 0 ? limit : 0;
+  const MAX_ANTRITTE = 10;
+
+  function kaliberErlaubt(bewerb) {
+    const kaliber = bewerb?.kaliber;
+    return kaliber?.length ? ["GK", "KK"].filter(k => kaliber.includes(k)) : ["GK", "KK"];
   }
 
-  function gleicheAntrittsgruppe(a, b) {
-    return a?.bewerbId === b.bewerbId && a?.sid === b.sid;
+  function antrittKaliber(bewerb, kaliber) {
+    if (kaliber === "GK" || kaliber === "KK") return kaliber;
+    const erlaubt = kaliberErlaubt(bewerb);
+    return erlaubt.length === 1 ? erlaubt[0] : "";
   }
 
-  const antrittsgruppe = r => JSON.stringify([r.bewerbId, r.sid]);
+  const antritteZusammen = bewerb => kaliberErlaubt(bewerb).length * MAX_ANTRITTE;
+  const antrittPerson = r => JSON.stringify([r.bewerbId, r.sid]);
+  const antrittsgruppe = (r, stand) => r?.sid
+    ? JSON.stringify([r.bewerbId, r.sid, antrittKaliber(get(stand.bewerbe, r.bewerbId), r.kal)]) : "";
 
   function antrittLimitsPruefen(state, bestaetigt = state) {
+    const bisherigeAnzahlen = new Map();
+    const quelle = r => get(bestaetigt.bewerbe, r.bewerbId) ? bestaetigt : state;
+    for (const stand of new Set([bestaetigt, state])) {
+      for (const r of Object.values(stand.ergebnisse)) {
+        if (!r.sid || r.antrittStatus || quelle(r) !== stand) continue;
+        const key = antrittsgruppe(r, stand);
+        bisherigeAnzahlen.set(key, (bisherigeAnzahlen.get(key) || 0) + 1);
+      }
+    }
+
     const gruppen = new Map();
     for (const r of Object.values(state.ergebnisse)) {
-      const limit = antrittLimit(get(state.bewerbe, r.bewerbId));
-      if (!r.sid || r.antrittStatus || !limit) continue;
-      const key = antrittsgruppe(r);
-      if (!gruppen.has(key)) gruppen.set(key, { limit, rows: [] });
-      gruppen.get(key).rows.push(r);
+      if (!r.sid || r.antrittStatus || !get(state.bewerbe, r.bewerbId)) continue;
+      const key = antrittsgruppe(r, state);
+      if (!gruppen.has(key)) gruppen.set(key, []);
+      gruppen.get(key).push(r);
     }
     const wartende = {};
+    const aktiveAntritte = new Map();
+    const mindestwerte = new Map();
     const warBestaetigt = r => {
-      const bisher = get(bestaetigt.ergebnisse, r.id);
-      return bisher && !bisher.antrittStatus && gleicheAntrittsgruppe(bisher, r) ? 1 : 0;
+      const stand = quelle(r), bisher = get(stand.ergebnisse, r.id);
+      return bisher && !bisher.antrittStatus && antrittsgruppe(bisher, stand) === antrittsgruppe(r, state) ? 1 : 0;
     };
-    for (const { limit, rows } of gruppen.values()) {
+    for (const [key, rows] of gruppen) {
+      // Bereits gewertete Antritte aus der Zeit vor dem festen Limit bleiben erhalten.
+      const erst = rows[0], id = erst.bewerbId, person = antrittPerson(erst);
+      const kaliber = antrittKaliber(get(state.bewerbe, id), erst.kal);
+      const limit = kaliber ? Math.max(MAX_ANTRITTE, bisherigeAnzahlen.get(key) || 0) : rows.length;
+      const aktiv = (aktiveAntritte.get(person) || 0) + Math.min(rows.length, limit);
+      aktiveAntritte.set(person, aktiv);
+      mindestwerte.set(id, Math.max(mindestwerte.get(id) || 0, aktiv));
       if (rows.length <= limit) continue;
       rows.sort((a, b) => warBestaetigt(b) - warBestaetigt(a) ||
         String(a.erstellt || a.datum || "").localeCompare(String(b.erstellt || b.datum || "")) || a.id.localeCompare(b.id));
       for (const r of rows.slice(limit)) wartende[r.id] = { ...r, antrittStatus: "wartet" };
     }
-    return Object.keys(wartende).length ? { ...state, ergebnisse: { ...state.ergebnisse, ...wartende } } : state;
+
+    // Supabase prüft die Summe je Person. Das gespeicherte Limit berücksichtigt
+    // beide Kaliber und bereits gewertete oder noch nicht zugeordnete Antritte.
+    const bewerbsAenderungen = [];
+    for (const [id, bewerb] of Object.entries(state.bewerbe)) {
+      const zusammen = antritteZusammen(bewerb);
+      const speicherlimit = Math.max(zusammen, mindestwerte.get(id) || 0);
+      if (bewerb.maxAntritte == null && speicherlimit === zusammen) continue;
+      if (Number(bewerb.maxAntritte) !== speicherlimit) {
+        bewerbsAenderungen.push([id, { ...bewerb, maxAntritte: speicherlimit }]);
+      }
+    }
+    if (!bewerbsAenderungen.length && !Object.keys(wartende).length) return state;
+    return {
+      ...state,
+      bewerbe: { ...state.bewerbe, ...Object.fromEntries(bewerbsAenderungen) },
+      ergebnisse: { ...state.ergebnisse, ...wartende }
+    };
   }
 
   function paralleleAntrittsentscheidungenAbgleichen(base, local, remote, output) {
     function entscheidungen(state) {
       return new Set(Object.values(state.ergebnisse).filter(r => {
         const vorher = get(base.ergebnisse, r.id);
-        return r.sid && gleicheAntrittsgruppe(vorher, r) && r.antrittStatus !== vorher.antrittStatus &&
+        return r.sid && antrittsgruppe(vorher, base) === antrittsgruppe(r, state) && r.antrittStatus !== vorher.antrittStatus &&
           (r.antrittStatus === "ausgeschlossen" || vorher.antrittStatus === "wartet" && !r.antrittStatus);
-      }).map(antrittsgruppe));
+      }).map(r => antrittsgruppe(r, state)));
     }
     const eigene = entscheidungen(local), gemeinsame = entscheidungen(remote);
     for (const r of Object.values(output.ergebnisse)) {
-      const gruppe = antrittsgruppe(r), bestaetigt = get(remote.ergebnisse, r.id);
-      if (!eigene.has(gruppe) || !gemeinsame.has(gruppe) || !gleicheAntrittsgruppe(bestaetigt, r)) continue;
+      const gruppe = antrittsgruppe(r, output), bestaetigt = get(remote.ergebnisse, r.id);
+      if (!eigene.has(gruppe) || !gemeinsame.has(gruppe) || antrittsgruppe(bestaetigt, remote) !== gruppe) continue;
       // Bei paralleler Wahl alle Statuswerte der bereits bestätigten Entscheidung gemeinsam übernehmen.
       if (r.antrittStatus === bestaetigt.antrittStatus) continue;
       const { antrittStatus, ...zeile } = r;
@@ -105,12 +147,12 @@ globalThis.KSVTeam = (() => {
     const r = get(state.ergebnisse, id);
     if (r?.antrittStatus !== "wartet") throw new Error("Der Antritt wartet nicht mehr auf eine Entscheidung.");
     if (!wertung) return [{ ...r, antrittStatus: "ausgeschlossen" }];
-    const aktiv = Object.values(state.ergebnisse).filter(x => !x.antrittStatus && gleicheAntrittsgruppe(x, r));
-    const limit = antrittLimit(get(state.bewerbe, r.bewerbId));
+    const gruppe = antrittsgruppe(r, state);
+    const aktiv = Object.values(state.ergebnisse).filter(x => !x.antrittStatus && antrittsgruppe(x, state) === gruppe);
     const { antrittStatus, ...gewertet } = r;
-    if (!limit || aktiv.length < limit) return [gewertet];
+    if (!antrittKaliber(get(state.bewerbe, r.bewerbId), r.kal) || aktiv.length < MAX_ANTRITTE) return [gewertet];
     const bisher = aktiv.find(x => x.id === ersetzen);
-    if (!bisher || aktiv.length > limit) throw new Error("Bitte den gewerteten Antritt wählen, der ersetzt werden soll.");
+    if (!bisher) throw new Error("Bitte den gewerteten Antritt wählen, der ersetzt werden soll.");
     return [{ ...bisher, antrittStatus: "ausgeschlossen" }, gewertet];
   }
 
@@ -122,10 +164,17 @@ globalThis.KSVTeam = (() => {
       ergebnis.serien.every((wert, index) => {
         if (wert == null || wert === "") return true;
         const definition = bewerb.serien[index], schuss = Number(definition?.schuss) || 5;
+        const trefferwerte = definition?.trefferwerte;
         const min = Math.min(0, Number(definition?.minRing) || 0) * schuss;
-        const max = (Number(definition?.maxRing) || 10) * schuss;
-        return (typeof wert === "number" || (typeof wert === "string" && /^-?\d+(\.\d+)?$/.test(wert))) &&
+        const max = (Number(definition?.maxRing) || (Array.isArray(trefferwerte) ? 0 : 10)) * schuss;
+        const summeGueltig = (typeof wert === "number" || (typeof wert === "string" && /^-?\d+(\.\d+)?$/.test(wert))) &&
           Number(wert) >= min && Number(wert) <= max;
+        const einzelschuesse = ergebnis.schuss?.[index];
+        if (!summeGueltig || !Array.isArray(trefferwerte) || !einzelschuesse) return summeGueltig;
+        if (typeof einzelschuesse !== "string") return false;
+        const teile = einzelschuesse.split(",").map(token => token.trim().toLowerCase().replace(/−/g, "-"));
+        return teile.length === schuss && teile.every(token => token === "f" ||
+          (/^[+-]?\d+$/.test(token) && (+token === 0 || trefferwerte.includes(+token))));
       });
   }
   function mitProgramm(bewerb, quelle) {
@@ -946,5 +995,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v92", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittLimit, antrittEntscheiden, zahlungsEintraege };
+  return { version: "team-v100", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege };
 })();

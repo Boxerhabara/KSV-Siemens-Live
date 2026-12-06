@@ -229,6 +229,7 @@ globalThis.KSVTeam = (() => {
     function combine(old, a, b, path, addConflict) {
       if (equal(a, b) || equal(b, old)) return a;
       if (equal(a, old)) return b;
+      if (path.length === 2 && path[0] === "rangeOfficerAbgehakt" && typeof a === "boolean" && typeof b === "boolean") return b;
       const key = get(keyedLists, path.at(-1));
       if (key && Array.isArray(a) && Array.isArray(b)) {
         const lists = [old ?? [], a, b].map(list => indexList(list, key));
@@ -995,5 +996,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v100", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege };
+  return { version: "team-v115", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege };
 })();

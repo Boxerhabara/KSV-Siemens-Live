@@ -44,7 +44,7 @@ label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
 .bewerbsfunktion-export{display:flex;align-items:center;gap:8px;min-height:32px;margin:6px 0 0}
 .bewerbsfunktion-export input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
 button,input,select,textarea,a,label,summary,.chip,.click,[data-editsch]{touch-action:manipulation}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px) + 8px)}
+html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px) + 8px)}
 *{-webkit-tap-highlight-color:rgba(0,0,0,0)}
 button,.b,.chip,.pill,.ladebtn,.tabs button,header nav button,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button:active,.b:active,.chip:active,.ladebtn:active,.pill[data-addtn]:active{transform:scale(.97);filter:brightness(.95)}
@@ -61,12 +61,38 @@ details.standmehr{position:relative}
 details.standmehr>summary{list-style:none}
 details.standmehr>summary::-webkit-details-marker{display:none}
 .standpanel{position:absolute;z-index:10;top:56px;right:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);width:260px}
-.dgtab th,.dgtab td{padding:7px 4px}
+.dgtab{--dg-schuss-min:34px}
+.dgtab th{padding:4px}
+.dgtab td{padding:3px 4px}
+.dgtab .dg-stand{font-size:17px;font-weight:700}
 .dgtab .dg-verein{min-width:90px;overflow-wrap:anywhere}
+.dg-kaliber{white-space:nowrap;width:1%}
+.dg-kaliber .flex{gap:3px;flex-wrap:nowrap}
+.dgtab .kalbox{gap:3px;min-height:32px;padding:0 4px;font-size:12px}
+.dgtab .kalbox input{width:16px;height:16px;min-width:16px;min-height:16px}
+.dg-schuesse{display:flex;align-items:center;gap:4px}
+.dg-schuesse .shot{flex:none;width:max(var(--dg-schuss-min),calc(var(--dg-schuss-zeichen) * 1ch + 6px));min-height:32px;padding:2px;text-align:center;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}
+.dgtab button:is([data-namechg],[data-rowx],[data-dgdel]){min-height:32px;padding:2px 6px;font-size:13px}
+.dgtab button[data-rowx]{min-width:28px;font-weight:700}
+.dgtab button[data-dgdel]{min-width:30px}
+.dg-summe{white-space:nowrap}
+.dg-x{margin-inline-start:3px;color:var(--acc);font-size:11px;font-weight:650}
+.dg-x:empty{display:none}
 .kalbox{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 4px;margin:0;cursor:pointer;user-select:none}
 .kalbox input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
 .kalbox.on{border-color:var(--acc);background:var(--accsoft)}
-@media (max-width:820px){.dg-bisher{display:none}}
+@media (max-width:820px){
+  .dgtab{font-size:13px}
+  .dgtab :is(th,td){padding-inline:3px}
+  .dgtab th.namensaktion-spalte{white-space:normal}
+  .dg-bisher{display:none}
+}
+@media (pointer:coarse){
+  .dgtab{--dg-schuss-min:42px}
+  .dgtab .kalbox,.dg-schuesse .shot,.dgtab button:is([data-namechg],[data-rowx],[data-dgdel]){min-height:44px}
+  .dgtab .kalbox input{width:20px;height:20px}
+  .dgtab button:is([data-rowx],[data-dgdel]){min-width:42px}
+}
 input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 button.b{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;white-space:nowrap}
@@ -95,6 +121,20 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 .antritt-sortkopf button{width:100%;min-height:40px;padding:7px 8px;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;cursor:pointer}
 .antritt-sortkopf[aria-sort] button{color:var(--acc)}
 .antritt-sortkopf button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#antritte-tabelle th:not(.antritt-sortkopf){padding:4px 6px}
+#antritte-tabelle td{padding:2px 6px}
+#antritte-tabelle .antritt-sortkopf button{min-height:30px;padding:4px 6px}
+#antritte-tabelle button.b.sm{min-height:28px;padding:2px 7px;font-size:13px}
+#antritte-tabelle select[data-assign]{min-height:28px;padding:2px 5px}
+#antritte-tabelle .pill{padding-inline:6px}
+@media (max-width:780px){
+  #antritte-tabelle table{font-size:13px}
+  #antritte-tabelle th{font-size:11px}
+  #antritte-tabelle :is(td,th:not(.antritt-sortkopf),.antritt-sortkopf button){padding-inline:3px}
+}
+@media (pointer:coarse){
+  #antritte-tabelle :is(.antritt-sortkopf button,button.b.sm,select[data-assign]){min-height:44px}
+}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
@@ -112,31 +152,38 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 @media(prefers-color-scheme:dark){
   .range-officer{--ro-karte:#3a5250;--ro-trenner:#30413f;--ro-besetzt:#203f35;--ro-besetzt-text:#e0f6eb;--ro-besetzt-linie:#a6d7bf;--ro-besetzt-gestell:#7eab96;--ro-besetzt-status:#295e4d;--ro-frei:#654918;--ro-frei-text:#ffebbe;--ro-frei-linie:#f5cf7a;--ro-frei-gestell:#d6ac57;--ro-frei-punkt:#f7ce73;--ro-zielmitte:#203f35;--ro-frei-zielmitte:#654918}
 }
-.ro-kopf,.ro-durchgang-kopf,.ro-durchgang-zeit{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
-.ro-kopf{justify-content:space-between;margin:0 0 14px}
-.ro-kopf h2{margin:0;font-size:26px}
+.ro-kopf,.ro-durchgang-kopf,.ro-durchgang-zeit,.ro-durchgang-aktionen{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.ro-kopf{justify-content:space-between;margin:0 0 8px}
+.ro-kopf h2{margin:0;font-size:22px}
 .ro-tag{display:flow-root}
-.ro-durchgang{background:var(--plantag-bg,var(--card));border:1px solid var(--ro-karte);border-radius:15px;margin-bottom:16px;overflow:hidden;box-shadow:inset 4px 0 var(--plantag-farbe,transparent)}
-.ro-durchgang-kopf{justify-content:space-between;padding:10px 18px;min-height:53px;border-bottom:1px solid var(--ro-trenner)}
-.ro-durchgang-kopf h4{margin:0;font-size:22px}
-.ro-uhrzeit{padding:2px 8px;border-radius:4px;background:var(--card);color:var(--ink);font-size:21px;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ro-tag .plantag-titel{position:sticky;top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px));z-index:3;margin:0 0 8px;background:var(--plantag-bg);border-radius:0 6px 6px 0}
-.ro-durchgang-kopf .ro-marke{font-size:13px;font-weight:650;padding:3px 12px}
+.ro-durchgang{background:var(--plantag-bg,var(--card));border:1px solid var(--ro-karte);border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:inset 4px 0 var(--plantag-farbe,transparent)}
+.ro-durchgang-kopf{justify-content:space-between;padding:4px 12px;min-height:38px;border-bottom:1px solid var(--ro-trenner)}
+.ro-durchgang-kopf h4{margin:0;font-size:18px}
+.ro-uhrzeit{padding:2px 7px;border-radius:4px;background:var(--card);color:var(--ink);font-size:19px;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ro-tag .plantag-titel{position:sticky;top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px));z-index:3;margin:0 0 6px;background:var(--plantag-bg);border-radius:0 6px 6px 0}
+.ro-durchgang-kopf .ro-marke{font-size:12px;font-weight:650;padding:2px 9px}
 .ro-durchgang-kopf .ro-laeuft{background:var(--ro-besetzt);color:var(--ro-besetzt-text)}
 .ro-durchgang-kopf .ro-geplant,.ro-durchgang-kopf .ro-fertig{background:var(--bg);color:var(--muted)}
-.ro-staende{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:13px;list-style:none;margin:0;padding:9px 7px}
-.ro-leer{margin:12px 18px}
-.ro-stand{--ro-flache:var(--ro-besetzt);--ro-standtext:var(--ro-besetzt-text);--ro-linie:var(--ro-besetzt-linie);--ro-gestell:var(--ro-besetzt-gestell);--ro-punkt:var(--ro-besetzt-punkt);--ro-mitte:var(--ro-zielmitte);--ro-status:var(--ro-besetzt-status);--ro-statuspunkt:var(--ro-besetzt-statuspunkt);--ro-statustext:#fff;--ro-statusrand:transparent;background:var(--ro-flache);color:var(--ro-standtext);border-radius:8px;display:flex;flex-direction:column;align-items:center;min-height:178px;min-width:0;padding:5px 7px 4px;text-align:center;position:relative}
+.ro-abschluss{display:inline-flex;align-items:center;gap:5px;margin:0;min-height:29px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.ro-abschluss input{width:22px;height:22px;margin:0;padding:0}
+.ro-abgehakt-titel{font-size:18px;margin:12px 0 7px}
+.ro-abgehakt :is(h4,.ro-uhrzeit,.ro-stand-label,.ro-nummer,.ro-name){text-decoration:line-through}
+.ro-ziel-strich{display:none}
+.ro-abgehakt .ro-ziel-strich{display:inline}
+.ro-staende{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:8px;list-style:none;margin:0;padding:6px}
+.ro-leer{margin:8px 12px}
+.ro-stand{--ro-flache:var(--ro-besetzt);--ro-standtext:var(--ro-besetzt-text);--ro-linie:var(--ro-besetzt-linie);--ro-gestell:var(--ro-besetzt-gestell);--ro-punkt:var(--ro-besetzt-punkt);--ro-mitte:var(--ro-zielmitte);--ro-status:var(--ro-besetzt-status);--ro-statuspunkt:var(--ro-besetzt-statuspunkt);--ro-statustext:#fff;--ro-statusrand:transparent;background:var(--ro-flache);color:var(--ro-standtext);border-radius:7px;display:flex;flex-direction:column;align-items:center;min-height:112px;min-width:0;padding:3px 6px;text-align:center;position:relative}
 .ro-stand-frei{--ro-flache:var(--ro-frei);--ro-standtext:var(--ro-frei-text);--ro-linie:var(--ro-frei-linie);--ro-gestell:var(--ro-frei-gestell);--ro-punkt:var(--ro-frei-punkt);--ro-mitte:var(--ro-frei-zielmitte);--ro-status:var(--ro-frei-status);--ro-statuspunkt:#865816;--ro-statustext:#4a2d0b;--ro-statusrand:var(--ro-frei-rand)}
-.ro-stand:not(:last-child)::after{content:"";position:absolute;inset:5px -7px 7px auto;width:1px;background:var(--ro-trenner)}
-.ro-ziel{width:74px;height:54px;flex:none}
-.ro-stand-label{font-size:13px;font-weight:650;letter-spacing:2px}
-.ro-nummer{font-size:30px;font-weight:750;line-height:1.15;margin:7px 0 0;font-variant-numeric:tabular-nums}
-.ro-name{font-size:24px;font-weight:650;line-height:1.16;min-height:28px;margin:2px 0 3px;max-width:100%;overflow-wrap:anywhere}
-.ro-stand-frei .ro-name{font-size:18px}
-.ro-status{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:25px;padding:2px 13px;margin-top:auto;border-radius:20px;border:1px solid var(--ro-statusrand);background:var(--ro-status);color:var(--ro-statustext);font-size:13px;font-weight:700}
-.ro-status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ro-statuspunkt)}
-@media(max-width:600px){.ro-durchgang-kopf h4{font-size:19px}.ro-name{font-size:21px}}
+.ro-stand:not(:last-child)::after{content:"";position:absolute;inset:4px -5px 4px auto;width:1px;background:var(--ro-trenner)}
+.ro-ziel{width:46px;height:34px;flex:none}
+.ro-stand-label{font-size:10px;font-weight:650;line-height:1.1;letter-spacing:1.4px}
+.ro-nummer{font-size:22px;font-weight:750;line-height:1.05;font-variant-numeric:tabular-nums}
+.ro-name{font-size:19px;font-weight:650;line-height:1.15;min-height:22px;margin:1px 0 2px;max-width:100%;overflow-wrap:anywhere}
+.ro-stand-frei .ro-name{font-size:14px}
+.ro-status{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:18px;padding:0 8px;margin-top:auto;border-radius:20px;border:1px solid var(--ro-statusrand);background:var(--ro-status);color:var(--ro-statustext);font-size:11px;font-weight:700}
+.ro-status::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ro-statuspunkt)}
+@media(max-width:600px){.ro-durchgang-kopf h4{font-size:16px}.ro-name{font-size:17px}}
+@media(pointer:coarse){.ro-abschluss{min-height:38px}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .chip{font:inherit;font-size:14px;padding:9px 14px;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -165,18 +212,95 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ranglisten-aktionen{align-items:flex-end;justify-content:flex-end}
 .ranglisten-dateien{display:grid;gap:8px}
+.rangliste-tabelle :is(th,td){padding:2px 6px}
+.rangliste-tabelle th{padding-block:4px}
+.rangliste-tabelle .rank{width:auto;min-width:24px;height:24px;padding-inline:3px}
+.rangliste-tabelle .pill{padding-inline:6px}
+.rangliste-tabelle button[data-urkunde]{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;min-height:28px;font-size:13px;line-height:1.2}
+.rangliste-tabelle button[data-urkunde] .tabico{width:14px;height:14px;margin:0}
+@media(max-width:780px){
+  .rangliste-tabelle{font-size:13px}
+  .rangliste-tabelle :is(th,td){padding-inline:3px}
+  .rangliste-tabelle th{font-size:11px}
+}
+@media(pointer:coarse){.rangliste-tabelle button[data-urkunde]{min-height:44px}}
 .sp{flex:1}
-.tnrot{color:#c62828;font-weight:600}.tngruen{color:#2e7d32;font-weight:600}.list-pick .pickbelegt{cursor:default}.list-pick .pickbelegt:hover{background:none}.pickgem{flex:none;padding:8px 12px;min-width:150px;text-align:center;color:#c62828;border-color:#c62828;background:none}
-.pickrow{display:flex;align-items:center;gap:10px}.pickcb{width:20px;height:20px;margin:0;flex:none;pointer-events:none}.pickname{flex:1}.pickadd{flex:none;cursor:pointer;padding:8px 12px;min-width:150px;text-align:center;font-size:14px;font-weight:600}
+.tn-listentabelle{
+  --tn-name-breite:clamp(110px,16vw,168px);
+  --tn-verein-breite:clamp(84px,15vw,155px);
+  --tn-jg-breite:56px;
+  table-layout:fixed;border-collapse:separate;border-spacing:0
+}
+.tn-listentabelle .tn-spalte-name{width:var(--tn-name-breite)}
+.tn-listentabelle .tn-spalte-verein{width:var(--tn-verein-breite)}
+.tn-listentabelle .tn-spalte-jg{width:var(--tn-jg-breite);text-align:center;font-variant-numeric:tabular-nums}
+.tn-listentabelle :is(.tn-spalte-name,.tn-spalte-verein){overflow-wrap:anywhere}
 .list-pick{max-height:432px;-webkit-overflow-scrolling:touch;overflow:auto;border:1px solid var(--line);border-radius:8px}
-.list-pick div{padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer}
-.list-pick div:hover{background:var(--accsoft)}
+.list-pick table{
+  --tn-anmeldung-breite:102px;
+  min-width:calc(var(--tn-name-breite) + var(--tn-verein-breite) + var(--tn-jg-breite) + var(--tn-anmeldung-breite))
+}
+.list-pick :is(th,td){padding:2px 5px}
+.list-pick th{position:sticky;top:0;z-index:1;padding-block:4px;background:var(--card);white-space:nowrap}
+.list-pick th.tn-sortkopf{padding-block:0}
+.tn-sortkopf button{width:100%;min-height:28px;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;cursor:pointer}
+.tn-sortkopf[aria-sort] button{color:var(--acc)}
+.tn-sortkopf button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.pick-legende{display:flex;flex-wrap:wrap;gap:3px 12px;margin:6px 0 0}
+.list-pick .pickaktion{text-align:center}
+.list-pick .pickaktion>*{width:min(100%,98px);margin-inline-start:auto}
+.list-pick th.pickaktion span{display:block}
+.pickrow:last-child td{border-bottom:0}
+.pickrow[data-marktn]{cursor:pointer}
+.pickrow[data-marktn]:hover{background:var(--accsoft)}
+.pickrow input.pickcb{width:17px;height:17px;min-width:17px;min-height:17px;margin:0;vertical-align:middle;pointer-events:none}
+.pickname{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;gap:5px}
+.pickstatus{display:inline-flex;align-items:center;gap:5px}
+.pickstatus::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.tnrot,.pickgem{color:#b22429}
+.tngruen{color:#2e7d32}
+.pickgem,.pickadd{display:flex;align-items:center;justify-content:center;min-height:28px;padding:2px 6px;text-align:center}
+.pickgem{background:none}
+.pickadd{border:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+@media (max-width:640px){
+  .list-pick table{--tn-anmeldung-breite:90px;font-size:13px}
+  .list-pick .pickaktion{position:sticky;right:0;background:var(--card);border-left:1px solid var(--line)}
+  .list-pick th.pickaktion{z-index:2}
+  .pickrow[data-marktn]:hover .pickaktion{background:var(--accsoft)}
+}
+@media (prefers-color-scheme:dark){
+  .tnrot,.pill.pickgem{color:#f8a0a4}
+  .tngruen{color:#90d998}
+}
+@media (pointer:coarse){.pickgem,.pickadd,.tn-sortkopf button{min-height:44px}}
 .tw{overflow-x:auto}
 .ser-small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.uhrcard{text-align:center;padding:24px 12px;display:flex;flex-direction:column;align-items:center}.uhrcard>*{width:100%}.uhranz{font-size:min(165px,calc((100vw - 90px)/6.6));font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:2px;line-height:1.2;margin:34px 0 10px;color:var(--ink)}.uhrz{font-size:.45em;color:var(--muted)}.uhrknoepfe{display:flex;gap:14px;justify-content:center;align-items:center;margin:14px auto 0;width:100%}.uhrknoepfe .b.uhrbtn{font-size:22px;padding:16px 26px;min-width:180px;font-weight:600}.uhrende .uhranz{color:#c62828}.uhrfertig{font-size:24px;font-weight:700;color:#c62828;margin-bottom:6px}
-body.mituhr main{padding-bottom:90px}.uhroptitel{margin-top:140px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.uhrsound{display:flex;gap:28px;justify-content:center;margin-top:10px;flex-wrap:wrap}.uhrsound label{display:flex;align-items:center;gap:10px;font-size:17px;cursor:pointer;margin:0;padding:10px 6px}.uhrsound input{width:24px;height:24px;margin:0;accent-color:var(--acc)}
+.uhrcard{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:10px 16px;align-items:start;padding:12px 16px;text-align:center}
+.uhrhaupt{min-width:0}
+.uhranz{font-size:clamp(50px,13vw,112px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;line-height:1.06;margin:6px 0;color:var(--ink)}
+.uhrz{font-size:.45em;color:var(--muted)}
+.uhrknoepfe{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+.uhrknoepfe .b.uhrbtn{font-size:17px;padding:7px 14px;min-width:130px;min-height:40px;font-weight:600}
+.uhrende .uhranz{color:#c62828}.uhrfertig{font-size:18px;font-weight:700;color:#c62828;margin-bottom:4px}
+body.mituhr main{padding-bottom:90px}
+.uhroptionen{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
+.uhroptitel{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.uhrsound{display:flex;gap:2px 14px;justify-content:center;margin-top:3px;flex-wrap:wrap}
+.uhrsound label{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;margin:0;padding:4px;min-height:32px}
+.uhrsound input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
+.uhrhinweis{margin:4px 0 0}
 #uhrMini{position:fixed;right:16px;bottom:16px;z-index:15;display:flex;align-items:center;gap:10px;background:var(--acc2);color:#fff;border:none;border-radius:14px;padding:10px 18px;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;font:inherit}#uhrMini[hidden]{display:none}#uhrMini .tabico{width:26px;height:26px;margin:0}#uhrMini .mlab{font-size:13px;opacity:.85}#uhrMini .mzeit{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}#uhrMini .mzeit .uhrz{color:rgba(255,255,255,.75)}#uhrMini.pause{background:#5d6f76}#uhrMini.ende{background:#c62828;animation:uhrblink 1s infinite}@keyframes uhrblink{50%{opacity:.6}}@media print{#uhrMini{display:none!important}}
-.uhranz.lgelb{color:#e0a800;animation:uhrblink .8s infinite}.uhranz.lrot{color:#c62828;animation:uhrblink .5s infinite}.uhranz.lende{color:#c62828}#uhrMini.gelb{background:#c99700;animation:uhrblink .8s infinite}.uhrcard{position:relative}.uhrhaupt{text-align:center}.uhrtitel{font-size:15px;font-weight:600;color:var(--muted);margin-top:4px}.uhrprog{position:absolute;top:20px;right:14px;display:flex;flex-direction:column;gap:10px;width:auto!important}.ladebtn{display:flex;align-items:center;gap:8px;font:inherit;font-size:17px;font-weight:600;padding:12px 18px;border-radius:999px;border:2px solid #00acc1;background:none;color:#00acc1;cursor:pointer;white-space:nowrap}.ladebtn .tabico{width:1.3em;height:1.3em;margin:0}.ladebtn.on{background:#00acc1;color:#fff}@media (max-width:1000px){.uhrprog{gap:8px;top:16px;right:10px}.ladebtn{font-size:15px;padding:8px 14px}}@media (max-width:640px){.uhrprog{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;margin-top:14px}}
+.uhranz.lgelb{color:#e0a800;animation:uhrblink .8s infinite}.uhranz.lrot{color:#c62828;animation:uhrblink .5s infinite}.uhranz.lende{color:#c62828}#uhrMini.gelb{background:#c99700;animation:uhrblink .8s infinite}
+.uhrtitel{font-size:15px;font-weight:600;color:var(--muted)}
+.uhrprog{display:grid;gap:5px}
+.ladebtn{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;min-height:34px;padding:4px 10px;border-radius:999px;border:2px solid #00acc1;background:none;color:#00acc1;cursor:pointer;white-space:nowrap}
+.ladebtn .tabico{width:1.15em;height:1.15em;margin:0}.ladebtn.on{background:#00acc1;color:#fff}
+@media(max-width:680px){
+  .uhrcard{grid-template-columns:minmax(0,1fr);padding:10px}
+  .uhrprog{display:flex;flex-wrap:wrap;justify-content:center}
+  .uhrprog-titel{flex-basis:100%}
+}
+@media(pointer:coarse){.uhrsound label,.ladebtn{min-height:40px}}
 .padtoggle{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px;cursor:pointer;padding:8px 0}.padtoggle input{width:22px;height:22px;margin:0}
 .ziffernblock{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--card);border-top:2px solid var(--acc);box-shadow:0 -4px 16px rgba(0,0,0,.15);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
 .padrow{display:flex;gap:6px;justify-content:center}
@@ -204,9 +328,32 @@ body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mit
 }
 .plantag-titel{margin:18px 0 0;padding:5px 8px;border-left:4px solid var(--plantag-farbe);font-size:15px}
 .plan-eingeteilt{font-size:clamp(18px,2.2vw,22px)}
-.planslot{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px;background:var(--plantag-bg,transparent);box-shadow:inset 4px 0 var(--plantag-farbe,transparent)}
+.planaufstellung{padding:10px 12px}
+.planaufstellung-kopf,.planslot-kopf,.planslot-zeit,.planslot-aktionen,.planstand-hinzu{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
+.planaufstellung-kopf h3{margin:0}
+.planaufstellung .plantag-titel{margin-top:10px;padding:3px 7px}
+.plan-hinweis{margin:4px 0}
+.planslot{border:1px solid var(--line);border-radius:10px;padding:5px 8px 5px 10px;margin-top:7px;background:var(--plantag-bg,transparent);box-shadow:inset 4px 0 var(--plantag-farbe,transparent)}
 .planslot.planlauf{border-color:var(--acc);background:var(--plantag-bg,var(--accsoft))}
-.plantab td,.plantab th{padding:6px 6px}.plantab select{width:100%}
+.planslot-belegung{flex:1 1 124px}
+.planslot-nr{font-size:13px;font-weight:650;white-space:nowrap}
+.planaufstellung button.b{padding:4px 9px;min-height:30px;font-size:14px}
+.planaufstellung input:not([type=checkbox]),.plantab select{padding:4px 6px}
+.planslot-zeit .plandat{width:8em}
+.planslot-zeit .planzeit{width:5.25em}
+.planaufstellung .pickbtn{min-width:34px;min-height:30px;padding:0 6px;font-size:14px}
+.plantab-wrap{margin-top:4px}
+.plantab td,.plantab th{padding:2px 4px}
+.plantab select{width:100%;min-width:150px;max-width:420px}
+.plantab .kalbox{padding:2px 3px;font-size:13px}
+.plantab .zahl-sprung{min-height:28px}
+.planaufstellung .planstand-loeschen{min-width:28px;padding:1px 5px}
+.planstand-hinzu{margin-top:4px}
+.planstand-hinzu input{width:100px}
+@media(pointer:coarse){
+  .planaufstellung button.b,.planaufstellung .pickbtn,.plantab .zahl-sprung,.plantab .kalbox{min-height:40px}
+  .planaufstellung .planstand-loeschen{min-width:40px}
+}
 .plantab .planverein{min-width:100px;overflow-wrap:anywhere}
 .plantab .planzahlung{white-space:nowrap}
 .planzahlung .pill{font-weight:650}
@@ -220,23 +367,71 @@ body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mit
   .planzahlung .plan-teilbezahlt{background:#493713;color:#ffe49a}
   .planzahlung .plan-offen{background:#4a2026;color:#ffbec5}
 }
-.plannotiz{width:100%;min-width:110px;font-size:16px;padding:8px 6px}.plantab select{min-width:150px}
+.plannotiz{width:100%;min-width:110px;font-size:15px}
 .subtabs,.ueberblick-kennzahlen{position:sticky;top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px));z-index:3;padding:6px 0;background:var(--bg)}
-.subtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
-.subtab{display:flex;align-items:center;gap:6px;font:inherit;font-size:16px;font-weight:600;padding:10px 18px;min-height:44px;border:2px solid var(--acc);border-radius:999px;background:none;color:var(--acc);cursor:pointer}.subtab .tabico{margin:0}.subtab.on{background:var(--acc);color:#fff}
-.tngem th,.tngem td{padding:7px 5px}@media (max-width:1000px){.tnmeld{display:none}}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;padding:4px 0}
+.subtab{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:5px 12px;min-height:38px;border:2px solid var(--acc);border-radius:999px;background:none;color:var(--acc);cursor:pointer}.subtab .tabico{margin:0}.subtab.on{background:var(--acc);color:#fff}
+.tn-gemeldet-liste{border-inline:1px solid transparent}
+.tngem{
+  --tn-datum-breite:92px;
+  min-width:calc(var(--tn-name-breite) + var(--tn-verein-breite) + var(--tn-jg-breite) + 492px + var(--tn-datum-breite))
+}
+.tngem th{padding:4px 5px}
+.tngem td{padding:2px 5px}
+.tngem .tn-spalte-klasse{width:100px}
+.tngem .tn-spalte-startklasse{width:134px}
+.tngem select[data-klasse]{min-width:112px;min-height:28px;padding:2px 4px;font-size:13px;line-height:1.2}
+.tngem .pill{padding-inline:6px}
+.tngem .tn-gast{width:54px;text-align:center}
+.tn-gast label{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;margin:0;vertical-align:middle;cursor:pointer}
+.tn-gast input[type=checkbox]{width:17px;height:17px;min-width:17px;min-height:17px;margin:0}
+.tngem .tnmeld{width:var(--tn-datum-breite)}
+.tngem .tn-entfernen{width:88px;text-align:right;white-space:nowrap}
+.tngem button[data-deltn]{min-height:28px;padding:2px 7px;font-size:13px}
+@media (max-width:1000px){
+  .tngem{--tn-datum-breite:0px}
+  .tngem .tnmeld{display:none}
+}
+@media (max-width:780px){.tngem{font-size:13px}}
+@media (pointer:coarse){
+  .tngem :is(select[data-klasse],button[data-deltn]),.tn-gast label{min-height:44px}
+  .tngem select[data-klasse]{min-width:124px}
+  .tn-gast label{min-width:44px}
+}
 .zahl-tabelle td,.zahl-tabelle th{overflow-wrap:anywhere}
 .zahl-tabelle tr.zahl-ziel{background:var(--accsoft)}
-.zahl-antritte{table-layout:fixed;min-width:300px}
-.zahl-antritte .zahl-betrag-spalte,.zahl-antritte .zahl-bezahlt-spalte{width:24%}
-.zahl-antritte .zahl-lucky-spalte{width:18%}
-.zahl-antritte .zahl-kontrolle{padding-inline:4px;text-align:center;vertical-align:top}
+.zahl-antritte{table-layout:fixed;min-width:280px}
+.zahl-antritte th{padding:4px 5px}
+.zahl-antritte :is(td,th[scope="row"]){padding:2px 5px}
+.zahl-antritte tbody tr:last-child>*{border-bottom:0}
+.zahl-antritte .zahl-betrag-spalte{width:20%}
+.zahl-antritte .zahl-bezahlt-spalte{width:26%}
+.zahl-antritte .zahl-lucky-spalte{width:13%}
+.zahl-antritte .zahl-kontrolle{text-align:center}
+.zahl-antritt{color:var(--ink);font-size:14px;font-weight:650;line-height:1.25;letter-spacing:normal;text-transform:none;font-variant-numeric:tabular-nums}
+.zahl-antritt-stand{display:inline-block;margin-inline-start:4px;font-size:12px;font-weight:400}
 .zahl-tabelle td input[data-zahlbetrag]{width:105px;max-width:100%;margin:0;font-variant-numeric:tabular-nums}
+.zahl-antritte td input[data-zahlbetrag]{width:88px;min-height:28px;padding:2px 6px;font-size:14px}
 .zahl-tabelle input[aria-invalid="true"]{border-color:var(--warn)}
-.zahl-haken{display:grid;justify-items:center;align-content:start;gap:3px;min-height:44px;margin:0;color:var(--ink)}
-.zahl-haken input{width:22px;height:22px;margin:0}
+.zahl-haken{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:6px;width:min(100%,112px);min-height:28px;margin:0 auto;color:var(--ink);font-size:13px;text-align:left;cursor:pointer}
+.zahl-haken input[type=checkbox]{width:18px;height:18px;min-width:18px;min-height:18px;margin:0}
+.zahl-haken-lucky{grid-template-columns:1fr;justify-items:center;width:min(100%,44px)}
 .zahl-gruppe:not([hidden]) ~ .zahl-gruppe:not([hidden]){border-top:2px solid var(--acc);margin-top:16px;padding-top:16px}
+.zahl-gruppe:not([hidden]) ~ section.zahl-gruppe:not([hidden]){margin-top:8px;padding-top:7px}
 .zahl-gruppe h3{margin:0;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:.2em}
+.zahl-personkopf{justify-content:space-between;align-items:baseline;gap:2px 8px;padding:1px 5px 4px}
+@media (max-width:540px){
+  .zahl-antritte :is(th,td){padding-inline:3px}
+  .zahl-antritte .zahl-lucky-spalte{width:15%}
+  .zahl-antritte .zahl-kontrolle{vertical-align:top}
+  .zahl-antritt{font-size:13px}
+  .zahl-antritt-stand{display:block;margin-inline-start:0}
+  .zahl-haken{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:2px;padding-top:4px;text-align:center;font-size:12px}
+}
+@media (pointer:coarse){
+  .zahl-haken,.zahl-antritte td input[data-zahlbetrag]{min-height:44px}
+  .zahl-haken input[type=checkbox]{width:20px;height:20px}
+}
 .zahl-suche{flex-basis:100%;margin:0}
 .zahl-suche input{display:block;min-height:44px;font-size:16px}
 .zahl-status{display:block;white-space:normal}
@@ -254,10 +449,11 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 .kallegende{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--acc)}.kallegende.drin{background:var(--accsoft)}.kallegende.heute{border:2px solid #e0a800}
 .zahlhinweis{display:flex;align-items:center;gap:10px;background:#fff4e0;border:2px solid #e8a33d;border-left-width:6px;color:#7a4a00;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:16px}
 .zahlhinweis svg{width:26px;height:26px;flex:0 0 auto;stroke:#c77a00}.zahlhinweis span{flex:1}.zahlhinweis .b{background:#e8a33d;border-color:#e8a33d;color:#fff}
-.ueberblick-kennzahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 8px}
-.ueberblick-kennzahlen .card{margin:0}
-.ueberblick-kennzahlen dd{margin:0;color:var(--acc);font-size:clamp(24px,4vw,32px);font-weight:700;font-variant-numeric:tabular-nums}
-@media (max-width:600px){.ueberblick-kennzahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ueberblick-kennzahlen .card{padding:10px 12px}.ueberblick-kennzahlen .card:last-child{grid-column:1/-1}}
+.ueberblick-kennzahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.ueberblick-kennzahlen .card{margin:0;padding:10px 12px}
+.ueberblick-kennzahlen dt{font-size:14px}
+.ueberblick-kennzahlen dd{margin:0;color:var(--acc);font-size:clamp(22px,3.8vw,28px);line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:600px){.ueberblick-kennzahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ueberblick-kennzahlen .card{padding:8px 10px}.ueberblick-kennzahlen .card:last-child{grid-column:1/-1}}
  .sync-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
  .sync-value{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12em;overflow:auto;background:var(--bg);padding:8px;border-radius:6px;margin:4px 0 10px}
   .team-login-hinweis{width:calc(100% - 32px);max-width:1118px;margin:12px auto 0}
@@ -284,7 +480,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v100"></script>
+<script src="ksv-sync.js?v=team-v115"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1145,10 +1341,12 @@ function vStoppuhr(){
     <button class="b uhrbtn" id="uhrStart">${UHR.warte?"✖ Abbrechen":UHR.laeuft?"⏸ Pause":(uhrZeit()>0&&st!=="lende"?"▶ Weiter":"▶ Start")}</button>
     <button class="b g uhrbtn" id="uhrReset">↺ Zurücksetzen</button>
   </div>
-  <div class="uhroptitel">Töne &amp; Optionen</div><div class="uhrsound"><label><input type="checkbox" id="uhrSStart" ${UHR.sStart?"checked":""}> Sound bei Start</label><label><input type="checkbox" id="uhrSEnde" ${UHR.sEnde?"checked":""}> Sound bei Ende</label><label><input type="checkbox" id="uhrIpsc" ${UHR.ipsc?"checked":""}> IPSC Timer</label></div>${UHR.ipsc?`<div class="small muted" style="margin-top:6px">IPSC Timer: Nach „Start“ ertönt nach zufälligen 3–7 Sekunden ein Piepton – erst dann läuft die Zeit.</div>`:""}
-  <p class="small muted" style="text-align:center;margin-top:16px">Die Uhr läuft weiter, auch wenn du in einen anderen Reiter wechselst. Für die Töne den Ton am iPad einschalten.</p>
   </div>
-  <div class="uhrprog"><div class="small muted" style="text-align:center;margin-bottom:-2px">Programm wählen</div>${Object.entries(UHR_PROG).map(([k,q])=>`<button class="ladebtn ${UHR.lade===k?"on":""}" data-uhrprog="${k}" title="Auswählen, dann ‚Start‘: ab ${f(q.s*2/3*1000)} gelb, ab ${f(q.s*5/6*1000)} rot blinkend, Stopp bei ${uhrText(q.s*1000,false)}">${ICO[q.ico]}${q.name}</button>`).join("")}</div>
+  <div class="uhrprog"><div class="small muted uhrprog-titel">Programm wählen</div>${Object.entries(UHR_PROG).map(([k,q])=>`<button class="ladebtn ${UHR.lade===k?"on":""}" data-uhrprog="${k}" title="Auswählen, dann ‚Start‘: ab ${f(q.s*2/3*1000)} gelb, ab ${f(q.s*5/6*1000)} rot blinkend, Stopp bei ${uhrText(q.s*1000,false)}">${ICO[q.ico]}${q.name}</button>`).join("")}</div>
+  <div class="uhroptionen">
+  <div class="uhroptitel">Töne &amp; Optionen</div><div class="uhrsound"><label><input type="checkbox" id="uhrSStart" ${UHR.sStart?"checked":""}> Sound bei Start</label><label><input type="checkbox" id="uhrSEnde" ${UHR.sEnde?"checked":""}> Sound bei Ende</label><label><input type="checkbox" id="uhrIpsc" ${UHR.ipsc?"checked":""}> IPSC Timer</label></div>${UHR.ipsc?`<div class="small muted uhrhinweis">IPSC Timer: Nach „Start“ ertönt nach zufälligen 3–7 Sekunden ein Piepton – erst dann läuft die Zeit.</div>`:""}
+  <p class="small muted uhrhinweis">Die Uhr läuft weiter, auch wenn du in einen anderen Reiter wechselst. Für die Töne den Ton am iPad einschalten.</p>
+  </div>
   </div>`;
 }
 function bindStoppuhr(){
@@ -1259,7 +1457,7 @@ function vWertung(b){
     </div></div>`;
   const tbl=(rows,titel,hinweis)=>{
     return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">${mitKal?esc(UI.kal||"–")+" · ":""}${esc(titel)}</h3><span class="small muted">${rows.length} Starter</span></div>${hinweis||""}
-    <div class="tw"><table><thead><tr><th>Rang</th><th>Name</th><th class="urkunden-spalte">Urkunde</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
+    <div class="tw"><table class="rangliste-tabelle"><thead><tr><th>Rang</th><th>Name</th><th class="urkunden-spalte">Urkunde</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td><span class="rank r${r.rang<=3?r.rang:""}">${r.rang}</span></td>
       <td><b>${esc(sName(r.s))}</b></td>
       <td class="urkunden-spalte"><button type="button" class="b g sm"
@@ -1370,19 +1568,19 @@ function vDurchgang(b){
   <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · ${trefferwerte?`Trefferwerte: ${trefferwerte.map(spassPunkte).concat("F (0)").join(", ")}`:minRing<0?`je Schuss ${num(minRing)} bis ${num(maxRing)} Punkte`:`je Schuss max. ${num(maxRing)} Ringe`}</span></div>
   <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th scope="col" class="namensaktion-spalte">Name ändern</th><th scope="col" class="dg-verein">Verein</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th><th></th></tr></thead><tbody>
   ${dg.rows.map((r,ix)=>{const vorher=r.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(r.xs||[])[i])).join(" ");
-    return `<tr><td style="font-size:20px;font-weight:700">${esc(r.stand||"–")}</td>
+    return `<tr><td class="dg-stand">${esc(r.stand||"–")}</td>
     ${namensZellen(b,r,true)}
     <td class="dg-verein">${esc(S.schuetzen[r.sid]?.verein||"–")}</td>
-    <td style="white-space:nowrap;width:1%"><div style="display:flex;flex-direction:row;gap:3px">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${esc(r.id)}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
+    <td class="dg-kaliber"><div class="flex">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${esc(r.id)}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
     <td class="ser-small dg-bisher">${vorher}</td>
-    <td><div class="flex" style="gap:4px;flex-wrap:nowrap">${(()=>{const alt=String((r.schuss||[])[si]||"").split(",");
-      return Array.from({length:schuss},(_,k)=>`<input type="text" autocomplete="off" class="shot" id="sh_${esc(r.id)}_${si}_${k}" data-rid="${esc(r.id)}" data-k="${k}" inputmode="${padAn()?"none":minRing<0?"text":"numeric"}" maxlength="${schussLaenge}" value="${esc(String(alt[k]||"").replace(/^x$/,"X").replace(/^f$/,"F"))}" style="text-align:center;font-size:19px;padding:8px 1px;width:${schussLaenge>3?`calc(${schussLaenge}ch + 6px)`:"39px"}">`).join("")})()}
-      ${trefferwerte?"":`<button class="b g" data-rowx="${esc(r.id)}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:8px;font-weight:700">X</button>`}
-      <button class="b d" data-rowx="${esc(r.id)}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld" style="padding:8px 12px;margin-left:${trefferwerte?8:28}px;font-weight:700">F</button>
+    <td><div class="dg-schuesse" style="--dg-schuss-zeichen:${schussLaenge}">${(()=>{const alt=String((r.schuss||[])[si]||"").split(",");
+      return Array.from({length:schuss},(_,k)=>`<input type="text" autocomplete="off" class="shot" id="sh_${esc(r.id)}_${si}_${k}" data-rid="${esc(r.id)}" data-k="${k}" inputmode="${padAn()?"none":minRing<0?"text":"numeric"}" maxlength="${schussLaenge}" value="${esc(String(alt[k]||"").replace(/^x$/,"X").replace(/^f$/,"F"))}" aria-label="Stand ${esc(r.stand||"–")}, Schuss ${k+1}">`).join("")})()}
+      ${trefferwerte?"":`<button class="b g" data-rowx="${esc(r.id)}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld">X</button>`}
+      <button class="b d" data-rowx="${esc(r.id)}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld">F</button>
       </div>
       ${r.serien[si]!=null&&r.serien[si]!==""&&!(r.schuss||[])[si]?`<div class="small muted">gespeichert: ${serAnzeige(r.serien[si],(r.xs||[])[si])} (ohne Einzelschüsse)</div>`:""}</td>
-    <td class="n"><b id="dgsum_${esc(r.id)}">${standFrei(r)?"–":num(summe(r))}</b><div class="small" style="color:var(--acc)" id="dgx_${esc(r.id)}">${xSumme(r)?xSumme(r)+"x":""}</div></td>
-    <td class="n">${r.serien.every(v=>v==null||v==="")?`<button class="b d sm" data-dgdel="${esc(r.id)}" title="Stand aus dem Durchgang entfernen" style="min-width:32px;padding:8px 8px">×</button>`:""}</td></tr>`}).join("")}
+    <td class="n dg-summe"><b id="dgsum_${esc(r.id)}">${standFrei(r)?"–":num(summe(r))}</b><span class="dg-x" id="dgx_${esc(r.id)}">${xSumme(r)?xSumme(r)+"x":""}</span></td>
+    <td class="n">${r.serien.every(v=>v==null||v==="")?`<button class="b d sm" data-dgdel="${esc(r.id)}" title="Stand aus dem Durchgang entfernen">×</button>`:""}</td></tr>`}).join("")}
   </tbody></table></div>
   <div id="dgWarn"></div><div id="dgWarnName"></div>
   ${padAn()?padHTML(b,si):""}
@@ -1638,12 +1836,12 @@ function vZahlungen(b,daten){
   const datum=z=>[fmtD(z.datum),z.zeit].filter(Boolean).join(" · ")||"Ohne Datum";
   const stand=z=>[z.geplant?"Geplant":z.nr?"Durchgang "+z.nr:"",z.stand?"Stand "+z.stand:""].filter(Boolean).join(" · ");
   const betrag=(key,cent,name,gesperrt=false)=>`<input type="text" id="zahlung-${esc(key)}" inputmode="decimal" autocomplete="off" data-zahlbetrag="${esc(key)}" value="${zahlEingabe.format(cent/100)}" aria-label="Gezahlter Betrag · ${esc(name)}"${gesperrt?" disabled":""}>`;
-  const zeile=(z,name)=>`<tr><th scope="row">${esc(datum(z))}<div class="small muted">${esc(stand(z))}</div></th>
+  const zeile=(z,name)=>`<tr><th scope="row" class="zahl-antritt">${esc(datum(z))} <span class="muted zahl-antritt-stand">${esc(stand(z))}</span></th>
     <td>${betrag(z.key,z.cent,name+" · "+datum(z)+" · "+stand(z),z.lucky||!startgeld&&!z.cent)}</td>
     <td class="zahl-kontrolle"><label class="zahl-haken"><input type="checkbox" id="bezahlt-${esc(z.key)}" data-antritt-bezahlt="${esc(z.key)}"${z.bezahlt&&!z.lucky?" checked":""}${!startgeld?" disabled":""}
       aria-label="${esc(name)} · ${esc(datum(z))} · ${esc(stand(z))} vollständig bezahlt">
       ${z.lucky?"":`<span>${zahlungsAntrittText(z,startgeld)}</span>`}</label></td>
-    <td class="zahl-kontrolle"><label class="zahl-haken"><input type="checkbox" id="lucky-${esc(z.key)}" data-antritt-lucky="${esc(z.key)}"${z.lucky?" checked":""}
+    <td class="zahl-kontrolle"><label class="zahl-haken zahl-haken-lucky"><input type="checkbox" id="lucky-${esc(z.key)}" data-antritt-lucky="${esc(z.key)}"${z.lucky?" checked":""}
       aria-label="${esc(name)} · ${esc(datum(z))} · ${esc(stand(z))} · Lucky (Gratis-Antritt)"></label></td></tr>`;
   return `<div class="card" id="zahlungenAnsicht"><div class="flex"><h3 class="sp" style="margin:0">Zahlungen pro Antritt</h3>
     ${startgeld===null?'<button class="b g sm" data-tab="einstellungen">Startgeld festlegen</button>':`<span class="small">Startgeld <b>${zahlEuro(startgeld)}</b></span>`}</div>
@@ -1652,7 +1850,7 @@ function vZahlungen(b,daten){
     <div class="card"><dt>Voll bezahlt</dt><dd>${startgeld>0||bezahlt?`${bezahlt} von ${zeilen.size}`:"–"}</dd></div></dl>
     ${ids.length?ids.map(id=>{
       const name=sName(S.schuetzen[id])||id,liste=personen.get(id)||[],s=status(id);
-      return `<section class="zahl-gruppe" data-zahlname="${esc(zahlungsSuchtext(name))}"><div class="flex"><h3 class="sp">${esc(name)}</h3><span class="small">${esc(s.text)}</span></div>
+      return `<section class="zahl-gruppe" data-zahlname="${esc(zahlungsSuchtext(name))}"><div class="flex zahl-personkopf"><h3>${esc(name)}</h3><span class="small muted">${esc(s.text)}</span></div>
         ${s.alt?`<p class="notice small">Altes Bezahlt-Häkchen · Prüfe, zu welchem Antritt die Zahlung gehört, und trage den Betrag dort ein.</p>`:tn.get(id)?.bezahlt===true?'<p class="small muted">Altes Bezahlt-Häkchen geprüft</p>':""}
         ${liste.length?`<div class="tw"><table class="zahl-tabelle zahl-antritte">${kopf}<tbody>${liste.map(z=>zeile(z,name)).join("")}</tbody></table></div>`:""}
         ${s.alt?`<button class="b g sm" type="button" data-altzahlung-pruefen="${esc(id)}">Altes Häkchen als geprüft markieren</button>`:""}</section>`;
@@ -1847,31 +2045,60 @@ function rangeOfficerDurchgaenge(b,plan){
   const liste=plan.map(p=>{
     const dg=gestartet.get(p.dg);
     if(dg)gestartet.delete(dg.id);
-    return {nr:dg?.nr??++naechsteNummer,datum:planTag(dg)||planTag(p),zeit:p.zeit||(dg?.start?uhr(dg.start):""),
+    return {schluessel:"plan:"+p.id,nr:dg?.nr??++naechsteNummer,datum:planTag(dg)||planTag(p),zeit:p.zeit||(dg?.start?uhr(dg.start):""),
       staende:dg?.rows??p.staende??[],gestartet:!!dg,fertig:!!dg?.fertig};
   });
   for(const dg of gestartet.values()){
-    liste.push({nr:dg.nr,datum:planTag(dg),zeit:dg.start?uhr(dg.start):"",staende:dg.rows,gestartet:true,fertig:dg.fertig});
+    liste.push({schluessel:"dg:"+dg.id,nr:dg.nr,datum:planTag(dg),zeit:dg.start?uhr(dg.start):"",staende:dg.rows,gestartet:true,fertig:dg.fertig});
   }
   return liste.sort((a,b)=>(a.datum||"").localeCompare(b.datum||"")||
     (a.zeit||"").localeCompare(b.zeit||"")||a.nr-b.nr);
+}
+const roAlterSpeicherschluessel=bid=>"ksv_ro_abgehakt_"+bid;
+function alteRangeOfficerMarkierungen(bid){
+  try{
+    const gespeichert=JSON.parse(localStorage.getItem(roAlterSpeicherschluessel(bid)));
+    if(Array.isArray(gespeichert))return new Set(gespeichert);
+  }catch(e){}
+  return new Set();
+}
+async function alteRangeOfficerMarkierungenUebernehmen(bid,alteMarkierungen){
+  // Erst den gemeinsamen Stand lesen, damit alte Häkchen keine gemeinsame Entscheidung überschreiben.
+  if(!await TEAM.run()||TEAM.message==="Abgeglichen · Lesezugriff")return;
+  const b=S.bewerbe[bid];
+  if(!b)return;
+  const markierungen={...b.rangeOfficerAbgehakt};
+  const fehlend=rangeOfficerDurchgaenge(b,planListe(b)).filter(d=>
+    alteMarkierungen.has(d.schluessel)&&!Object.hasOwn(markierungen,d.schluessel));
+  if(fehlend.length){
+    for(const d of fehlend)markierungen[d.schluessel]=true;
+    put("bewerbe",{...b,rangeOfficerAbgehakt:markierungen});
+  }else{
+    // Nach erfolgreichem Abgleich ist jede noch relevante alte Markierung bereits berücksichtigt.
+    try{localStorage.removeItem(roAlterSpeicherschluessel(bid))}catch(e){}
+  }
 }
 const RANGE_OFFICER_ZIEL=`<svg class="ro-ziel" viewBox="0 0 74 54" aria-hidden="true">
   <path d="M14 25 2 50h70L60 25" fill="none" stroke="var(--ro-gestell)" stroke-width="2.4" stroke-linecap="round"/>
   <circle cx="37" cy="21" r="20" fill="var(--ro-mitte)" stroke="var(--ro-linie)" stroke-width="2.6"/>
   <circle cx="37" cy="21" r="12" fill="none" stroke="var(--ro-linie)" stroke-width="2"/>
   <circle cx="37" cy="21" r="4.6" fill="var(--ro-punkt)"/>
+  <path class="ro-ziel-strich" d="M12 41 61 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
 </svg>`;
-function vRangeOfficerDurchgang(d){
+function vRangeOfficerDurchgang(d,abgehakt){
   const staende=[...d.staende].sort((a,b)=>String(a.stand??"").localeCompare(String(b.stand??""),"de-AT",{numeric:true}));
   const belegt=s=>!!s.sid||d.gestartet&&!standFrei(s);
   const anzahl=staende.filter(belegt).length;
   const status=d.fertig?["fertig","Abgeschlossen"]:d.gestartet?["laeuft","Läuft"]:["geplant","Geplant"];
-  return `<article class="ro-durchgang" aria-labelledby="ro-durchgang-${d.nr}">
+  return `<article class="ro-durchgang${abgehakt?" ro-abgehakt":""}" aria-labelledby="ro-durchgang-${d.nr}">
     <div class="ro-durchgang-kopf">
       <div class="ro-durchgang-zeit"><h4 id="ro-durchgang-${d.nr}">Durchgang ${d.nr}</h4>
         ${d.zeit?`<span class="ro-uhrzeit">${esc(d.zeit)} Uhr</span>`:""}<span class="pill ro-marke ro-${status[0]}">${status[1]}</span>
-      </div><span class="muted">${anzahl} besetzt · ${staende.length-anzahl} frei</span>
+      </div>
+      <div class="ro-durchgang-aktionen">
+        <span class="small muted">${anzahl} besetzt · ${staende.length-anzahl} frei</span>
+        <label class="ro-abschluss"><input type="checkbox" id="ro-abschluss-${esc(d.schluessel)}" data-ro-abhaken="${esc(d.schluessel)}" aria-label="Abgeschlossen · Durchgang ${d.nr}"${abgehakt?" checked":""}> Abgeschlossen</label>
+      </div>
     </div>
     ${staende.length?`<ul class="ro-staende" role="list">${staende.map(s=>{
       const besetzt=belegt(s),person=besetzt?S.schuetzen[s.sid]:null;
@@ -1883,23 +2110,32 @@ function vRangeOfficerDurchgang(d){
     }).join("")}</ul>`:`<p class="ro-leer muted">Für diesen Durchgang sind noch keine Stände eingeteilt.</p>`}
   </article>`;
 }
+function vRangeOfficerTage(tage,tagesfarben,abgehakt=false){
+  return Array.from(tage,([tag,durchgaenge])=>{
+    const karten=durchgaenge.map(d=>vRangeOfficerDurchgang(d,abgehakt)).join("");
+    if(!tag)return `<div class="ro-tag">${karten}</div>`;
+    const id=`ro-tag-${abgehakt?"abgehakt-":""}${tag}`;
+    return `<section class="ro-tag ${planTagesfarbe(tagesfarben,tag)}" aria-labelledby="${id}">
+      <h3 class="plantag-titel" id="${id}">${wochentag(tag)}, ${fmtD(tag)}</h3>
+      ${karten}
+    </section>`;
+  }).join("");
+}
 function vRangeOfficer(b){
-  const plan=planListe(b),tage=new Map(),tagesfarben=new Map();
+  const plan=planListe(b),offen=new Map(),abgehakt=new Map(),tagesfarben=new Map();
+  const markierungen=b.rangeOfficerAbgehakt,alteMarkierungen=alteRangeOfficerMarkierungen(b.id);
   plan.forEach(p=>planTagesfarbe(tagesfarben,planTag(p)));
   for(const d of rangeOfficerDurchgaenge(b,plan)){
+    planTagesfarbe(tagesfarben,d.datum);
+    const markiert=markierungen?.[d.schluessel]??alteMarkierungen.has(d.schluessel);
+    const tage=markiert===true?abgehakt:offen;
     if(!tage.has(d.datum))tage.set(d.datum,[]);
     tage.get(d.datum).push(d);
   }
   return `<section class="range-officer" aria-labelledby="ro-titel">
-    <div class="ro-kopf"><h2 id="ro-titel">Standbelegung</h2><span class="muted">Nur Ansicht</span></div>
-    ${tage.size?Array.from(tage,([tag,durchgaenge])=>{
-      const karten=durchgaenge.map(vRangeOfficerDurchgang).join("");
-      if(!tag)return `<div class="ro-tag">${karten}</div>`;
-      return `<section class="ro-tag ${planTagesfarbe(tagesfarben,tag)}" aria-labelledby="ro-tag-${tag}">
-        <h3 class="plantag-titel" id="ro-tag-${tag}">${wochentag(tag)}, ${fmtD(tag)}</h3>
-        ${karten}
-      </section>`;
-    }).join(""):`<p class="muted">Für diesen Bewerb sind noch keine Durchgänge angelegt.</p>`}
+    <div class="ro-kopf"><h2 id="ro-titel">Standbelegung</h2></div>
+    ${offen.size?vRangeOfficerTage(offen,tagesfarben):`<p class="muted">${abgehakt.size?"Alle Durchgänge sind abgehakt.":"Für diesen Bewerb sind noch keine Durchgänge angelegt."}</p>`}
+    ${abgehakt.size?`<h3 class="ro-abgehakt-titel">Abgeschlossene Durchgänge</h3>${vRangeOfficerTage(abgehakt,tagesfarben,true)}`:""}
   </section>`;
 }
 function wochentag(d){try{return ["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(d+"T12:00").getDay()]}catch(e){return ""}}
@@ -1909,29 +2145,32 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
   const eingeteilt=new Set();plan.forEach(p=>(p.staende||[]).forEach(s=>s.sid&&eingeteilt.add(s.sid)));
   const offen=tn.filter(x=>!eingeteilt.has(x.s.id));
   const wo=sid=>plan.filter(p=>(p.staende||[]).some(s=>s.sid===sid)).map(p=>`${p.datum?fmtD(p.datum).slice(0,6):""} ${p.zeit||""}`.trim());
-  return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">Aufstellung</h3>
+  return `<div class="card planaufstellung"><div class="planaufstellung-kopf"><h3 class="sp">Aufstellung</h3>
     ${plan.length?`<button class="b" id="planXlsx">${ICO.tabelle}Excel Export</button>`:""}<button class="b" id="planNeu">+ Startzeit hinzufügen</button></div>
-    <p class="small muted">Plane, wer wann auf welchem Stand schießt. Mit „▶ Durchgang starten“ wird daraus direkt ein Durchgang in der Trefferaufnahme – mit allen Namen schon eingetragen.</p>
-  ${tn.length?`<p class="small" style="margin:6px 0"><span class="plan-eingeteilt">Eingeteilt: <b>${tn.length-offen.length}</b> von ${tn.length} gemeldeten Teilnehmern${offen.length?"":" ✓"}</span>${offen.length?` · <span style="color:var(--warn)">noch nicht eingeteilt:</span> ${offen.map(x=>esc(sName(x.s))).join(", ")}`:""}</p>`:`<p class="small muted">Melde zuerst unter <a href="#" data-tnsub="teilnehmer">„Teilnehmer“</a> Personen an.</p>`}
+    <p class="small muted plan-hinweis">Plane, wer wann auf welchem Stand schießt. Mit „▶ Durchgang starten“ wird daraus direkt ein Durchgang in der Trefferaufnahme – mit allen Namen schon eingetragen.</p>
+  ${tn.length?`<p class="small plan-hinweis"><span class="plan-eingeteilt">Eingeteilt: <b>${tn.length-offen.length}</b> von ${tn.length} gemeldeten Teilnehmern${offen.length?"":" ✓"}</span>${offen.length?` · <span style="color:var(--warn)">noch nicht eingeteilt:</span> ${offen.map(x=>esc(sName(x.s))).join(", ")}`:""}</p>`:`<p class="small muted plan-hinweis">Melde zuerst unter <a href="#" data-tnsub="teilnehmer">„Teilnehmer“</a> Personen an.</p>`}
   ${plan.map((p,pi)=>{const dg=dgs.get(p.dg),gestartet=!!dg;const belegt=(p.staende||[]).filter(s=>s.sid).length;
     const tag=planTag(p);
     const neuerTag=tag&&!tagesfarben.has(tag);
     const tagesfarbe=planTagesfarbe(tagesfarben,tag);
     return `${neuerTag?`<h4 class="plantag-titel ${tagesfarbe}">${wochentag(tag)}, ${fmtD(tag)}</h4>`:""}
     <div class="planslot ${tagesfarbe}${gestartet?" planlauf":""}${planAusserhalb(b,p.datum)?" planwarn":""}">
-    <div class="flex" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
-      <div><label>Startzeit ${pi+1}</label><div class="flex" style="gap:6px;align-items:center">
-        <input type="text" class="plandat ${planAusserhalb(b,p.datum)?"ausserhalb":""}" data-plandatum="${esc(p.id)}" value="${p.datum?fmtD(p.datum):""}" placeholder="TT.MM.JJJJ" maxlength="10" autocomplete="off" style="width:130px">
+    <div class="planslot-kopf">
+      <div class="planslot-zeit">
+        <span class="planslot-nr">Startzeit ${pi+1}</span>
+        <input type="text" class="plandat ${planAusserhalb(b,p.datum)?"ausserhalb":""}" data-plandatum="${esc(p.id)}" value="${p.datum?fmtD(p.datum):""}" placeholder="TT.MM.JJJJ" maxlength="10" autocomplete="off" aria-label="Datum für Startzeit ${pi+1}">
         <button type="button" class="pickbtn kalbtn" data-plankalender="${esc(p.id)}" title="Datum aus dem Kalender wählen" aria-label="Kalender">📅</button>
-        <input type="text" class="planzeit" data-planzeit="${esc(p.id)}" value="${esc(p.zeit||"")}" placeholder="hh:mm" maxlength="5" autocomplete="off" style="width:96px">
-        <span class="pickwrap" title="Uhrzeit aus der Liste wählen"><span class="pickbtn">🕒 ▾</span><select class="pickover" data-planzeitwahl="${esc(p.id)}" aria-label="Uhrzeit aus der Liste wählen"><option value="">Uhrzeit wählen</option>${(()=>{const z=[];for(let m=9*60;m<=19*60;m+=15){const v=`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;z.push(`<option ${v===p.zeit?"selected":""}>${v}</option>`)}return z.join("")})()}</select></span></div>
-</div>
-      <div class="small muted sp" style="padding-bottom:10px">${p.datum?wochentag(p.datum)+", ":""}${dg?.fertig&&dg.frei?freieStaendeHinweis(dg.frei):`${belegt} von ${(p.staende||[]).length} Ständen belegt`}</div>
-      ${gestartet?`<button class="b g" data-planoeffnen="${esc(p.dg)}">${dg.fertig?"✓ Durchgang abgeschlossen – öffnen":"Durchgang läuft – öffnen"}</button>`:`<button class="b" data-planstart="${esc(p.id)}" ${belegt?"":"disabled"}>▶ Durchgang starten</button>`}
-      <button class="b d sm" data-plandel="${esc(p.id)}" title="Startzeit löschen">🗑</button>
+        <input type="text" class="planzeit" data-planzeit="${esc(p.id)}" value="${esc(p.zeit||"")}" placeholder="hh:mm" maxlength="5" autocomplete="off" aria-label="Uhrzeit für Startzeit ${pi+1}">
+        <span class="pickwrap" title="Uhrzeit aus der Liste wählen"><span class="pickbtn">🕒 ▾</span><select class="pickover" data-planzeitwahl="${esc(p.id)}" aria-label="Uhrzeit aus der Liste wählen"><option value="">Uhrzeit wählen</option>${(()=>{const z=[];for(let m=9*60;m<=19*60;m+=15){const v=`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;z.push(`<option ${v===p.zeit?"selected":""}>${v}</option>`)}return z.join("")})()}</select></span>
+      </div>
+      <div class="small muted planslot-belegung">${p.datum?wochentag(p.datum)+", ":""}${dg?.fertig&&dg.frei?freieStaendeHinweis(dg.frei):`${belegt} von ${(p.staende||[]).length} Ständen belegt`}</div>
+      <div class="planslot-aktionen">
+        ${gestartet?`<button class="b g" data-planoeffnen="${esc(p.dg)}">${dg.fertig?"✓ Durchgang abgeschlossen – öffnen":"Durchgang läuft – öffnen"}</button>`:`<button class="b" data-planstart="${esc(p.id)}" ${belegt?"":"disabled"}>▶ Durchgang starten</button>`}
+        <button class="b d sm" data-plandel="${esc(p.id)}" title="Startzeit löschen">🗑</button>
+      </div>
     </div>
     ${planAusserhalb(b,p.datum)?`<div class="small" style="color:#c25e00;margin-top:6px">⚠ Datum liegt außerhalb des Bewerbszeitraums (${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"})</div>`:""}
-    <div class="tw" style="margin-top:6px"><table class="plantab"><thead><tr><th style="width:56px">Stand</th><th>Schütze</th><th scope="col" class="planverein">Verein</th><th scope="col">Zahlungsstatus</th><th style="width:1%">Kaliber</th><th>Notiz</th><th style="width:44px"></th></tr></thead><tbody>
+    <div class="tw plantab-wrap"><table class="plantab"><thead><tr><th style="width:44px">Stand</th><th>Schütze</th><th scope="col" class="planverein">Verein</th><th scope="col">Zahlungsstatus</th><th style="width:1%">Kaliber</th><th>Notiz</th><th style="width:36px"></th></tr></thead><tbody>
     ${(p.staende||[]).map((s,si)=>{
       const zahlung=zahlungen.zeilen.get(zahlungsKennung(planZahlungsAntritt(p.id,standKennung(s.stand)),s.sid));
       const zahltext=zahlungsAntrittText(zahlung,zahlungen.startgeld);
@@ -1940,18 +2179,18 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
       const zahlstatus=zahltext==="Offen"?`<button type="button" class="${statusKlasse} zahl-sprung" data-zahlung-oeffnen="${esc(zahlung.key)}"
         aria-label="Offen · Zahlung öffnen · ${esc([sName(S.schuetzen[s.sid]),fmtD(p.datum),p.zeit,"Stand "+s.stand].filter(Boolean).join(" · "))}">Offen</button>`:
         `<span class="${statusKlasse}">${zahltext}</span>`;
-      return `<tr><td><b>${esc(s.stand)}</b></td><td><select data-planwahl="${esc(p.id)}|${si}" ${gestartet?"disabled":""} style="max-width:420px">
+      return `<tr><td><b>${esc(s.stand)}</b></td><td><select data-planwahl="${esc(p.id)}|${si}" ${gestartet?"disabled":""}>
       <option value="">— frei —</option>${tn.map(x=>{const hier=(p.staende||[]).some((z,zi)=>zi!==si&&z.sid===x.s.id);const sonst=wo(x.s.id).filter((_,i)=>true);const other=plan.filter(q=>q.id!==p.id&&(q.staende||[]).some(z=>z.sid===x.s.id)).map(q=>q.zeit||"").filter(Boolean);
         return `<option value="${esc(x.s.id)}" ${s.sid===x.s.id?"selected":""} ${hier?"disabled":""}>${hier?"🔴 ":eingeteilt.has(x.s.id)&&s.sid!==x.s.id?"🟡 ":"🟢 "}${esc(sName(x.s))}${hier?" – schon in dieser Startzeit":other.length?` (auch ${esc(other.join(", "))})`:""}</option>`}).join("")}</select></td>
       <td class="planverein">${esc(S.schuetzen[s.sid]?.verein||"–")}</td>
       <td class="planzahlung">${zahlstatus}</td>
       <td style="white-space:nowrap"><div style="display:flex;gap:3px">${kaliberErlaubt(b).map(k=>{const an=(s.kal||(kaliberErlaubt(b).length===1?kaliberErlaubt(b)[0]:""))===k;return `<label class="kalbox ${an?"on":""}"><input type="checkbox" data-plankal="${esc(p.id)}|${si}|${k}" ${an?"checked":""} ${gestartet?"disabled":""}> ${k}</label>`}).join("")}</div></td>
       <td><input class="plannotiz" data-plannotiz="${esc(p.id)}|${si}" value="${esc(s.notiz||"")}" placeholder="z. B. Leihwaffe" maxlength="120" autocomplete="off" ${gestartet?"disabled":""}></td>
-      <td>${gestartet?"":`<button class="b d sm" data-planstanddel="${esc(p.id)}|${si}" title="Stand entfernen" style="min-width:32px;padding:8px">×</button>`}</td></tr>`}).join("")}
+      <td>${gestartet?"":`<button class="b d sm planstand-loeschen" data-planstanddel="${esc(p.id)}|${si}" title="Stand entfernen" aria-label="Stand ${esc(s.stand)} entfernen">×</button>`}</td></tr>`}).join("")}
     </tbody></table></div>
-    ${gestartet?"":`<div class="flex" style="gap:6px;margin-top:6px"><input placeholder="Stand Nr." data-planstandneu="${esc(p.id)}" style="width:110px"><button class="b g sm" data-planstandadd="${esc(p.id)}">+ Stand</button></div>`}
+    ${gestartet?"":`<div class="planstand-hinzu"><input placeholder="Stand Nr." data-planstandneu="${esc(p.id)}"><button class="b g sm" data-planstandadd="${esc(p.id)}">+ Stand</button></div>`}
   </div>`}).join("")}
-  ${plan.length?`<p class="small muted" style="margin-top:8px">🟢 noch nicht eingeteilt · 🟡 schon in einer anderen Startzeit · 🔴 schon in dieser Startzeit</p>`:""}
+  ${plan.length?`<p class="small muted plan-hinweis">🟢 noch nicht eingeteilt · 🟡 schon in einer anderen Startzeit · 🔴 schon in dieser Startzeit</p>`:""}
   </div>`;
 }
 function planSpeichern(b,fn){const cur=S.bewerbe[b.id];const plan=(cur.plan||[]).map(p=>({...p,staende:(p.staende||[]).map(s=>({...s}))}));fn(plan);put("bewerbe",{...cur,plan})}
@@ -2068,6 +2307,7 @@ function bindZeitplan(b){
     go()});
   on("planXlsx","click",()=>{try{anbieten(`KSV_Aufstellung_${(b.name||"Bewerb").replace(/[^\wäöüÄÖÜß-]+/g,"_")}.xlsx`,planExcel(S.bewerbe[b.id]),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(x){console.error(x);toast("Excel-Export fehlgeschlagen.")}});
 }
+const tnAuswahlSortStandard={k:"name",d:1};
 function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   const tn=(b.teilnehmer||[]).map(t=>({t,s:S.schuetzen[t.sid]})).filter(x=>x.s).sort((x,y)=>sName(x.s).localeCompare(sName(y.s)));
   const sub=UI.tnSub==="teilnehmer"||UI.tnSub==="zahlungen"?UI.tnSub:"aufstellung";
@@ -2075,30 +2315,56 @@ function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   const subnav=`<div class="subtabs"><button class="subtab ${sub==="aufstellung"?"on":""}" data-tnsub="aufstellung">${ICO.liste}Aufstellung</button><button class="subtab ${sub==="teilnehmer"?"on":""}" data-tnsub="teilnehmer">${ICO.schuetze}Teilnehmer (${tn.length})</button><button class="subtab ${sub==="zahlungen"?"on":""}" data-tnsub="zahlungen">${ICO.geld}Zahlungen</button>${zahlungsSuche}</div>`;
   if(sub==="aufstellung")return subnav+vZeitplan(b,tn,zahlungen);
   if(sub==="zahlungen")return subnav+vZahlungen(b,zahlungen);
-  const q=UI.suche.toLowerCase();
-  const pick=Object.values(S.schuetzen).filter(s=>!q||sName(s).toLowerCase().includes(q)||(s.verein||"").toLowerCase().includes(q)).sort((x,y)=>sName(x).localeCompare(sName(y)));
-  const frei=pick.filter(s=>!teilnahme(b,s.id));
+  const q=UI.suche.trim().toLowerCase(),sortierung=UI.tnAuswahlSort||tnAuswahlSortStandard;
+  const vergleich=new Intl.Collator("de",{numeric:true,sensitivity:"base"});
+  const pick=Object.values(S.schuetzen)
+    .map(s=>({s,name:sName(s),verein:String(s.verein??"").trim(),jg:String(s.geburtsjahr??"").trim()}))
+    .filter(({name,verein,jg})=>!q||[name,verein,jg].some(wert=>wert.toLowerCase().includes(q)))
+    .sort((a,b)=>{
+      const x=a[sortierung.k],y=b[sortierung.k];
+      if((x==="")!==(y===""))return x===""?1:-1;
+      return vergleich.compare(x,y)*sortierung.d||vergleich.compare(a.name,b.name);
+    });
+  const frei=pick.filter(({s})=>!teilnahme(b,s.id));
+  const sortKopf=(k,titel,cls,bezeichnung=titel)=>{
+    const aktiv=sortierung.k===k,aufsteigend=sortierung.d>0;
+    const status=aktiv?` aria-sort="${aufsteigend?"ascending":"descending"}"`:"";
+    const pfeil=aktiv?(aufsteigend?"▲":"▼"):"↕";
+    return `<th scope="col" class="${cls} sortth tn-sortkopf"${status}><button type="button" id="tnSort-${k}" data-tn-sort="${k}" aria-label="Nach ${bezeichnung} sortieren">${titel} <span class="sortpfeil" aria-hidden="true">${pfeil}</span></button></th>`;
+  };
   const status=t=>zahlungsStatus(zahlungen,t);
   const erledigt=t=>{const s=status(t);return s.alleBezahlt&&!s.alt};
   tn.sort((x,y)=>Number(erledigt(x.t))-Number(erledigt(y.t)));
   return subnav+`<div class="card"><div class="flex"><h3 class="sp" style="margin:0">Teilnehmer hinzufügen</h3><button class="b" id="tnNeu">+ Neue Person anlegen &amp; melden</button></div>
   <p class="small muted">Teilnehmer können jederzeit – auch während eines laufenden Bewerbs – nachgemeldet werden.</p>
-  <input id="tnSuche" placeholder="Aus der Schützenliste suchen …" value="${esc(UI.suche)}">
+  <input id="tnSuche" placeholder="Name, Verein oder JG suchen …" value="${esc(UI.suche)}">
   ${(()=>{const mk=UI.tnMark||(UI.tnMark=new Set());[...mk].forEach(id=>{if(!S.schuetzen[id]||teilnahme(b,id))mk.delete(id)});
-    const alleMk=frei.length&&frei.every(s=>mk.has(s.id));
+    const alleMk=frei.length&&frei.every(({s})=>mk.has(s.id));
     return pick.length?`<div class="selbar" style="margin-top:8px">${mk.size?`<b>${mk.size} markiert</b><button class="b" id="tnMarkMelden">✓ Markierte melden (${mk.size})</button><button class="b g" id="tnMarkLeer">Markierung aufheben</button>`:`<span class="small muted">Tipp: Schützen antippen zum Markieren, dann alle auf einmal melden.</span>`}${frei.length?`<button class="b g" id="tnMarkAlle" style="margin-left:auto">`:"<span hidden>"}${alleMk?"Keine markieren":`Alle ${frei.length} markieren`}${frei.length?"</button>":"</span>"}</div>
-  <p class="small" style="margin:6px 0 0">🟢 verfügbar (${frei.length}) · 🔴 bereits gemeldet (${pick.length-frei.length})</p>
-  <div class="list-pick" id="tnPick" data-keepscroll style="margin-top:6px">${pick.map(s=>teilnahme(b,s.id)?`<div class="pickrow pickbelegt"><input type="checkbox" class="pickcb" tabindex="-1" disabled style="visibility:hidden"><span class="pickname">🔴 <span class="tnrot">${esc(sName(s))}</span> <span class="muted small">${esc(s.verein||"")} · Jg. ${esc(s.geburtsjahr||"?")} · ${s.geschlecht==="w"?"w":s.geschlecht==="x"?"Inter":"m"}</span></span><span class="pill pickgem">Angemeldet</span></div>`:`<div class="pickrow" data-marktn="${esc(s.id)}"><input type="checkbox" class="pickcb" tabindex="-1" ${mk.has(s.id)?"checked":""}><span class="pickname">🟢 <span class="tngruen">${esc(sName(s))}</span> <span class="muted small">${esc(s.verein||"")} · Jg. ${esc(s.geburtsjahr||"?")} · ${s.geschlecht==="w"?"w":s.geschlecht==="x"?"Inter":"m"}</span></span><span class="pill pickadd" data-addtn="${esc(s.id)}">Anmelden</span></div>`).join("")}</div>`:`<p class="small muted">${Object.keys(S.schuetzen).length?"Keine Personen gefunden.":"Die Schützenliste ist noch leer."}</p>`})()}
+  <p class="small pick-legende"><span class="pickstatus tngruen">Verfügbar (${frei.length})</span><span class="pickstatus tnrot">Bereits gemeldet (${pick.length-frei.length})</span></p>
+  <div class="list-pick" id="tnPick" data-keepscroll tabindex="0" style="margin-top:6px">
+  <table class="tn-listentabelle" aria-label="Teilnehmer zur Auswahl"><thead><tr>
+    ${sortKopf("name","Name","tn-spalte-name")}${sortKopf("verein","Verein","tn-spalte-verein")}
+    ${sortKopf("jg","JG","tn-spalte-jg","Jahrgang")}<th scope="col" class="pickaktion"><span>Anmeldung</span></th>
+  </tr></thead><tbody>${pick.map(({s,name:schuetzenname,verein,jg})=>{
+    const angemeldet=teilnahme(b,s.id),sid=esc(s.id),name=esc(schuetzenname);
+    return `<tr class="pickrow"${angemeldet?"":` data-marktn="${sid}"`}>
+    <td class="tn-spalte-name"><div class="pickname">
+    ${angemeldet?'<span aria-hidden="true"></span>':`<input type="checkbox" class="pickcb" tabindex="-1" aria-label="${name} markieren" ${mk.has(s.id)?"checked":""}>`}
+    <strong class="pickstatus ${angemeldet?"tnrot":"tngruen"}">${name}</strong></div></td>
+    <td class="tn-spalte-verein">${esc(verein||"–")}</td><td class="tn-spalte-jg">${esc(jg||"–")}</td>
+    <td class="pickaktion">${angemeldet?'<span class="pill pickgem">Angemeldet</span>':`<button type="button" class="pill pickadd" data-addtn="${sid}" aria-label="${name} anmelden">Anmelden</button>`}</td></tr>`;
+  }).join("")}</tbody></table></div>`:`<p class="small muted">${Object.keys(S.schuetzen).length?"Keine Personen gefunden.":"Die Schützenliste ist noch leer."}</p>`})()}
   </div>
   <div class="card"><div class="flex"><h3 class="sp" style="margin:0">Gemeldet (${tn.length})</h3></div><div style="height:8px"></div>
-  ${tn.length?`<div class="tw"><table class="tngem"><thead><tr><th>Name</th><th>Verein</th><th>Jg.</th><th>Klasse</th><th>Startet in Klasse</th><th>Gast</th><th>Zahlungsstatus</th><th class="tnmeld">Gemeldet</th><th></th></tr></thead><tbody>
-  ${tn.map(({t,s})=>`<tr><td><b>${esc(sName(s))}</b></td><td>${esc(s.verein||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
+  ${tn.length?`<div class="tw tn-gemeldet-liste"><table class="tngem tn-listentabelle"><thead><tr><th class="tn-spalte-name">Name</th><th class="tn-spalte-verein">Verein</th><th class="tn-spalte-jg" aria-label="Jahrgang">JG</th><th class="tn-spalte-klasse">Klasse</th><th class="tn-spalte-startklasse">Startet in Klasse</th><th class="tn-gast">Gast</th><th>Zahlungsstatus</th><th class="tnmeld">Gemeldet</th><th class="tn-entfernen"></th></tr></thead><tbody>
+  ${tn.map(({t,s})=>`<tr><td class="tn-spalte-name"><b>${esc(sName(s))}</b></td><td class="tn-spalte-verein">${esc(s.verein||"")}</td><td class="tn-spalte-jg">${esc(s.geburtsjahr||"")}</td>
   <td><span class="pill">${KLASSEN[klasseVon(b,s.id)]}</span></td>
-  <td><select data-klasse="${esc(s.id)}" style="min-width:120px"><option value="">automatisch</option>${KLASSEN_ORD.filter(k=>k!=="G").map(k=>`<option value="${k}" ${t.klasse===k?"selected":""}>${KLASSEN[k]}</option>`).join("")}</select></td>
-  <td><label style="display:inline-flex;padding:8px;margin:-8px;cursor:pointer"><input type="checkbox" data-gast="${esc(s.id)}" ${t.gast?"checked":""} style="width:24px;height:24px;margin:0;accent-color:var(--acc)"></label></td>
+  <td><select data-klasse="${esc(s.id)}" aria-label="Startklasse für ${esc(sName(s))}"><option value="">automatisch</option>${KLASSEN_ORD.filter(k=>k!=="G").map(k=>`<option value="${k}" ${t.klasse===k?"selected":""}>${KLASSEN[k]}</option>`).join("")}</select></td>
+  <td class="tn-gast"><label><input type="checkbox" data-gast="${esc(s.id)}" aria-label="${esc(sName(s))} als Gast" ${t.gast?"checked":""}></label></td>
   <td><span class="small zahl-status">${esc(zahlungsText(zahlungen,t))}</span></td>
   <td class="small tnmeld">${fmtD(t.gemeldet)}</td>
-  <td><button class="b d sm" data-deltn="${esc(s.id)}">Entfernen</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Noch niemand gemeldet.</p>`}
+  <td class="tn-entfernen"><button type="button" class="b d sm" data-deltn="${esc(s.id)}" aria-label="${esc(sName(s))} entfernen">Entfernen</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Noch niemand gemeldet.</p>`}
   <p class="small muted">„Startet in Klasse“: z. B. Senioren 2 auf eigenen Wunsch in Senioren 1 (FFWGK 2.1.7). Gäste werden in einer eigenen Klasse geführt (2.1.6).</p></div>`;
 }
 
@@ -3544,7 +3810,10 @@ function rangeOfficerOffen(){
   return UI.view==="bewerbe"&&UI.tab==="rangeofficer"&&!!S.bewerbe[UI.bewerbId];
 }
 function rangeOfficerAbgleich(){
-  if(rangeOfficerOffen()&&document.visibilityState==="visible"&&navigator.onLine!==false&&TEAM.data?.session)TEAM.kick(0);
+  if(!rangeOfficerOffen()||document.visibilityState!=="visible"||navigator.onLine===false||!TEAM.data?.session)return;
+  const bid=UI.bewerbId,alteMarkierungen=alteRangeOfficerMarkierungen(bid);
+  if(alteMarkierungen.size)return alteRangeOfficerMarkierungenUebernehmen(bid,alteMarkierungen);
+  TEAM.kick(0);
 }
 function bind(){
   document.querySelectorAll("[data-addx]").forEach(bt=>{bt.addEventListener("mousedown",e=>e.preventDefault());bt.addEventListener("click",()=>{
@@ -3566,6 +3835,11 @@ function bind(){
   onAll("[data-filter]","click",e=>{UI.filter=e.dataset.filter;render()});
   onAll("[data-antritt-konflikt]","click",e=>teamShowConflicts("antritt~"+e.dataset.antrittKonflikt));
   if(b){
+    onAll("[data-ro-abhaken]","change",e=>{
+      const aktuell=S.bewerbe[b.id];
+      delete e.dataset.dirty;
+      if(aktuell)put("bewerbe",{...aktuell,rangeOfficerAbgehakt:{...aktuell.rangeOfficerAbgehakt,[e.dataset.roAbhaken]:e.checked}});
+    });
     onAll("[data-urkunde]","click",button=>{
       const {urkunde,rang,wertung,kaliber:kal}=button.dataset,s=S.schuetzen[urkunde];
       if(!s)return;
@@ -3590,6 +3864,11 @@ function bind(){
     on("xlsxAntritte","click",()=>{try{anbieten(dateiname(b)+"_Durchgaenge.xlsx",excelDurchgaenge(b),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
     // Teilnehmer
     on("tnSuche","input",e=>{UI.suche=e.target.value;render()});
+    onAll("[data-tn-sort]","click",e=>{
+      const k=e.dataset.tnSort,sortierung=UI.tnAuswahlSort||tnAuswahlSortStandard;
+      UI.tnAuswahlSort={k,d:sortierung.k===k?-sortierung.d:1};
+      render(true);
+    });
     onAll("[data-addtn]","click",(e,ev)=>{ev&&ev.stopPropagation();const s=S.schuetzen[e.dataset.addtn];melde(b,e.dataset.addtn);UI.tnMark&&UI.tnMark.delete(e.dataset.addtn);toast((s?sName(s):"")+" gemeldet.")});
     onAll("[data-marktn]","click",e=>{const id=e.dataset.marktn,mk=UI.tnMark||(UI.tnMark=new Set());mk.has(id)?mk.delete(id):mk.add(id);render(true)});
     on("tnMarkAlle","click",()=>{const vis=[...document.querySelectorAll("[data-marktn]")].map(x=>x.dataset.marktn),mk=UI.tnMark||(UI.tnMark=new Set());
@@ -4217,7 +4496,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v100";
+const APP_VERSION="team-v115";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

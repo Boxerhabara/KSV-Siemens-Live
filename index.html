@@ -248,7 +248,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v89"></script>
+<script src="ksv-sync.js?v=team-v90"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1093,12 +1093,12 @@ function vBewerbe(){
     const n=(b.teilnehmer||[]).length;
     const dgs=durchgangAnzahl(b);
     const antritte=antrittListe(b).length;
-    const einnahmen=einnahmenEuro(b,antritte);
+    const einnahmen=zahlEuro(zahlungsDaten(b).eingenommenCent);
     return `<button type="button" class="bw" data-open="${esc(b.id)}"><span class="bw-titel">${esc(b.name)}</span>
     <span class="small muted">${esc(PROGRAMME[b.programm]?.name||"Freies Programm")}</span>
     <span class="small" style="display:block;margin-top:6px">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}</span>
     <span class="flex" style="margin-top:8px"><span class="pill">${n} Teilnehmer</span><span class="pill">${dgs} ${dgs===1?"Durchgang":"Durchgänge"}</span>
-    <span class="pill">${antritte} ${antritte===1?"Antritt":"Antritte"}</span><span class="pill"${einnahmen===null?' title="Startgeld in den Bewerbseinstellungen festlegen"':""}>Einnahmen ${einnahmen??"–"}</span>
+    <span class="pill">${antritte} ${antritte===1?"Antritt":"Antritte"}</span><span class="pill">Einnahmen ${einnahmen}</span>
     ${b.umlauf?'<span class="pill">Umlaufbewerb</span>':""}${b.status==="abgeschlossen"?'<span class="pill w">abgeschlossen</span>':""}</span></button>`};
   return `<div class="flex"><h2 class="sp">Bewerbe</h2><button class="b" id="neuBewerb">+ Neuer Bewerb</button></div>
   ${list.length?"":`<div class="card info">Noch keine Bewerbe angelegt. Lege mit „+ Neuer Bewerb“ den ersten an – z. B. einen Umlaufbewerb über mehrere Monate.</div>`}
@@ -1428,10 +1428,6 @@ const euroFormat=new Intl.NumberFormat("de-AT",{style:"currency",currency:"EUR"}
 function startgeldCent(b){
   const wert=b?.startgeldCent;
   return Number.isSafeInteger(wert)&&wert>=0?wert:null;
-}
-function einnahmenEuro(b,antritte){
-  const startgeld=startgeldCent(b);
-  return startgeld===null?null:euroFormat.format(antritte*startgeld/100);
 }
 function startgeldLesen(eingabe){
   const teile=eingabe.match(/^(\d+)(?:[,.](\d{1,2}))?$/);
@@ -3947,7 +3943,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v89";
+const APP_VERSION="team-v90";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

@@ -15,6 +15,35 @@ globalThis.KSVTeam = (() => {
     return fields.length === Object.keys(b).length && fields.every(k => Object.hasOwn(b, k) && equal(a[k], b[k]));
   };
   const get = (object, key) => object && Object.hasOwn(object, key) ? object[key] : undefined;
+  const zahlungsKennung = (antritt, sid) => antritt + "~" + sid;
+  function zahlungsEintraege(zahlungen, personId = id => id) {
+    if (zahlungen === undefined) return [];
+    if (!isObject(zahlungen)) throw new Error("Ungültige Zahlungen im Backup.");
+    const eintraege = new Map();
+    for (const [key, wert] of Object.entries(zahlungen)) {
+      if (!isObject(wert) || typeof wert.antritt !== "string" || !/^(?:plan|ergebnis)-[\w~-]+$/.test(wert.antritt) ||
+          typeof wert.sid !== "string" || !/^[\w~-]+$/.test(wert.sid) || key !== zahlungsKennung(wert.antritt, wert.sid) ||
+          !Number.isSafeInteger(wert.cent) || wert.cent < 0 ||
+          (Object.hasOwn(wert, "lucky") && (typeof wert.lucky !== "boolean" || (wert.lucky && wert.cent !== 0))) ||
+          ["name", "datum", "zeit", "stand"].some(feld => typeof wert[feld] !== "string")) {
+        throw new Error("Ungültige Zahlung im Backup.");
+      }
+      const sid = personId(wert.sid) || wert.sid;
+      const zugeordnet = zahlungsKennung(wert.antritt, sid);
+      if (eintraege.has(zugeordnet)) throw new Error("Das Backup enthält doppelte Zahlungen für einen Antritt.");
+      eintraege.set(zugeordnet, { ...wert, sid });
+    }
+    return [...eintraege];
+  }
+  function zahlungenNachAbmeldung(vorher, nachher) {
+    if (!vorher?.teilnehmer?.length || !nachher?.zahlungen) return nachher;
+    const angemeldet = new Set((nachher.teilnehmer || []).map(t => t.sid));
+    const abgemeldet = new Set(vorher.teilnehmer.map(t => t.sid).filter(sid => !angemeldet.has(sid)));
+    if (!abgemeldet.size) return nachher;
+    const zahlungen = Object.entries(nachher.zahlungen);
+    const verbleibend = zahlungen.filter(([, zahlung]) => !abgemeldet.has(zahlung?.sid));
+    return verbleibend.length === zahlungen.length ? nachher : { ...nachher, zahlungen: Object.fromEntries(verbleibend) };
+  }
   const empty = () => Object.fromEntries(dataCollections.map(key => [key, {}]));
   const boxed = value => value === undefined ? { vorhanden: false } : { vorhanden: true, wert: value };
   const unbox = value => value.vorhanden ? value.wert : undefined;
@@ -143,6 +172,7 @@ globalThis.KSVTeam = (() => {
   function merge(base, local, remote, joining = false) {
     const output = empty();
     const newConflicts = {};
+    const entfernteZahlungen = new Map();
     function conflict(collection, record, path, a, b) {
       const id = newId();
       newConflicts[id] = { id, collection, record, path, lokal: boxed(a), gemeinsam: boxed(b) };
@@ -161,7 +191,8 @@ globalThis.KSVTeam = (() => {
             .filter(value => value !== undefined);
         }
       }
-      if ((old === undefined || isObject(old)) && isObject(a) && isObject(b)) {
+      const zahlungsartKonflikt = path.length === 2 && path[0] === "zahlungen" && ((a?.lucky === true) !== (b?.lucky === true));
+      if (!zahlungsartKonflikt && (old === undefined || isObject(old)) && isObject(a) && isObject(b)) {
         return Object.fromEntries(keys(b, a).map(key => {
           const value = key === "geaendert" && path.length === 0
             ? [a[key], b[key]].filter(Boolean).sort().at(-1)
@@ -209,6 +240,13 @@ globalThis.KSVTeam = (() => {
             }
           }
         }
+        if (collection === "bewerbe") {
+          const bereinigt = zahlungenNachAbmeldung(old, value);
+          if (bereinigt !== value) {
+            entfernteZahlungen.set(id, new Set(Object.keys(value.zahlungen).filter(key => !get(bereinigt.zahlungen, key))));
+            value = bereinigt;
+          }
+        }
         if (value !== undefined) Object.defineProperty(output[collection], id, { value, enumerable: true, configurable: true, writable: true });
       }
     }
@@ -248,6 +286,11 @@ globalThis.KSVTeam = (() => {
       }
     }
     Object.assign(output.konflikte, newConflicts);
+    for (const [id, item] of Object.entries(output.konflikte)) {
+      if (item.collection === "bewerbe" && item.path[0] === "zahlungen" && entfernteZahlungen.get(item.record)?.has(item.path[1])) {
+        delete output.konflikte[id];
+      }
+    }
     paralleleAntrittsentscheidungenAbgleichen(base, local, remote, output);
     return antrittLimitsPruefen(output, remote);
   }
@@ -290,7 +333,16 @@ globalThis.KSVTeam = (() => {
         throw new Error("Der Eintrag hat Ergebnisse. Entferne oder korrigiere zuerst deren Zuordnung.");
       }
     }
-    const next = replaceAt(source, item.path, replacement);
+    let next = replaceAt(source, item.path, replacement);
+    if (item.collection === "bewerbe") {
+      if (item.path[0] === "zahlungen" && item.path[1]) {
+        const key = item.path[1], zahlung = get(next?.zahlungen, key);
+        if (zahlung && !get(stored?.zahlungen, key) && !stored?.teilnehmer?.some(t => t.sid === zahlung.sid)) {
+          throw new Error("Die Person ist nicht mehr für den Bewerb gemeldet.");
+        }
+      }
+      next = zahlungenNachAbmeldung(stored, next);
+    }
     if (item.collection === "bewerbe" && stored && next && !programmGleich(stored, next) &&
         Object.values(state.ergebnisse).some(r => r.bewerbId === item.record)) {
       throw new Error("Das Serienprogramm kann bei vorhandenen Ergebnissen nicht überschrieben werden.");
@@ -415,8 +467,16 @@ globalThis.KSVTeam = (() => {
         throw new Error("Ungültige Bewerbsdaten in der Backup-Datei.");
       }
       const current = get(state.bewerbe, id);
-      const { teilnehmer, ...fields } = item;
+      const { teilnehmer, zahlungen, ...fields } = item;
       let next = { ...current, ...fields, id };
+      const zahlungsWahlen = new Map(Object.entries(current?.zahlungen || {}).map(([key, wert]) => [key, () => wert]));
+      for (const [key, wert] of zahlungsEintraege(zahlungen, findPerson)) {
+        const bisher = get(current?.zahlungen, key);
+        const details = [wert.datum, wert.zeit, wert.stand ? "Stand " + wert.stand : ""].filter(Boolean).join(" ");
+        const titel = ["Zahlung", wert.name || personTitle(wert.sid), details, item.name].filter(Boolean).join(" · ");
+        if (!bisher) additions.zahlungen = (additions.zahlungen || 0) + 1;
+        zahlungsWahlen.set(key, bisher ? choose(titel, bisher, wert) : () => wert);
+      }
       const currentParticipants = new Map((current?.teilnehmer || []).map(entry => [entry.sid, entry]));
       const participantChoices = new Map([...currentParticipants].map(([sid, entry]) => [sid, () => entry]));
       const seenParticipants = new Set();
@@ -453,7 +513,10 @@ globalThis.KSVTeam = (() => {
         next = mitProgramm(next, current);
       }
       const select = current ? choose("Bewerb · " + item.name, current, { ...next, erstellt: current.erstellt ?? item.erstellt }) : () => next;
-      queue("bewerbe", current, choices => ({ ...select(choices), teilnehmer: [...participantChoices.values()].map(resolve => resolve(choices)) }));
+      queue("bewerbe", current, choices => ({
+        ...select(choices), teilnehmer: [...participantChoices.values()].map(resolve => resolve(choices)),
+        ...(zahlungsWahlen.size ? { zahlungen: Object.fromEntries([...zahlungsWahlen].map(([key, resolve]) => [key, resolve(choices)])) } : {})
+      }));
     }
 
     for (const item of rows.ergebnisse) {
@@ -883,5 +946,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v75", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittLimit, antrittEntscheiden };
+  return { version: "team-v89", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittLimit, antrittEntscheiden, zahlungsEintraege };
 })();

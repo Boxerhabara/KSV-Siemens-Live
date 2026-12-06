@@ -120,11 +120,33 @@ begin
          (item.payload ? 'plan' and jsonb_typeof(item.payload -> 'plan') is distinct from 'array') then
         raise invalid_parameter_value using message = 'Ungültige Aufstellung oder Teilnehmerliste';
       end if;
+      if item.payload ? 'zahlungen' then
+        if jsonb_typeof(item.payload -> 'zahlungen') is distinct from 'object' then
+          raise invalid_parameter_value using message = 'Ungültige Zahlungsliste';
+        end if;
+        if exists (
+          select 1 from jsonb_each(item.payload -> 'zahlungen') as z(id, data)
+          where jsonb_typeof(z.data) is distinct from 'object'
+            or coalesce(z.data ->> 'antritt','') !~ '^(plan|ergebnis)-[A-Za-z0-9_~-]+$'
+            or coalesce(z.data ->> 'sid','') !~ '^[A-Za-z0-9_~-]+$'
+            or z.id is distinct from concat(z.data ->> 'antritt','~',z.data ->> 'sid')
+            or jsonb_typeof(z.data -> 'cent') is distinct from 'number'
+            or not case when z.data ->> 'cent' ~ '^[0-9]{1,16}$'
+                        then (z.data ->> 'cent')::numeric <= 9007199254740991 else false end
+            or exists (select 1 from unnest(array['antritt','sid','name','datum','zeit','stand']) as f(name)
+                       where jsonb_typeof(z.data -> f.name) is distinct from 'string')
+        ) then
+          raise invalid_parameter_value using message = 'Ungültige Zahlung für einen Antritt';
+        end if;
+      end if;
       for value in select jsonb_array_elements(coalesce(item.payload -> 'teilnehmer','[]'::jsonb))
       loop
         if jsonb_typeof(value -> 'sid') is distinct from 'string' or
            not (next_state -> 'schuetzen' ? (value ->> 'sid')) then
           raise invalid_parameter_value using message = 'Ungültige Teilnehmerzuordnung';
+        end if;
+        if value ? 'bezahltGeprueft' and jsonb_typeof(value -> 'bezahltGeprueft') is distinct from 'boolean' then
+          raise invalid_parameter_value using message = 'Ungültiger Prüfstatus für ein altes Bezahlt-Häkchen';
         end if;
       end loop;
       for value in select jsonb_array_elements(coalesce(item.payload -> 'plan','[]'::jsonb))

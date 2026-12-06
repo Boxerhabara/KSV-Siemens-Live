@@ -946,5 +946,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v90", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittLimit, antrittEntscheiden, zahlungsEintraege };
+  return { version: "team-v92", collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittLimit, antrittEntscheiden, zahlungsEintraege };
 })();

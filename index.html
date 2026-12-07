@@ -329,22 +329,50 @@ body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mit
 .plantag-titel{margin:18px 0 0;padding:5px 8px;border-left:4px solid var(--plantag-farbe);font-size:15px}
 .plan-eingeteilt{font-size:clamp(18px,2.2vw,22px)}
 .planaufstellung{padding:10px 12px}
-.planaufstellung-kopf,.planslot-kopf,.planslot-zeit,.planslot-aktionen,.planstand-hinzu{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
+.planaufstellung-kopf,.planstand-hinzu{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
 .planaufstellung-kopf h3{margin:0}
 .planaufstellung .plantag-titel{margin-top:10px;padding:3px 7px}
 .plan-hinweis{margin:4px 0}
 .planslot{border:1px solid var(--line);border-radius:10px;padding:5px 8px 5px 10px;margin-top:7px;background:var(--plantag-bg,transparent);box-shadow:inset 4px 0 var(--plantag-farbe,transparent)}
 .planslot.planlauf{border-color:var(--acc);background:var(--plantag-bg,var(--accsoft))}
-.planslot-belegung{flex:1 1 124px}
+.planslot-kopf{display:grid;grid-template-columns:max-content minmax(0,1fr) 20rem;grid-template-areas:"zeit belegung aktionen";align-items:start;gap:4px 8px}
+.planslot-zeit{grid-area:zeit;display:grid;grid-template-columns:6rem 8rem 36px 5.25rem 42px;align-items:center;gap:4px 6px}
+.planslot-zeit :is(.plandat,.planzeit,.pickbtn){width:100%;min-width:0}
+.planslot-belegung{grid-area:belegung;padding-top:5px;line-height:1.35;overflow-wrap:anywhere}
+.planslot-aktionen{grid-area:aktionen;display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:start;gap:6px}
+.planslot-aktionen :is([data-planstart],[data-planoeffnen]){white-space:normal}
 .planslot-nr{font-size:13px;font-weight:650;white-space:nowrap}
 .planaufstellung button.b{padding:4px 9px;min-height:30px;font-size:14px}
-.planaufstellung input:not([type=checkbox]),.plantab select{padding:4px 6px}
-.planslot-zeit .plandat{width:8em}
-.planslot-zeit .planzeit{width:5.25em}
+.planaufstellung input:not([type=checkbox]){padding:4px 6px}
 .planaufstellung .pickbtn{min-width:34px;min-height:30px;padding:0 6px;font-size:14px}
+@media (max-width:940px){
+  .planslot-kopf{grid-template-columns:minmax(0,1fr) min(20rem,60%);grid-template-areas:"zeit zeit" "belegung aktionen"}
+}
+@media (max-width:560px){
+  .planslot-kopf{grid-template-columns:minmax(0,1fr);grid-template-areas:"zeit" "belegung" "aktionen"}
+  .planslot-zeit{grid-template-columns:minmax(0,8rem) 36px minmax(0,5.25rem) 42px}
+  .planslot-nr{grid-column:1/-1}
+  .planslot-belegung{padding-top:0}
+}
+@media (max-width:380px){
+  .planslot-zeit{grid-template-columns:minmax(0,8rem) 36px}
+}
 .plantab-wrap{margin-top:4px}
+.plantab{table-layout:fixed;min-width:max(740px,calc((var(--plan-schuetze-breite,0px) + 448px) / .84))}
+.plantab .plan-spalte-stand{width:48px}
+.plantab .plan-spalte-schuetze{width:var(--plan-schuetze-breite,23%)}
+.plantab .plan-spalte-verein{width:16%}
+.plantab .plan-spalte-zahlung{width:120px}
+.plantab .plan-spalte-kaliber{width:120px}
+.plantab .plan-spalte-aktion{width:50px}
 .plantab td,.plantab th{padding:2px 4px}
-.plantab select{width:100%;min-width:150px;max-width:420px}
+.plantab td{overflow-wrap:anywhere}
+.plan-schuetze-feld{position:relative;display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:6px;min-height:30px;margin:0;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.plan-schuetze-feld::after{content:"▾";color:var(--muted)}
+.plan-schuetze-feld:focus-within{outline:2px solid var(--acc);outline-offset:-1px}
+.plan-schuetze-feld:has(select:disabled){background:var(--bg)}
+.plan-schuetze-feld select:disabled{cursor:default}
+.plan-schuetze-text{white-space:normal;overflow-wrap:anywhere}
 .plantab .kalbox{padding:2px 3px;font-size:13px}
 .plantab .zahl-sprung{min-height:28px}
 .planaufstellung .planstand-loeschen{min-width:28px;padding:1px 5px}
@@ -353,8 +381,8 @@ body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mit
 @media(pointer:coarse){
   .planaufstellung button.b,.planaufstellung .pickbtn,.plantab .zahl-sprung,.plantab .kalbox{min-height:40px}
   .planaufstellung .planstand-loeschen{min-width:40px}
+  .plan-schuetze-feld{min-height:40px;font-size:16px}
 }
-.plantab .planverein{min-width:100px;overflow-wrap:anywhere}
 .plantab .planzahlung{white-space:nowrap}
 .planzahlung .pill{font-weight:650}
 .planzahlung .plan-bezahlt{background:#d6f1dc;color:#18542c}
@@ -367,7 +395,7 @@ body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mit
   .planzahlung .plan-teilbezahlt{background:#493713;color:#ffe49a}
   .planzahlung .plan-offen{background:#4a2026;color:#ffbec5}
 }
-.plannotiz{width:100%;min-width:110px;font-size:15px}
+.plannotiz{width:100%;font-size:15px}
 .subtabs,.ueberblick-kennzahlen{position:sticky;top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px));z-index:3;padding:6px 0;background:var(--bg)}
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;padding:4px 0}
 .subtab{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:5px 12px;min-height:38px;border:2px solid var(--acc);border-radius:999px;background:none;color:var(--acc);cursor:pointer}.subtab .tabico{margin:0}.subtab.on{background:var(--acc);color:#fff}
@@ -480,7 +508,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v115"></script>
+<script src="ksv-sync.js?v=team-v118"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -2144,7 +2172,6 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
   const tagesfarben=new Map();
   const eingeteilt=new Set();plan.forEach(p=>(p.staende||[]).forEach(s=>s.sid&&eingeteilt.add(s.sid)));
   const offen=tn.filter(x=>!eingeteilt.has(x.s.id));
-  const wo=sid=>plan.filter(p=>(p.staende||[]).some(s=>s.sid===sid)).map(p=>`${p.datum?fmtD(p.datum).slice(0,6):""} ${p.zeit||""}`.trim());
   return `<div class="card planaufstellung"><div class="planaufstellung-kopf"><h3 class="sp">Aufstellung</h3>
     ${plan.length?`<button class="b" id="planXlsx">${ICO.tabelle}Excel Export</button>`:""}<button class="b" id="planNeu">+ Startzeit hinzufügen</button></div>
     <p class="small muted plan-hinweis">Plane, wer wann auf welchem Stand schießt. Mit „▶ Durchgang starten“ wird daraus direkt ein Durchgang in der Trefferaufnahme – mit allen Namen schon eingetragen.</p>
@@ -2170,7 +2197,10 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
       </div>
     </div>
     ${planAusserhalb(b,p.datum)?`<div class="small" style="color:#c25e00;margin-top:6px">⚠ Datum liegt außerhalb des Bewerbszeitraums (${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"})</div>`:""}
-    <div class="tw plantab-wrap"><table class="plantab"><thead><tr><th style="width:44px">Stand</th><th>Schütze</th><th scope="col" class="planverein">Verein</th><th scope="col">Zahlungsstatus</th><th style="width:1%">Kaliber</th><th>Notiz</th><th style="width:36px"></th></tr></thead><tbody>
+    <div class="tw plantab-wrap"><table class="plantab">
+    <colgroup><col class="plan-spalte-stand"><col class="plan-spalte-schuetze"><col class="plan-spalte-verein">
+    <col class="plan-spalte-zahlung"><col class="plan-spalte-kaliber"><col><col class="plan-spalte-aktion"></colgroup>
+    <thead><tr><th>Stand</th><th>Schütze</th><th scope="col" class="planverein">Verein</th><th scope="col">Zahlungsstatus</th><th>Kaliber</th><th>Notiz</th><th></th></tr></thead><tbody>
     ${(p.staende||[]).map((s,si)=>{
       const zahlung=zahlungen.zeilen.get(zahlungsKennung(planZahlungsAntritt(p.id,standKennung(s.stand)),s.sid));
       const zahltext=zahlungsAntrittText(zahlung,zahlungen.startgeld);
@@ -2179,9 +2209,20 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
       const zahlstatus=zahltext==="Offen"?`<button type="button" class="${statusKlasse} zahl-sprung" data-zahlung-oeffnen="${esc(zahlung.key)}"
         aria-label="Offen · Zahlung öffnen · ${esc([sName(S.schuetzen[s.sid]),fmtD(p.datum),p.zeit,"Stand "+s.stand].filter(Boolean).join(" · "))}">Offen</button>`:
         `<span class="${statusKlasse}">${zahltext}</span>`;
-      return `<tr><td><b>${esc(s.stand)}</b></td><td><select data-planwahl="${esc(p.id)}|${si}" ${gestartet?"disabled":""}>
-      <option value="">— frei —</option>${tn.map(x=>{const hier=(p.staende||[]).some((z,zi)=>zi!==si&&z.sid===x.s.id);const sonst=wo(x.s.id).filter((_,i)=>true);const other=plan.filter(q=>q.id!==p.id&&(q.staende||[]).some(z=>z.sid===x.s.id)).map(q=>q.zeit||"").filter(Boolean);
-        return `<option value="${esc(x.s.id)}" ${s.sid===x.s.id?"selected":""} ${hier?"disabled":""}>${hier?"🔴 ":eingeteilt.has(x.s.id)&&s.sid!==x.s.id?"🟡 ":"🟢 "}${esc(sName(x.s))}${hier?" – schon in dieser Startzeit":other.length?` (auch ${esc(other.join(", "))})`:""}</option>`}).join("")}</select></td>
+      const auswahl=tn.map(({s:person})=>{
+        const id=person.id,schonEingeteilt=(p.staende||[]).some((z,zi)=>zi!==si&&z.sid===id);
+        const andereZeiten=plan.filter(q=>q.id!==p.id&&(q.staende||[]).some(z=>z.sid===id)).map(q=>q.zeit||"").filter(Boolean);
+        const status=schonEingeteilt?"🔴 ":eingeteilt.has(id)&&s.sid!==id?"🟡 ":"🟢 ";
+        const name=status+sName(person);
+        const mitZeiten=zeiten=>name+(schonEingeteilt?" – schon in dieser Startzeit":zeiten.length?` (auch ${zeiten.join(", ")})`:"");
+        return {id,schonEingeteilt,text:mitZeiten(andereZeiten),messText:mitZeiten(andereZeiten.slice(0,2))};
+      });
+      const gewaehlt=auswahl.find(option=>option.id===s.sid);
+      const gewaehlterText=gewaehlt?.text??"— frei —";
+      return `<tr><td><b>${esc(s.stand)}</b></td><td><label class="plan-schuetze-feld">
+      <span class="plan-schuetze-text" data-plan-schuetze-masstext="${esc(gewaehlt?.messText??gewaehlterText)}" aria-hidden="true">${esc(gewaehlterText)}</span>
+      <select class="pickover" data-planwahl="${esc(p.id)}|${si}" aria-label="Schütze für Stand ${esc(s.stand)}" ${gestartet?"disabled":""}>
+      <option value="">— frei —</option>${auswahl.map(option=>`<option value="${esc(option.id)}" ${s.sid===option.id?"selected":""} ${option.schonEingeteilt?"disabled":""}>${esc(option.text)}</option>`).join("")}</select></label></td>
       <td class="planverein">${esc(S.schuetzen[s.sid]?.verein||"–")}</td>
       <td class="planzahlung">${zahlstatus}</td>
       <td style="white-space:nowrap"><div style="display:flex;gap:3px">${kaliberErlaubt(b).map(k=>{const an=(s.kal||(kaliberErlaubt(b).length===1?kaliberErlaubt(b)[0]:""))===k;return `<label class="kalbox ${an?"on":""}"><input type="checkbox" data-plankal="${esc(p.id)}|${si}|${k}" ${an?"checked":""} ${gestartet?"disabled":""}> ${k}</label>`}).join("")}</div></td>
@@ -2244,6 +2285,17 @@ function planExcel(b){
   return xlsxDatei([blatt]);
 }
 function bindZeitplan(b){
+  const aufstellung=$(".planaufstellung"),schuetzenFelder=aufstellung?.querySelectorAll("[data-plan-schuetze-masstext]");
+  if(schuetzenFelder?.length){
+    const messung=document.createElement("canvas").getContext("2d");
+    if(messung){
+      const stil=getComputedStyle(schuetzenFelder[0]);
+      messung.font=`${stil.fontWeight} ${stil.fontSize} ${stil.fontFamily}`;
+      const textbreite=Array.from(schuetzenFelder).reduce((max,feld)=>Math.max(max,messung.measureText(feld.dataset.planSchuetzeMasstext).width),0);
+      // Die Spalte enthält auch Zellabstände, Feldrahmen und den Auswahlpfeil.
+      aufstellung.style.setProperty("--plan-schuetze-breite",`${Math.min(420,Math.max(170,Math.ceil(textbreite)+42))}px`);
+    }
+  }
   on("planNeu","click",()=>{const pl=planListe(S.bewerbe[b.id]),last=pl[pl.length-1];
     let datum=last?.datum||(b.start&&today()<b.start?b.start:today());if(b.ende&&datum>b.ende)datum=b.ende;
     let zeit="18:00";if(last?.zeit){const [h,m]=last.zeit.split(":").map(Number);const t2=Math.max(9*60,Math.min(19*60,h*60+m+30));zeit=`${String(Math.floor(t2/60)).padStart(2,"0")}:${String(t2%60).padStart(2,"0")}`} // nur 09:00–19:00
@@ -4496,7 +4548,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v115";
+const APP_VERSION="team-v118";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

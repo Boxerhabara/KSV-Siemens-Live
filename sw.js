@@ -1,9 +1,10 @@
 // Jede Offline-Version wird mit allen zugehörigen Dateien gemeinsam installiert.
-const VERSION = "team-v122";
+const VERSION = "team-v146";
 const CACHE = "ksv-bewerbe-" + VERSION;
 const FILES = [
   "./", "./index.html", "./ksv-sync.js?v=" + VERSION, "./manifest.webmanifest",
-  "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"
+  "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
+  "./FFWGK/FFWGK.pdf", "./OSCHO/OSCHO.pdf"
 ].map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener("install", event => {

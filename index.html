@@ -30,13 +30,25 @@ header .brandtxt{display:flex;align-items:center;gap:12px}
 header .brand{display:flex;align-items:center;gap:10px;cursor:pointer}
 @media (max-width:560px){.logo{height:38px;width:38px}header h1{font-size:16px}}
 header nav{display:flex;gap:4px;flex-wrap:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+header .kopf-navigation{display:contents}
 header .navbtn{margin-left:auto}@media (max-width:1400px){header .brandtxt{flex-direction:column;align-items:flex-start;gap:3px}}header .badgezeile{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}header .ungesp{background:#f59e0b;color:#3b2300;border:0;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;animation:ugpuls 2.4s ease-in-out infinite}header .ungesp[hidden]{display:none}@keyframes ugpuls{50%{background:#fcd34d}}header .speichbtn+.navbtn{margin-left:6px}header .speichbtn{border-color:rgba(255,255,255,.45)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;white-space:nowrap}#speichStat{font-size:11px;opacity:.85}@media (max-width:600px){header .splbl{display:none}header .speichbtn{padding:6px 8px}}#speichStat:empty{display:none}#speichStat.warn{color:#ffd27a;opacity:1;font-weight:600}
 header nav button,header .navbtn{background:transparent;color:#fff;border:1px solid transparent;padding:10px 14px;min-height:44px;border-radius:8px;cursor:pointer;font:inherit}
 header nav button.on,header .navbtn.on{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
 @media (max-width:1000px){header h1{font-size:16px}header .brandtxt{flex-direction:column;align-items:flex-start;gap:3px}header nav>button,header .navbtn{padding:6px 10px}}
+@media (max-width:1000px){
+  header .kopf-navigation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
+  header nav{position:static;transform:none;justify-content:center}
+  header .kopf-navigation .navbtn{margin-left:0}
+}
+@media (max-width:740px){header{row-gap:4px}header .kopf-navigation{flex:1 1 100%;margin-inline-start:0}}
 .badge{font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.18)}
 main{max-width:1150px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.regelwerk-karte{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.regelwerk-karte h3{margin:0}
+.regelwerk-karte p{margin:3px 0 0}
+.regelwerk-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--acc);border-radius:8px;color:var(--ink);text-decoration:none}
+.regelwerk-link:hover{background:var(--accsoft)}
 h2{font-size:20px;margin:0 0 10px} h3{font-size:16px;margin:16px 0 8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .row>*{flex:1 1 160px}
@@ -52,8 +64,9 @@ label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
 .bewerb-neu .row>*{min-width:0;flex-basis:132px}
 .bewerb-neu .row>.bewerbsformular-breit{flex-basis:250px}
 .bewerb-neu :is(.bewerbsformular-zeile,.bewerbsformular-abschnitt){margin-top:6px}
-.bewerb-neu :is(input:not([type=file]),select){min-width:0;min-height:32px;padding:4px 8px}
+.bewerb-neu :is(input:not([type=file],[type=checkbox]),select){min-width:0;min-height:32px;padding:4px 8px}
 .bewerb-neu .bewerbsfunktion-auswahl{margin-top:3px}
+.bewerb-neu .bewerbsfunktion-export{min-height:28px;margin-top:3px}
 .bewerb-neu .b{min-height:32px;padding:5px 10px}
 .bewerb-neu .katbtn{min-width:120px;height:36px;padding:0 10px;font-size:14px}
 .bewerb-neu .spass-trefferwerte{margin-top:6px;padding:8px 10px}
@@ -72,7 +85,7 @@ label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
   .bewerb-neu .bewerbsfunktion-auswahl{margin-top:0}
 }
 @media (pointer:coarse){
-  .bewerb-neu :is(input:not([type=file]),select,.b){min-height:40px}
+  .bewerb-neu :is(input:not([type=file],[type=checkbox]),select,.b,.bewerbsfunktion-export){min-height:40px}
   .bewerb-neu .katbtn{min-height:44px}
 }
 button,input,select,textarea,a,label,summary,.chip,.click,[data-editsch]{touch-action:manipulation}
@@ -107,6 +120,17 @@ details.standmehr>summary::-webkit-details-marker{display:none}
 .dgtab button:is([data-namechg],[data-rowx],[data-dgdel]){min-height:32px;padding:2px 6px;font-size:13px}
 .dgtab button[data-rowx]{min-width:28px;font-weight:700}
 .dgtab button[data-dgdel]{min-width:30px}
+.dgtab .sonder-knopf{min-height:32px;padding:3px 7px;border-color:var(--warn);color:var(--warn)}
+.dgtab .sonder-knopf .tabico{margin-right:4px}
+.sonder-status{display:block;color:var(--warn);white-space:nowrap;margin-top:3px}
+.sonder-dialog .row{gap:8px 10px;margin-top:8px}
+.sonder-dialog [hidden]{display:none}
+.sonder-dialog .chips{margin:8px 0}
+.sonder-dialog .chip .sonder-regel{display:block;font-size:12px;font-weight:400;line-height:1.2}
+.sonder-dialog select + .sonder-regel:not([hidden]){display:block;margin-top:3px}
+.sonder-dialog details{margin-top:10px}
+.sonder-dialog li{margin-top:5px;overflow-wrap:anywhere}
+@media(pointer:coarse){.dgtab button.sonder-knopf{min-height:44px}}
 .dg-summe{white-space:nowrap}
 .dg-x{margin-inline-start:3px;color:var(--acc);font-size:11px;font-weight:650}
 .dg-x:empty{display:none}
@@ -212,6 +236,7 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .ro-abschluss{display:inline-flex;align-items:center;gap:5px;margin:0;min-height:29px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
 .ro-abschluss input{width:22px;height:22px;margin:0;padding:0}
 .ro-abgehakt-titel{font-size:18px;margin:12px 0 7px}
+.ro-abgehakt,.ro-abgehakt-titel,.ro-tag-abgehakt > .plantag-titel{filter:grayscale(1)}
 .ro-abgehakt :is(h4,.ro-uhrzeit,.ro-stand-label,.ro-nummer,.ro-name){text-decoration:line-through}
 .ro-ziel-strich{display:none}
 .ro-abgehakt .ro-ziel-strich{display:inline}
@@ -520,8 +545,17 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 .kaltag.heute{outline:2px solid #e0a800;outline-offset:-2px}
 .kaltag.gewaehlt{background:#2e7d32;border-color:#2e7d32;color:#fff;font-weight:700}
 .kallegende{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--acc)}.kallegende.drin{background:var(--accsoft)}.kallegende.heute{border:2px solid #e0a800}
-.zahlhinweis{display:flex;align-items:center;gap:10px;background:#fff4e0;border:2px solid #e8a33d;border-left-width:6px;color:#7a4a00;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:16px}
-.zahlhinweis svg{width:26px;height:26px;flex:0 0 auto;stroke:#c77a00}.zahlhinweis span{flex:1}.zahlhinweis .b{background:#e8a33d;border-color:#e8a33d;color:#fff}
+.zahlhinweis{position:relative;display:flex;align-items:center;gap:10px;background:#fff4e0;border:2px solid #e8a33d;border-left-width:6px;color:#7a4a00;border-radius:10px;padding:10px 14px;margin:14px 0 0;font-size:16px}
+.zahlhinweis svg{width:26px;height:26px;flex:0 0 auto;stroke:#c77a00}
+.zahlhinweis > span{flex:1}
+.zahlhinweis .b{position:relative;min-height:26px;padding:2px 8px;line-height:1.35;background:#e8a33d;border-color:#e8a33d;color:#4b2f09}
+.zahlhinweis .b:hover{background:#ffcb78}
+.zahlhinweis .b::before{content:"";position:absolute;inset:-9px 0}
+@media(max-width:600px){
+  .zahlhinweis .b,.zahlhinweis .b:hover{position:absolute;inset:0;border:0;border-radius:inherit;background:transparent;color:inherit}
+  .zahlhinweis .b span,.zahlhinweis .b::before{display:none}
+  .zahlhinweis .b::after{content:"";position:absolute;right:4px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+}
 .ueberblick-kennzahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
 .ueberblick-kennzahlen .card{margin:0;padding:10px 12px}
 .ueberblick-kennzahlen dt{font-size:14px}
@@ -537,12 +571,15 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <body>
 <header>
   <div class="brand" id="brand" title="Zur Bewerbsübersicht"><img class="logo" id="kopfLogo" alt="KSV Logo"><div class="brandtxt"><h1>KSV Siemens<span class="h1sep"> · </span><span class="h1b">Bewerbe</span></h1><span class="badgezeile"><span class="badge" id="mode">Lokal</span><button class="ungesp" id="ungesp" type="button" hidden title="Für den aktuellen Stand eine verschlüsselte Sicherungsdatei erstellen">⚠ Dateisicherung ausstehend</button></span></div></div>
-  <nav>
-    <button data-v="bewerbe">Bewerbe</button>
-    <button data-v="schuetzen">Schützen</button>
-  </nav>
-  <button class="navbtn speichbtn" id="speichBtn" type="button" title="Datenbank in eine Datei speichern"><span>💾<span class="splbl"> Speichern</span></span><span id="speichStat"></span></button>
-  <button class="navbtn" data-v="daten">Daten Import/Export</button>
+  <div class="kopf-navigation">
+    <nav aria-label="Hauptnavigation">
+      <button data-v="bewerbe">Bewerbe</button>
+      <button data-v="schuetzen">Schützen</button>
+      <button data-v="regelwerke">Regelwerke</button>
+    </nav>
+    <button class="navbtn speichbtn" id="speichBtn" type="button" title="Datenbank in eine Datei speichern"><span>💾<span class="splbl"> Speichern</span></span><span id="speichStat"></span></button>
+    <button class="navbtn" data-v="daten">Daten Import/Export</button>
+  </div>
 </header>
 <aside class="notice team-login-hinweis" id="teamLoginHinweis" hidden>
   <span>Auf diesem Gerät ist niemand für den Datenbankabgleich angemeldet.</span>
@@ -553,7 +590,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v122"></script>
+<script src="ksv-sync.js?v=team-v146"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -570,6 +607,8 @@ const ICO=(()=>{const w=d=>`<svg class="tabico" viewBox="0 0 24 24" fill="none" 
   ziel:w('<circle cx="12" cy="12" r="8"/><line x1="12" y1="1.5" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="22.5" y2="12"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
   schuetze:w('<circle cx="7.5" cy="6.5" r="3.5"/><path d="M2.5 21v-2.5A5.5 5.5 0 0 1 8 13"/><path d="M14 11.2h7.5v2.6h-4.3l-.8 3.2h-2.4z" fill="currentColor" stroke-width="1.2"/>'),
   liste:w('<line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>'),
+  abgeschlosseneDurchgaenge:w('<path d="M3 6l2 2 3-4M3 12l2 2 3-4M3 18l2 2 3-4M11 6h10M11 12h10M11 18h10"/>'),
+  stoerung:w('<path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v4m0 4h.01"/>'),
   uhr:w('<circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.5 2.5M10 2.5h4M12 2.5v3M19 6l1.5-1.5"/>'),
   pfeife:w('<path d="M8.5 8h13v5h-5.8l-2.2 4.1A5.6 5.6 0 1 1 8.5 8Z"/><circle cx="8.5" cy="13.6" r="2"/><path d="M18 8v2.5m-2.5-5.5V2.5m3 2 1.8-1.6"/>'),
   patrone:w('<path d="M9 10V7.5C9 5 10.3 2.5 12 2.5S15 5 15 7.5V10"/><rect x="8.5" y="10" width="7" height="9" rx=".6"/><path d="M7.5 21.5h9M8.5 19.5v2M15.5 19.5v2"/>'),
@@ -1200,7 +1239,8 @@ const antrittKaliber=globalThis.KSVTeam?.antrittKaliber??((b,kal)=>{
 });
 function wertbareErgebnisse(b,kal){
   return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&(kal===undefined||(r.kal||"")===kal)
-    &&!r.antrittStatus&&r.sid&&S.schuetzen[r.sid]&&komplett(b,r));
+    &&!r.antrittStatus&&r.sid&&S.schuetzen[r.sid]).map(r=>wertungsErgebnis(b,r))
+    .filter(r=>!r.disqualifiziert&&!r.wertungOffen&&serienVollstaendig(b,r));
 }
 function auswertung(b,kal,erg=wertbareErgebnisse(b,kal),vektoren=wertungsVektoren(b,erg)){
   const per={};
@@ -1270,7 +1310,7 @@ function kopfleistenMessen(){
 function render(keepInputs){
   document.body.classList.remove("mitpad");
   // Stand-Auswahl zurücksetzen, sobald die Übersicht „Ergebnis erfassen“ verlassen wird
-  if(!(UI.view==="bewerbe"&&UI.bewerbId&&UI.tab==="erfassung"&&!UI.dg&&!UI.editErg))UI.sw=null;
+  if(!(UI.view==="bewerbe"&&UI.bewerbId&&UI.tab==="teilnehmer"&&UI.tnSub==="erfassung"&&!UI.dg&&!UI.editErg))UI.sw=null;
   const dirty={};if(keepInputs)document.querySelectorAll("#app [data-dirty='1']").forEach(e=>{
     if(!e.id||e.tagName==="SELECT"||e.type==="file")return;
     if(e.type!=="checkbox")dirty[e.id]=e.value;
@@ -1279,12 +1319,13 @@ function render(keepInputs){
   document.querySelectorAll("header [data-v]").forEach(bt=>bt.classList.toggle("on",bt.dataset.v===UI.view));
   const a=$("#app");
   const fa=document.activeElement; const keep=fa&&fa.id?{id:fa.id,ss:fa.selectionStart,se:fa.selectionEnd}:null;
-  const ortKey=[UI.view,UI.bewerbId,UI.tab,UI.dg].join("|"),gleicherOrt=UI._ort===ortKey;UI._ort=ortKey;
+  const ortKey=[UI.view,UI.bewerbId,UI.tab,UI.tab==="teilnehmer"?UI.tnSub:"",UI.dg].join("|"),gleicherOrt=UI._ort===ortKey;UI._ort=ortKey;
   const scr={};if(gleicherOrt)document.querySelectorAll("#app [data-keepscroll]").forEach(e=>{if(e.id)scr[e.id]={top:e.scrollTop,left:e.scrollLeft}});const winY=gleicherOrt?window.scrollY:null;
   const alterBewerbskopf=$("#bewerbskopf");
   if(alterBewerbskopf)kopfleistenBeobachter?.unobserve(alterBewerbskopf);
   if(UI.view==="bewerbe")a.innerHTML=UI.bewerbId&&S.bewerbe[UI.bewerbId]?vBewerb():vBewerbe();
   else if(UI.view==="schuetzen")a.innerHTML=vSchuetzen();
+  else if(UI.view==="regelwerke")a.innerHTML=vRegelwerke();
   else a.innerHTML=vDaten();
   const bewerbskopf=$("#bewerbskopf");
   if(bewerbskopf)kopfleistenBeobachter?.observe(bewerbskopf);
@@ -1474,30 +1515,30 @@ function vBewerbe(){
 
 function vBewerb(){
   const b=S.bewerbe[UI.bewerbId];
-  const tabs=[["wertung",ICO.pokal+"Rangliste"],["erfassung",ICO.ziel+"Trefferaufnahme"],["teilnehmer",`${ICO.schuetze}Aufstellung (${(b.teilnehmer||[]).length})`],["antritte",`${ICO.liste}Überblick (${durchgangAnzahl(b,true)})`],["stoppuhr",ICO.uhr+"Stoppuhr"],["rangeofficer",ICO.pfeife+"Range Officer"],["einstellungen",ICO.zahnrad]];
-  const zahlungen=UI.tab==="rangeofficer"?null:zahlungsDaten(b);
+  const tabs=[["wertung",ICO.pokal+"Rangliste"],["teilnehmer",`${ICO.ziel}Aufstellung (${(b.teilnehmer||[]).length})`],["antritte",`${ICO.liste}Überblick (${durchgangAnzahl(b,true)})`],["stoppuhr",ICO.uhr+"Stoppuhr"],["rangeofficer",ICO.pfeife+"Range Officer"],["einstellungen",ICO.zahnrad]];
+  const zahlungen=zahlungsDaten(b);
+  const zahlungsansicht=UI.tab==="teilnehmer"&&UI.tnSub==="zahlungen";
   let body="";
   if(UI.tab==="wertung")body=vWertung(b);
-  else if(UI.tab==="erfassung")body=vErfassung(b);
   else if(UI.tab==="teilnehmer")body=vTeilnehmer(b,zahlungen);
   else if(UI.tab==="antritte")body=vAntritte(b,zahlungen);
   else if(UI.tab==="stoppuhr")body=vStoppuhr();
   else if(UI.tab==="rangeofficer")body=vRangeOfficer(b);
   else body=vBewerbForm(b);
-  return `<div class="flex"><button class="b g" id="zurueck" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Bewerbe</button></div>
-  <div class="bewerbskopf" id="bewerbskopf">
+  return `<div class="bewerbskopf" id="bewerbskopf">
     <div class="flex bewerbstitel"><h2>${esc(b.name)}</h2>
     <span class="small muted">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""} · max. ${maxGesamt(b)} Ringe · ${WERTUNG}</span></div>
     <nav class="tabs" id="bewerbsreiter" aria-label="Bewerbsbereiche">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${UI.tab===k?"on":""}"${k==="einstellungen"?' title="Einstellungen"':""}>${l}</button>`).join("")}</nav>
-  </div>${!zahlungen||UI.tab==="antritte"||UI.tab==="teilnehmer"&&UI.tnSub==="zahlungen"?"":zahlHinweis(b,zahlungen)}${body}`;
+    ${zahlHinweis(b,zahlungen,!zahlungsansicht)}
+  </div>${body}`;
 }
 
-function zahlHinweis(b,daten){
+function zahlHinweis(b,daten,mitSchaltflaeche=true){
   const offen=[...daten.zeilen.values()].filter(z=>z.offen>0).length;
   const alt=(b.teilnehmer||[]).filter(alterZahlungshinweis).length;
   if(!offen&&!alt)return "";
   const hinweis=[offen?`${offen} Antritt${offen===1?"":"e"} mit offenem Startgeld`:"",alt?`${alt} ${alt===1?"altes":"alte"} Bezahlt-Häkchen zu prüfen`:""].filter(Boolean).join(" · ");
-  return `<div class="zahlhinweis">${ICO.geld}<span>${hinweis}</span><button class="b sm" id="zahlOffen">Zahlungen anzeigen</button></div>`;
+  return `<div class="zahlhinweis">${ICO.geld}<span>${hinweis}</span>${mitSchaltflaeche?'<button type="button" class="b sm" id="zahlOffen" aria-label="Zahlungen anzeigen"><span>Zahlungen anzeigen</span></button>':""}</div>`;
 }
 function abschlussHTML(b){const zu=b.status==="abgeschlossen";
   return `<div class="card" style="margin-top:18px">${zu?'<p class="small muted" style="margin-top:0">Dieser Bewerb ist abgeschlossen. Du kannst trotzdem weiterhin alles bearbeiten.</p>':""}
@@ -1513,7 +1554,7 @@ function vWertung(b){
   const laufend=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!komplett(b,r)).length;
   const offenHinweis=(laufend?`<div class="info">${laufend} Ergebnis${laufend===1?"":"se"} noch nicht vollständig (Durchgang läuft) – zählt erst nach der letzten Serie.</div>`:"")+(offen?`<div class="notice">${offen} Ergebnis${offen===1?"":"se"} noch ohne Namen – zählt erst nach der Zuordnung. <button class="b g sm" data-tab="antritte">Jetzt zuordnen</button></div>`:"");
   const pdfButton=`<button type="button" class="b" id="pdfListe">${ICO.dokument}Ergebnisliste in PDF</button>`;
-  if(!all.length)return offenHinweis+kalChips+`<div class="right" style="margin:0 0 12px">${pdfButton}</div><div class="card info">Noch keine gewerteten Ergebnisse. Unter „Trefferaufnahme“ eintragen.</div>`+abschlussHTML(b);
+  if(!all.length)return offenHinweis+kalChips+`<div class="right" style="margin:0 0 12px">${pdfButton}</div><div class="card info">Noch keine gewerteten Ergebnisse. Starte einen Durchgang unter „Aufstellung“.</div>`+abschlussHTML(b);
   const klassen=wertungKlassen(all),klassenVorh=klassen.map(({k})=>k);
   const filters=[["gesamt","Gesamt"],["w","Damen"],["m","Herren"],...(all.some(r=>r.geschlecht==="x")?[["x","Inter"]]:[]),...klassenVorh.map(k=>["k:"+k,KLASSEN[k]]),["klassen","Alle Klassen"],["vereine","Vereinsranking"]];
   if(!filters.some(f=>f[0]===UI.filter))UI.filter="gesamt";
@@ -1559,7 +1600,206 @@ function vErfassung(b){
   if(UI.editErg&&S.ergebnisse[UI.editErg])return vKomplett(b); // nur zum Bearbeiten eines fertigen Ergebnisses
   return vDurchgang(b);
 }
-function komplett(b,r){const n=(b.serien||[]).length;return Array.isArray(r.serien)&&r.serien.length>=n&&r.serien.slice(0,n).every(v=>v!=null&&v!=="")}
+const SONDERARTEN={
+  stoerung:"Störung",reshoot:"RE-SHOOT",verhalten:"Verhalten Schütze",mehr:"Mehrschüsse",kreuz:"Kreuzschüsse",spaet:"Spätschuss",
+  abzug:"Ringabzug",korrektur:"Trefferkorrektur",dq:"Disqualifikation"
+};
+const VERHALTEN_MASSNAHMEN=[
+  {text:"Verwarnung"}, {text:"5 Ringe Abzug",abzug:5}, {text:"Disqualifikation",dq:true}
+];
+const RESHOOT_REGELN={
+  "Ausfall der Standeinrichtung":"7.4.8 a)",
+  "Fehler des Range Officers":"7.4.8 b)",
+  "Bewerbsunterbrechung":"7.4.8 c) · 7.3.11"
+};
+const RESHOOT_GRUENDE=Object.keys(RESHOOT_REGELN);
+function sonderwertungMoeglich(b,r,i){
+  return ["3030voll","3030halb","2020"].includes(b.programm)&&Number(b.serien?.[i]?.schuss)===5&&
+    Number(b.serien[i].maxRing??10)===10&&
+    r.kal==="GK"&&!!(r.sid&&S.schuetzen[r.sid]);
+}
+function sonderKoepfe(r,verhalten=false){
+  const protokoll=Object.values(r.wertungsprotokoll||{}).filter(e=>(e.art==="verhalten")===verhalten);
+  const ersetzt=new Set(protokoll.flatMap(e=>e.ersetzt||[])),koepfe=new Map();
+  for(const eintrag of protokoll){
+    if(ersetzt.has(eintrag.id))continue;
+    if(!koepfe.has(eintrag.serie))koepfe.set(eintrag.serie,[]);
+    koepfe.get(eintrag.serie).push(eintrag);
+  }
+  return koepfe;
+}
+function verhaltensNachweise(b,r){
+  if(!r.sid)return [];
+  const bestaetigt=e=>e?.art==="verhalten"&&["1","2"].includes(String(e.verstoss))&&e.status==="bestaetigt"&&e.sid===r.sid;
+  return Object.values(S.ergebnisse).filter(x=>x.bewerbId===b.id&&x.sid===r.sid&&x.kal==="GK"&&x.wertungsprotokoll)
+    .flatMap(x=>[...sonderKoepfe(x,true)].flatMap(([serie,koepfe])=>{
+      if(koepfe.length!==1)return [];
+      const e=koepfe[0],nachweise=[e];
+      // Bei einer höheren Maßnahme in derselben Serie bleiben die verknüpften Vorstufen gültig.
+      for(const [stufe,bezug] of [[1,e.verwarnung],[2,e.ringabzug]]){
+        if(Number(e.verstoss)<=stufe)continue;
+        const archiv=bezug?.ergebnisId===x.id?x.wertungsprotokoll[bezug.eintragId]:
+          !bezug&&e.ersetzt?.length===1?x.wertungsprotokoll[e.ersetzt[0]]:null;
+        if(archiv?.serie===serie&&Number(archiv.verstoss)===stufe)nachweise.push(archiv);
+      }
+      return nachweise.filter(bestaetigt).map(n=>({ergebnisId:x.id,eintragId:n.id,zeit:n.zeit,stufe:Number(n.verstoss),verwarnung:n.verwarnung}));
+    })).sort((a,b)=>(b.zeit||"").localeCompare(a.zeit||""));
+}
+function gleicherNachweis(a,b){
+  return a?.ergebnisId===b?.ergebnisId&&a?.eintragId===b?.eintragId;
+}
+function verhaltensVorstufen(b,r,stufe,quelle){
+  if(stufe!==2&&stufe!==3)return {};
+  const nachweise=verhaltensNachweise(b,r);
+  const warnungen=nachweise.filter(n=>n.stufe===1);
+  const bevorzugteVerwarnung=warnungen.find(w=>gleicherNachweis(w,quelle?.verwarnung))||warnungen[0];
+  if(stufe===2)return {verwarnung:bevorzugteVerwarnung};
+  const warnungZuAbzug=abzug=>abzug.verwarnung?warnungen.find(w=>gleicherNachweis(w,abzug.verwarnung)):
+    warnungen.find(w=>(w.zeit||"")<=(abzug.zeit||""));
+  const ringabzuege=nachweise.filter(n=>n.stufe===2&&warnungZuAbzug(n));
+  const ringabzug=ringabzuege.find(a=>gleicherNachweis(a,quelle?.ringabzug))||ringabzuege[0];
+  return {verwarnung:ringabzug?warnungZuAbzug(ringabzug):bevorzugteVerwarnung,ringabzug};
+}
+function sonderwertungSichtbar(b,r,i){
+  return sonderwertungMoeglich(b,r,i)||[sonderKoepfe(r),sonderKoepfe(r,true)]
+    .some(koepfe=>koepfe.get(i)?.some(e=>e.status!=="zurueckgenommen"));
+}
+function stoerungsNummer(b,r,serie,vorfaelle){
+  if(!vorfaelle.length)return 0;
+  const andere=Object.values(S.ergebnisse).filter(x=>x.bewerbId===b.id&&x.sid===r.sid&&x.kal==="GK");
+  const meldungen=andere.flatMap(x=>[...sonderKoepfe(x)].flatMap(([i,entscheidungen])=>
+    x.id===r.id&&i===serie?[]:entscheidungen.flatMap(e=>
+      e.sid===r.sid&&e.art==="stoerung"&&e.status!=="zurueckgenommen"?e.vorfaelle||[]:[])));
+  const folge=[...new Map([...meldungen,...vorfaelle].map(e=>[e.id,e])).values()]
+    .sort((a,b)=>a.zeit.localeCompare(b.zeit)||a.id.localeCompare(b.id));
+  return folge.findIndex(e=>e.id===vorfaelle.at(-1).id)+1;
+}
+function sonderTreffer(text){
+  const werte=text.trim().toUpperCase().split(/[\s,;+]+/).filter(Boolean);
+  return werte.length<=20&&werte.every(x=>/^(?:[0-9]|10|X|F)$/.test(x))?werte:null;
+}
+function sonderVorschlag(e,nr){
+  if(e.art==="verhalten")return e.grund?.trim()?VERHALTEN_MASSNAHMEN[Number(e.verstoss)-1]||null:null;
+  const punkte=t=>schussPunktwert(t.toLowerCase(),10),nachTreffer=(a,b)=>punkte(a)-punkte(b)||(a==="X")-(b==="X");
+  const auffuellen=(t,n)=>[...t,...Array(Math.max(0,n-t.length)).fill("F")];
+  const A=sonderTreffer(e.treffer||""),N=sonderTreffer(e.nachserie||"");
+  const vorher=e.vorher||{},anzahl=Number(e.abgegeben);
+  let treffer,wert,xs;
+  if(e.art==="dq")return e.grund?.trim()?{dq:true}:null;
+  if(e.art!=="reshoot"&&!A||e.art==="reshoot"&&!N)return null;
+  switch(e.art){
+    case "stoerung": {
+      if(e.abgegeben===""||e.abgegeben==null||!Number.isInteger(anzahl)||anzahl<0||anzahl>4)return null;
+      if(nr>=3){
+        if(A.length>anzahl)return null;
+        treffer=auffuellen(A,5);
+      }else if(e.erfassung==="gemeinsam"){
+        if(!A.length||A.length>anzahl+5)return null;
+        treffer=auffuellen(A,anzahl+5).sort(nachTreffer).slice(0,5);
+      }else{
+        if(A.length>anzahl||!N?.length||N.length>5)return null;
+        treffer=auffuellen([...A,...N],anzahl+5).sort(nachTreffer).slice(0,5);
+      }
+      break;
+    }
+    case "reshoot":
+      if(!RESHOOT_GRUENDE.includes(e.grund)||N.length!==5)return null;
+      treffer=N;
+      break;
+    case "mehr":
+      if(A.length<6)return null;
+      treffer=A.sort(nachTreffer).slice(0,5);
+      break;
+    case "kreuz":
+      if(e.erfassung==="unklar"){
+        if(A.length<5)return null;
+        treffer=A.sort((a,b)=>nachTreffer(b,a)).slice(0,5);
+      }else{
+        if(A.length>5||!A.length)return null;
+        treffer=auffuellen(A,5);
+      }
+      break;
+    case "spaet":
+      if(!A.length||A.length>5)return null;
+      treffer=[...A.sort(nachTreffer).slice(0,-1),"F"];
+      treffer=auffuellen(treffer,5);
+      break;
+    case "abzug":
+      if(A.length===5)treffer=A;
+      else if(!A.length&&Number.isFinite(vorher.wert)){wert=vorher.wert;xs=vorher.xs||0;treffer=[]}
+      else return null;
+      break;
+    case "korrektur":
+      if(A.length!==5||!e.grund?.trim())return null;
+      treffer=A;
+      break;
+    default:return null;
+  }
+  wert??=treffer.reduce((summe,t)=>summe+punkte(t),0);
+  xs??=treffer.filter(t=>t==="X").length;
+  const abzug=Number(e.abzug||0);
+  if(!Number.isInteger(abzug)||abzug<0||abzug>wert||((abzug||e.art==="abzug")&&(!abzug||!e.grund?.trim())))return null;
+  return {wert:wert-abzug,xs,schuss:treffer.join(","),abzug};
+}
+function wertungsErgebnis(b,r){
+  if(!r.wertungsprotokoll)return r;
+  const serien=[...(r.serien||[])],xs=[...(r.xs||[])],schuss=[...(r.schuss||[])],sonderstatus={},verhalten={};
+  let disqualifiziert=false;
+  for(const [i,koepfe] of sonderKoepfe(r)){
+    if(koepfe.length===1&&koepfe[0].status==="zurueckgenommen")continue;
+    const e=koepfe[0],wertung=e.wertung;
+    if(koepfe.length>1||!sonderwertungMoeglich(b,r,i)||e.sid!==r.sid||e.status!=="bestaetigt"||!wertung||
+      (e.art==="stoerung"&&stoerungsNummer(b,r,i,e.vorfaelle||[])!==e.nr)){
+      sonderstatus[i]="offen";
+      serien[i]=null;xs[i]=0;schuss[i]="";
+    }else if(wertung.dq){
+      sonderstatus[i]="dq";disqualifiziert=true;
+    }else{
+      sonderstatus[i]="bestaetigt";
+      serien[i]=wertung.wert;xs[i]=wertung.xs;schuss[i]=wertung.schuss;
+    }
+  }
+  for(const [i,koepfe] of sonderKoepfe(r,true)){
+    const e=koepfe[0];
+    if(koepfe.length===1&&e.status==="zurueckgenommen")continue;
+    const massnahme=sonderVorschlag(e,0);
+    const vorstufen=e.verwarnung||e.ringabzug?verhaltensVorstufen(b,r,Number(e.verstoss),e):{};
+    const vorstufeFehlt=e.verwarnung&&!gleicherNachweis(e.verwarnung,vorstufen.verwarnung)||
+      e.ringabzug&&!gleicherNachweis(e.ringabzug,vorstufen.ringabzug);
+    if(koepfe.length>1||!sonderwertungMoeglich(b,r,i)||e.sid!==r.sid||e.status!=="bestaetigt"||!massnahme||vorstufeFehlt){
+      verhalten[i]={text:vorstufeFehlt?"Vorherige Maßnahme prüfen":"Verhaltensentscheidung offen",offen:true};
+      continue;
+    }
+    verhalten[i]=massnahme;
+    if(massnahme.dq)disqualifiziert=true;
+    if(massnahme.abzug&&serien[i]!=null&&serien[i]!=="")serien[i]-=massnahme.abzug;
+  }
+  return {...r,serien,xs,schuss,total:summe({serien}),sonderstatus,verhalten,disqualifiziert,
+    wertungOffen:Object.values(sonderstatus).includes("offen")||Object.values(verhalten).some(s=>s.offen)};
+}
+function serienVollstaendig(b,r){
+  const n=(b.serien||[]).length;
+  return Array.isArray(r.serien)&&r.serien.length>=n&&r.serien.slice(0,n).every(v=>v!=null&&v!=="");
+}
+function komplett(b,r){
+  const wertung=wertungsErgebnis(b,r);
+  return wertung.disqualifiziert||(!wertung.wertungOffen&&serienVollstaendig(b,wertung));
+}
+function sonderStatusText(wertung){
+  return wertung.disqualifiziert?"Disqualifiziert":wertung.wertungOffen?"Wertung offen":"";
+}
+function hatSonderwertung(r){
+  return [sonderKoepfe(r),sonderKoepfe(r,true)].some(gruppe=>
+    [...gruppe.values()].some(koepfe=>koepfe.some(e=>e.status!=="zurueckgenommen")));
+}
+function sonderNotiz(r){
+  return [...sonderKoepfe(r),...sonderKoepfe(r,true)].flatMap(([i,koepfe])=>{
+    const e=koepfe[0];
+    if(koepfe.length!==1||e.status!=="bestaetigt")return [];
+    if(e.art==="verhalten")return [`Serie ${i+1}: ${SONDERARTEN[e.art]} · ${e.wertung?.text||""}`];
+    return [`Serie ${i+1}: ${SONDERARTEN[e.art]}${e.wertung?.abzug?` (−${e.wertung.abzug})`:""}`];
+  }).join(" · ");
+}
 function summe(r){return Math.round((r.serien||[]).reduce((a,v)=>a+(v==null||v===""?0:Number(v)),0)*10)/10}
 function standFrei(r){
   return !!r.dg&&!r.sid&&!(r.serien||[]).some(v=>v!=null&&v!=="")&&
@@ -1585,7 +1825,13 @@ function durchgangAnzahl(b,nurFertig=false){
   return durchgaenge(b).filter(d=>!nurFertig||d.fertig&&d.belegte.some(r=>!r.antrittStatus)).length+
     Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!r.dg&&(!nurFertig||!r.antrittStatus&&komplett(b,r))).length;
 }
-function naechsteSerie(b,belegte){const n=(b.serien||[]).length;if(!belegte.length)return 0;for(let i=0;i<n;i++)if(belegte.some(r=>r.serien?.[i]==null||r.serien[i]===""))return i;return n-1}
+function naechsteSerie(b,belegte){
+  const n=(b.serien||[]).length;if(!belegte.length)return 0;
+  const wertungen=belegte.map(r=>wertungsErgebnis(b,r)).filter(r=>!r.disqualifiziert);
+  for(let i=0;i<n;i++)if(wertungen.some(r=>!r.sonderstatus?.[i]&&(r.serien?.[i]==null||r.serien[i]==="")))return i;
+  for(let i=0;i<n;i++)if(wertungen.some(r=>r.sonderstatus?.[i]==="offen"||r.verhalten?.[i]?.offen))return i;
+  return n-1;
+}
 function uhr(iso){try{return new Date(iso).toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
 const STANDARD_STAENDE=["16","17","18","19","20"];
 function standWahl(b){ // Auswahl der Stände für den nächsten Durchgang (je Bewerb gemerkt)
@@ -1610,9 +1856,16 @@ function vDurchgang(b){
     UI.dg=null;
     const offen=alle.filter(d=>!d.fertig).sort((x,y)=>x.nr-y.nr),fertig=alle.filter(d=>d.fertig).sort((x,y)=>x.nr-y.nr);
     const dgIds=new Set(alle.map(d=>d.id)),plOffen=planListe(b).filter(p=>!(p.dg&&dgIds.has(p.dg))).length;
-    return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">Geplante Durchgänge</h3><span class="pill">${plOffen?plOffen+" Startzeit"+(plOffen===1?"":"en")+" geplant, noch nicht gestartet":"Keine Startzeiten in der Aufstellung geplant"}</span></div>
+    return `${fertig.length?`<div class="card"><h3 style="margin-top:0">Abgeschlossene Durchgänge (${fertig.length})</h3>${fertig.map(d=>{
+      const staende=d.belegte.map(r=>{
+        const w=wertungsErgebnis(b,r);
+        return `${esc(r.stand)}: <u>${esc(sName(S.schuetzen[r.sid]))}</u> <b>${sonderStatusText(w)||num(summe(w))}</b>`;
+      }).join(" · ");
+      return `<div class="flex" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="sp small"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${staende}${d.frei?`<div class="small muted">${freieStaendeHinweis(d.frei)}</div>`:""}</div><button class="b g sm" data-dgopen="${esc(d.id)}">Öffnen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`;
+    }).join("")}</div>`:""}
+    <div class="card" hidden><div class="flex"><h3 class="sp" style="margin:0">Geplante Durchgänge</h3><span class="pill">${plOffen?plOffen+" Startzeit"+(plOffen===1?"":"en")+" geplant, noch nicht gestartet":"Keine Startzeiten in der Aufstellung geplant"}</span></div>
     <div style="text-align:center;margin-top:12px"><button class="b" id="zurAufstellung" style="font-size:20px;padding:16px 40px;min-width:60%">📋 Geplante Durchgänge</button></div></div>
-    <div class="card"><div class="flex"><h3 class="sp" style="margin:0">Neuer ${dgTitel(b,alle.length+1)}</h3><span class="pill">${alle.length} ${alle.length===1?"Durchgang":"Durchgänge"} bisher · ${fertig.length} abgeschlossen</span></div>
+    <div class="card" hidden><div class="flex"><h3 class="sp" style="margin:0">Neuer ${dgTitel(b,alle.length+1)}</h3><span class="pill">${alle.length} ${alle.length===1?"Durchgang":"Durchgänge"} bisher · ${fertig.length} abgeschlossen</span></div>
     <p class="small muted">Alle Schützen eines Durchgangs schießen gleichzeitig. Nach jeder Serie werden die Ringe aller Stände eingetragen und gespeichert – dann folgt die nächste Serie.</p>
     ${standWahlHTML(b)}
     <div class="row" style="margin-top:12px"><div><label>Datum${b.start||b.ende?` <span class="muted">(${b.start?fmtD(b.start):"…"} – ${b.ende?fmtD(b.ende):"…"})</span>`:""}</label><input type="date" id="dgDatum" ${b.start?`min="${esc(b.start)}"`:""} ${b.ende?`max="${esc(b.ende)}"`:""} value="${esc((()=>{let d=today();if(b.start&&d<b.start)d=b.start;if(b.ende&&d>b.ende)d=b.ende;return d})())}"></div>
@@ -1621,10 +1874,11 @@ function vDurchgang(b){
     ${offen.length?`<div class="card"><h3 style="margin-top:0">Laufende Durchgänge</h3>${offen.map(d=>{
       const si=naechsteSerie(b,d.belegte);
       const namen=d.belegte.map(r=>`Stand ${esc(r.stand||"?")}: ${r.sid&&S.schuetzen[r.sid]?`<u>${esc(sName(S.schuetzen[r.sid]))}</u>`:"<i>ohne Namen</i>"}`).join(" · ");
+      const offen=d.belegte.some(r=>wertungsErgebnis(b,r).wertungOffen);
       return `<div class="flex" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)}${namen?" – "+namen:""}
-      <div class="small muted">nächste: ${esc(b.serien[si]?.label||"")} (Serie ${si+1} von ${b.serien.length})</div></div><button class="b sm" data-dgopen="${esc(d.id)}">Fortsetzen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`;
+      <div class="small muted">nächste: ${esc(b.serien[si]?.label||"")} (Serie ${si+1} von ${b.serien.length})${offen?" · Wertung offen":""}</div></div><button class="b sm" data-dgopen="${esc(d.id)}">Fortsetzen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`;
     }).join("")}</div>`:""}
-    ${fertig.length?`<div class="card"><h3 style="margin-top:0">Abgeschlossene Durchgänge (${fertig.length})</h3>${fertig.map(d=>`<div class="flex" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="sp small"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${d.belegte.map(r=>`${esc(r.stand)}: <u>${esc(sName(S.schuetzen[r.sid]))}</u> <b>${num(summe(r))}</b>`).join(" · ")}${d.frei?`<div class="small muted">${freieStaendeHinweis(d.frei)}</div>`:""}</div><button class="b g sm" data-dgopen="${esc(d.id)}">Öffnen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`).join("")}</div>`:""}`;
+    ${!fertig.length&&!offen.length?'<div class="card info">Noch keine laufenden oder abgeschlossenen Durchgänge.</div>':""}`;
   }
   const n=b.serien.length;
   let si=UI.dgSerie;if(si==null||si<0||si>=n)si=naechsteSerie(b,dg.belegte);
@@ -1633,27 +1887,30 @@ function vDurchgang(b){
   const minRing=Math.min(0,Number(serie.minRing)||0),maxRing=Number(serie.maxRing)||10;
   const trefferwerte=spassTrefferwerte(serie);
   const schussLaenge=trefferwerte?trefferwerte.reduce((laenge,n)=>Math.max(laenge,spassPunkte(n).length),3):3;
+  const mitSonderwertung=dg.rows.some(r=>sonderwertungSichtbar(b,r,si));
   return `<div class="card">
   <div class="flex"><button class="b g" id="dgBack" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Übersicht</button><h3 class="sp" style="margin:0">${dgTitel(b,dg.nr)} <span class="muted small" style="font-weight:400">· ${fmtD(dg.datum)}</span></h3>${dg.fertig?'<span class="pill">Abgeschlossen ✓</span>':'<span class="pill w">läuft</span>'}</div>
   ${dg.fertig&&dg.frei?`<p class="small muted">${freieStaendeHinweis(dg.frei)}</p>`:""}
   <label style="margin-top:12px">Serie wählen</label>
-  <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>r.serien?.[i]!=null&&r.serien[i]!=="");return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
+  <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>{const w=wertungsErgebnis(b,r);return w.disqualifiziert||w.serien?.[i]!=null&&w.serien[i]!==""});return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
   <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · ${trefferwerte?`Trefferwerte: ${trefferwerte.map(spassPunkte).concat("F (0)").join(", ")}`:minRing<0?`je Schuss ${num(minRing)} bis ${num(maxRing)} Punkte`:`je Schuss max. ${num(maxRing)} Ringe`}</span></div>
-  <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th scope="col" class="namensaktion-spalte">Name ändern</th><th scope="col" class="dg-verein">Verein</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th><th></th></tr></thead><tbody>
-  ${dg.rows.map((r,ix)=>{const vorher=r.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(r.xs||[])[i])).join(" ");
+  <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th scope="col" class="namensaktion-spalte">Name ändern</th><th scope="col" class="dg-verein">Verein</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th>${mitSonderwertung?'<th scope="col">Wertung</th>':""}<th></th></tr></thead><tbody>
+  ${dg.rows.map(r=>{const w=wertungsErgebnis(b,r),status=w.sonderstatus?.[si];
+    const gesperrt=!!status||w.disqualifiziert,vorher=w.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(w.xs||[])[i])).join(" ");
     return `<tr><td class="dg-stand">${esc(r.stand||"–")}</td>
     ${namensZellen(b,r,true)}
     <td class="dg-verein">${esc(S.schuetzen[r.sid]?.verein||"–")}</td>
     <td class="dg-kaliber"><div class="flex">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${esc(r.id)}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
     <td class="ser-small dg-bisher">${vorher}</td>
-    <td><div class="dg-schuesse" style="--dg-schuss-zeichen:${schussLaenge}">${(()=>{const alt=String((r.schuss||[])[si]||"").split(",");
+    <td>${gesperrt?`<span class="small">${w.disqualifiziert?"Disqualifiziert":status==="offen"?"Wertung offen":`${esc(w.schuss[si]?.split(",").join(" · ")||"")} · ${num(w.serien[si])} Ringe`}</span>`:`<div class="dg-schuesse" style="--dg-schuss-zeichen:${schussLaenge}">${(()=>{const alt=String((r.schuss||[])[si]||"").split(",");
       return Array.from({length:schuss},(_,k)=>`<input type="text" autocomplete="off" class="shot" id="sh_${esc(r.id)}_${si}_${k}" data-rid="${esc(r.id)}" data-k="${k}" inputmode="${padAn()?"none":minRing<0?"text":"numeric"}" maxlength="${schussLaenge}" value="${esc(String(alt[k]||"").replace(/^x$/,"X").replace(/^f$/,"F"))}" aria-label="Stand ${esc(r.stand||"–")}, Schuss ${k+1}">`).join("")})()}
       ${trefferwerte?"":`<button class="b g" data-rowx="${esc(r.id)}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld">X</button>`}
       <button class="b d" data-rowx="${esc(r.id)}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld">F</button>
       </div>
-      ${r.serien[si]!=null&&r.serien[si]!==""&&!(r.schuss||[])[si]?`<div class="small muted">gespeichert: ${serAnzeige(r.serien[si],(r.xs||[])[si])} (ohne Einzelschüsse)</div>`:""}</td>
-    <td class="n dg-summe"><b id="dgsum_${esc(r.id)}">${standFrei(r)?"–":num(summe(r))}</b><span class="dg-x" id="dgx_${esc(r.id)}">${xSumme(r)?xSumme(r)+"x":""}</span></td>
-    <td class="n">${r.serien.every(v=>v==null||v==="")?`<button class="b d sm" data-dgdel="${esc(r.id)}" title="Stand aus dem Durchgang entfernen">×</button>`:""}</td></tr>`}).join("")}
+      ${r.serien[si]!=null&&r.serien[si]!==""&&!(r.schuss||[])[si]?`<div class="small muted">gespeichert: ${serAnzeige(r.serien[si],(r.xs||[])[si])} (ohne Einzelschüsse)</div>`:""}`}</td>
+    <td class="n dg-summe"><b id="dgsum_${esc(r.id)}">${standFrei(r)||w.disqualifiziert?"–":num(summe(w))}</b><span class="dg-x" id="dgx_${esc(r.id)}">${!w.disqualifiziert&&xSumme(w)?xSumme(w)+"x":""}</span></td>
+    ${mitSonderwertung?`<td>${sonderwertungSichtbar(b,r,si)?`<button class="b g sm sonder-knopf" type="button" data-sonderwertung="${esc(r.id)}" data-serie="${si}">${ICO.stoerung}Störung</button>${status?`<span class="sonder-status small">${status==="offen"?"Wertung offen":status==="dq"?"Disqualifiziert":"Bestätigt"}</span>`:""}${w.verhalten?.[si]?`<span class="sonder-status small">${esc(w.verhalten[si].text)}</span>`:""}`:""}</td>`:""}
+    <td class="n">${!r.wertungsprotokoll&&r.serien.every(v=>v==null||v==="")?`<button class="b d sm" data-dgdel="${esc(r.id)}" title="Stand aus dem Durchgang entfernen">×</button>`:""}</td></tr>`}).join("")}
   </tbody></table></div>
   <div id="dgWarn"></div><div id="dgWarnName"></div>
   ${padAn()?padHTML(b,si):""}
@@ -1667,6 +1924,7 @@ function vDurchgang(b){
 function vKomplett(b){
   const tn=(b.teilnehmer||[]).map(t=>S.schuetzen[t.sid]).filter(Boolean).sort((x,y)=>sName(x).localeCompare(sName(y)));
   const edit=UI.editErg&&S.ergebnisse[UI.editErg];
+  const wertung=edit&&wertungsErgebnis(b,edit);
   const offen=ohneNamen(b);
   const sid=UI.erfassSid&&teilnahme(b,UI.erfassSid)?UI.erfassSid:"";
   const vorh=sid?antrittListe(b,true).filter(r=>r.sid===sid):[];
@@ -1689,12 +1947,15 @@ function vKomplett(b){
   <h3>Serien</h3>
   <div class="series">${(b.serien||[]).map((se,i)=>{
     const werte=spassTrefferwerte(se);
-    const wert=edit&&(werte&&edit.schuss?.[i]?edit.schuss[i].split(",").join(" "):serText(edit.serien[i],edit.xs?.[i]));
+    const gesperrt=wertung&&(wertung.disqualifiziert||wertung.sonderstatus?.[i]);
+    const quelle=gesperrt?wertung:edit;
+    const wert=quelle&&(werte&&quelle.schuss?.[i]?quelle.schuss[i].split(",").join(" "):serText(quelle.serien[i],quelle.xs?.[i]));
     return `<div><label for="ser${i}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(se.label)}</label>
-    <div class="flex" style="gap:4px;flex-wrap:nowrap"><input type="text" autocomplete="off" placeholder="${werte?"Einzelschüsse":`max ${maxSerie(se)}`}" inputmode="${werte?"text":"decimal"}" class="ser" id="ser${i}" data-i="${i}" value="${esc(wert||"")}" style="min-width:0">${werte?"":`<button class="b g sm xbtn" data-addx="ser${i}" tabindex="-1" title="X (Innenzehner) hinzufügen">x</button>`}</div>
+    <div class="flex" style="gap:4px;flex-wrap:nowrap"><input type="text" autocomplete="off" placeholder="${werte?"Einzelschüsse":`max ${maxSerie(se)}`}" inputmode="${werte?"text":"decimal"}" class="ser" id="ser${i}" data-i="${i}" value="${esc(wert||"")}" style="min-width:0"${gesperrt?" disabled":""}>${werte||gesperrt?"":`<button class="b g sm xbtn" data-addx="ser${i}" tabindex="-1" title="X (Innenzehner) hinzufügen">x</button>`}</div>
+    ${edit&&sonderwertungSichtbar(b,edit,i)?`<button type="button" class="b g sm sonder-knopf" data-sonderwertung="${esc(edit.id)}" data-serie="${i}">${ICO.stoerung}Störung</button>`:""}
     ${werte?`<p class="small muted" style="margin:4px 0">${werte.map(spassPunkte).concat("F (0)").join(", ")}</p>`:""}</div>`;
   }).join("")}</div>
-  <div class="flex" style="margin-top:14px"><div class="sp"><div class="small muted">Gesamt</div><div class="total" id="eTotal">0</div><div class="small muted" id="eX"></div></div>
+  <div class="flex" style="margin-top:14px"><div class="sp"><div class="small muted">Gesamt</div><div class="total" id="eTotal">0</div><div class="small muted" id="eX"></div>${wertung&&sonderStatusText(wertung)?`<div class="sonder-status">${sonderStatusText(wertung)}</div>`:""}</div>
   <div style="flex:2 1 220px"><label>Notiz (optional)</label><input id="eNotiz" value="${esc(edit?edit.notiz:"")}"></div></div>
   <div class="right">${edit?`<button class="b g" id="eAbbr">Abbrechen</button>`:""}<button class="b" id="eSave" ${voll?"disabled":""}>${edit?"Änderung speichern":"Speichern"}</button></div>
   <p class="small muted">${mitTrefferwerten?"Trefferwerte einzeln eingeben und mit Leerzeichen trennen. F steht für 0 Punkte.":"Eingabe je Serie: Summe (47), Summe mit X (47xx) oder Einzelschüsse (x 10 9 9 8) – die x-Taste hängt ein X an."} Serien mit Enter durchtippen – nach der letzten Serie wird gespeichert. Den Namen musst du nicht sofort wählen: Ergebnisse ohne Namen kannst du unten (oder unter „Überblick“) nachträglich zuordnen.</p>
@@ -1742,6 +2003,7 @@ function namensAuswahl(b,r){
 }
 function zuordnen(bid,rid,sid){
   const r=S.ergebnisse[rid];if(!r||!sid)return;
+  if(sid!==r.sid&&hatSonderwertung(r)){toast("Bitte nimm die Sonderwertung vor dem Wechsel der Person zurück.");return}
   const ergebnis={...r,sid};
   if(sid!==r.sid)delete ergebnis.antrittStatus;
   put("ergebnisse",ergebnis);
@@ -1776,7 +2038,7 @@ function tblAntritte(b,list,imUeberblick=false){
     notiz:r=>[r.notiz]
   };
   const textSortierung=new Intl.Collator("de",{numeric:true,sensitivity:"base"});
-  const zeilen=list.map(r=>({r,werte:sortierwerte[sortierung.k](r)})).sort((a,b)=>{
+  const zeilen=list.map(r=>wertungsErgebnis(b,r)).map(r=>({r,werte:sortierwerte[sortierung.k](r)})).sort((a,b)=>{
     for(let i=0;i<Math.max(a.werte.length,b.werte.length);i++){
       const x=a.werte[i],y=b.werte[i],xLeer=leer(x),yLeer=leer(y);
       if(xLeer!==yLeer)return xLeer?1:-1;
@@ -1796,7 +2058,7 @@ function tblAntritte(b,list,imUeberblick=false){
   return `<div class="tw"${imUeberblick?' id="antritte-tabelle" data-keepscroll':""}><table><thead><tr>
   ${th("datum","Datum")}${th("durchgang","Durchgang")}${th("stand","Stand")}${th("kaliber","Kal.")}${th("name","Name")}${imUeberblick?'<th scope="col" class="namensaktion-spalte">Name ändern</th>':""}${th("serien","Serien")}${th("gesamt","Gesamt","n")}${th("notiz","Notiz")}<th></th></tr></thead><tbody>
   ${zeilen.map(({r})=>`<tr><td>${fmtD(r.datum)}</td><td>${nummern.get(r.dg)??"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${esc(r.kal)}</span>`:"–"}</td>${namensZellen(b,r,imUeberblick)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
-  <td class="n"><b>${num(summe(r))}</b>${xSumme(r)?` <span class="small" style="color:var(--acc)">${xSumme(r)}x</span>`:""}${komplett(b,r)?"":`<div><span class="pill w">läuft ${r.serien.filter(v=>v!=null&&v!=="").length}/${b.serien.length}</span></div>`}</td><td class="small">${esc(r.notiz||"")}</td>
+  <td class="n"><b>${r.disqualifiziert?"–":num(summe(r))}</b>${!r.disqualifiziert&&xSumme(r)?` <span class="small" style="color:var(--acc)">${xSumme(r)}x</span>`:""}${sonderStatusText(r)?`<span class="small sonder-status">${sonderStatusText(r)}</span>`:serienVollstaendig(b,r)?"":`<div><span class="pill w">läuft ${r.serien.filter(v=>v!=null&&v!=="").length}/${b.serien.length}</span></div>`}</td><td class="small">${esc([r.notiz,sonderNotiz(r)].filter(Boolean).join(" · "))}</td>
   <td class="n" style="white-space:nowrap">${r.antrittStatus==="wartet"&&globalThis.KSVTeam?.antrittEntscheiden?`<button class="b g sm" data-antritt-konflikt="${esc(r.id)}">${antrittStatusText(r)}</button> `:r.antrittStatus?`<span class="pill w">${antrittStatusText(r)}</span> `:""}<button class="b g sm" data-editerg="${esc(r.id)}">Bearbeiten</button> <button class="b d sm" data-delerg="${esc(r.id)}">Löschen</button></td></tr>`).join("")}
   </tbody></table></div>`;
 }
@@ -2025,7 +2287,7 @@ function vAntritte(b,zahlungen=zahlungsDaten(b)){
   const details=list.length
     ?`<div class="card">${tblAntritte(b,list,true)}</div>`
     :`<div class="card info">Noch keine Durchgänge.</div>`;
-  return kennzahlen+exportButton+zahlHinweis(b,zahlungen)+details;
+  return kennzahlen+exportButton+details;
 }
 function excelDurchgaenge(b){
   const ser=b.serien||[],dgs=durchgaenge(b).reverse();
@@ -2052,13 +2314,14 @@ function excelDurchgaenge(b){
     for(const [index,d] of gruppe.entries()){
       const hell=((d.nr??index+1)%2)===1,C=hell?7:5,L=hell?6:4;
       const kopfzeile=datum=>[{v:d.nr??"",s:C},{v:fmtD(datum),s:C},{v:d.beginn,s:C},{v:d.fertig?"abgeschlossen":"läuft",s:C}];
-      for(const r of d.belegte){
+      for(const original of d.belegte){
+        const r=wertungsErgebnis(b,original);
         const sc=S.schuetzen[r.sid];
         const serienwerte=ser.map((_,k)=>{const v=r.serien?.[k];return {v:v==null||v===""?"":Number(v),s:C}});
         const kopf=kopfzeile(r.datum);
-        if(r.antrittStatus)kopf[3].v=antrittStatusText(r);
+        if(r.antrittStatus||sonderStatusText(r))kopf[3].v=sonderStatusText(r)||antrittStatusText(r);
         rows.push([...kopf,{v:r.stand||"",s:C},{v:sc?sName(sc):"(ohne Namen)",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:r.kal||"",s:C},
-          ...serienwerte,{v:summe(r),s:C},{v:xSumme(r)||"",s:C},{v:r.notiz||"",s:L}]);
+          ...serienwerte,{v:r.disqualifiziert?"":summe(r),s:C},{v:r.disqualifiziert?"":xSumme(r)||"",s:C},{v:[r.notiz,sonderNotiz(r)].filter(Boolean).join(" · "),s:L}]);
       }
       if(d.frei){
         rows.push([...kopfzeile(d.datum),{v:freieStaendeHinweis(d.frei),s:10}]);
@@ -2188,7 +2451,7 @@ function vRangeOfficerTage(tage,tagesfarben,abgehakt=false){
     const karten=durchgaenge.map(d=>vRangeOfficerDurchgang(d,abgehakt)).join("");
     if(!tag)return `<div class="ro-tag">${karten}</div>`;
     const id=`ro-tag-${abgehakt?"abgehakt-":""}${tag}`;
-    return `<section class="ro-tag ${planTagesfarbe(tagesfarben,tag)}" aria-labelledby="${id}">
+    return `<section class="ro-tag ${planTagesfarbe(tagesfarben,tag)}${abgehakt?" ro-tag-abgehakt":""}" aria-labelledby="${id}">
       <h3 class="plantag-titel" id="${id}">${wochentag(tag)}, ${fmtD(tag)}</h3>
       ${karten}
     </section>`;
@@ -2370,13 +2633,16 @@ function bindZeitplan(b){
   onAll("[data-planstandadd]","click",e=>{const pid=e.dataset.planstandadd,inp=document.querySelector(`[data-planstandneu="${pid}"]`),v=(inp?.value||"").trim();if(!v){toast("Bitte eine Standnummer eingeben.");return}
     planSpeichern(b,pl=>{const p=pl.find(x=>x.id===pid);if(!p)return;if(p.staende.some(s=>s.stand===v)){toast("Stand "+v+" gibt es hier schon.");return}p.staende.push({stand:v,sid:""});p.staende.sort((x,y)=>(Number(x.stand)||999)-(Number(y.stand)||999))});clearDirty()});
   onAll("[data-plandel]","click",e=>{const pid=e.dataset.plandel;bestaetigen("Diese Startzeit aus der Aufstellung löschen? (Ein bereits gestarteter Durchgang bleibt erhalten.)",()=>planSpeichern(b,pl=>{const i=pl.findIndex(x=>x.id===pid);if(i>=0)pl.splice(i,1)}),"Ja, löschen")});
-  onAll("[data-planoeffnen]","click",e=>{UI.tab="erfassung";UI.dg=e.dataset.planoeffnen;UI.dgSerie=0;render();window.scrollTo(0,0)});
+  const durchgangOeffnen=dg=>{
+    UI.tab="teilnehmer";UI.tnSub="erfassung";UI.editErg=null;UI.dg=dg;UI.dgSerie=0;
+    render();window.scrollTo(0,0);
+  };
+  onAll("[data-planoeffnen]","click",e=>durchgangOeffnen(e.dataset.planoeffnen));
   onAll("[data-planstart]","click",e=>{const pid=e.dataset.planstart,p=S.bewerbe[b.id]?.plan?.find(x=>x.id===pid);if(!p)return;
     const go=()=>{
       const cur=S.bewerbe[b.id],slot=cur?.plan?.find(x=>x.id===pid);
       if(!slot)return;
-      const oeffnen=dg=>{UI.tab="erfassung";UI.dg=dg;UI.dgSerie=0;render();window.scrollTo(0,0)};
-      if(slot.dg&&durchgaenge(cur).some(d=>d.id===slot.dg)){oeffnen(slot.dg);return}
+      if(slot.dg&&durchgaenge(cur).some(d=>d.id===slot.dg)){durchgangOeffnen(slot.dg);return}
       const datum=slot.datum||today();
       if(planAusserhalb(cur,datum)){toast("Das Datum dieser Startzeit liegt außerhalb des Bewerbszeitraums.");return}
       const gemeldet=slot.staende.filter(s=>s.sid);
@@ -2399,7 +2665,7 @@ function bindZeitplan(b){
         }
         planSpeichern(cur,pl=>{pl.find(x=>x.id===pid).dg=dgid});
       }finally{batch=vorher}
-      saveLocal();oeffnen(dgid);toast("Durchgang gestartet – Namen sind schon eingetragen.")
+      saveLocal();durchgangOeffnen(dgid);toast("Durchgang gestartet – Namen sind schon eingetragen.")
     };
     go()});
   on("planXlsx","click",()=>{try{anbieten(`KSV_Aufstellung_${(b.name||"Bewerb").replace(/[^\wäöüÄÖÜß-]+/g,"_")}.xlsx`,planExcel(S.bewerbe[b.id]),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(x){console.error(x);toast("Excel-Export fehlgeschlagen.")}});
@@ -2407,11 +2673,12 @@ function bindZeitplan(b){
 const tnAuswahlSortStandard={k:"name",d:1};
 function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   const tn=(b.teilnehmer||[]).map(t=>({t,s:S.schuetzen[t.sid]})).filter(x=>x.s).sort((x,y)=>sName(x.s).localeCompare(sName(y.s)));
-  const sub=UI.tnSub==="teilnehmer"||UI.tnSub==="zahlungen"?UI.tnSub:"aufstellung";
+  const sub=["teilnehmer","zahlungen","erfassung"].includes(UI.tnSub)?UI.tnSub:"aufstellung";
   const zahlungsSuche=sub==="zahlungen"?`<label class="zahl-suche">Teilnehmer suchen<input type="search" id="zahlungenSuche" placeholder="Vor- oder Nachname" autocomplete="off" aria-controls="zahlungenAnsicht" value="${esc(UI.zahlungsSuche)}"></label>`:"";
-  const subnav=`<div class="subtabs"><button class="subtab ${sub==="aufstellung"?"on":""}" data-tnsub="aufstellung">${ICO.liste}Aufstellung</button><button class="subtab ${sub==="teilnehmer"?"on":""}" data-tnsub="teilnehmer">${ICO.schuetze}Teilnehmer (${tn.length})</button><button class="subtab ${sub==="zahlungen"?"on":""}" data-tnsub="zahlungen">${ICO.geld}Zahlungen</button>${zahlungsSuche}</div>`;
+  const subnav=`<div class="subtabs"><button class="subtab ${sub==="aufstellung"?"on":""}" data-tnsub="aufstellung">${ICO.ziel}Aufstellung</button><button class="subtab ${sub==="teilnehmer"?"on":""}" data-tnsub="teilnehmer">${ICO.schuetze}Teilnehmer (${tn.length})</button><button class="subtab ${sub==="zahlungen"?"on":""}" data-tnsub="zahlungen">${ICO.geld}Zahlungen</button><button class="subtab ${sub==="erfassung"?"on":""}" data-tnsub="erfassung">${ICO.abgeschlosseneDurchgaenge}Laufende/Abgeschlossene Durchgänge</button>${zahlungsSuche}</div>`;
   if(sub==="aufstellung")return subnav+vZeitplan(b,tn,zahlungen);
   if(sub==="zahlungen")return subnav+vZahlungen(b,zahlungen);
+  if(sub==="erfassung")return subnav+vErfassung(b);
   const q=UI.suche.trim().toLowerCase(),sortierung=UI.tnAuswahlSort||tnAuswahlSortStandard;
   const vergleich=new Intl.Collator("de",{numeric:true,sensitivity:"base"});
   const pick=Object.values(S.schuetzen)
@@ -2612,7 +2879,7 @@ function vBewerbForm(b){
     <select class="bewerbsfunktion-auswahl" data-bewerbsfunktion-auswahl="${id}" aria-label="Name für ${titel} übernehmen">
       <option value="">Name auswählen …</option>${namensoptionen}
     </select>
-    ${n?"":`<label class="bewerbsfunktion-export" for="${id}Export"><input type="checkbox" id="${id}Export" data-keepchecked aria-label="${titel} in Ergebnisliste und Urkunden anzeigen"${funktionSichtbar(b,feld)?" checked":""}>In Ergebnisliste und Urkunden anzeigen</label>`}</div>`).join("")}</div>
+    <label class="bewerbsfunktion-export" for="${id}Export"><input type="checkbox" id="${id}Export" data-keepchecked aria-label="${titel} in Ergebnisliste und Urkunden anzeigen"${funktionSichtbar(b,feld)?" checked":""}>In Ergebnisliste und Urkunden anzeigen</label></div>`).join("")}</div>
   <div class="row bewerbsformular-zeile"><div><label>Beginn</label><input type="date" id="fStart" value="${esc(b.start)}"></div>
   <div><label for="fEnde">Ende</label><input type="date" id="fEnde" value="${esc(b.ende||"")}"></div>
 </div>
@@ -2648,6 +2915,17 @@ function vBewerbForm(b){
     <p class="small muted">${MAX_ANTRITTE} je Kaliber.</p>
   </div>
   <div class="right">${n?`<button class="b g" id="fAbbr">Abbrechen</button>`:`<button class="b d" id="fDel">Bewerb löschen</button>`}<button class="b" id="fSave">${n?"Bewerb anlegen":"Speichern"}</button></div></div>`;
+}
+
+function vRegelwerke(){
+  const regelwerke=[
+    {name:"FFWGK",titel:"Regeln für den Bewerb Sportliche Großkaliber-Pistole",datei:"FFWGK/FFWGK.pdf"},
+    {name:"ÖSCHO",titel:"Österreichische Schießordnung",datei:"OSCHO/OSCHO.pdf"}
+  ];
+  return `<h2>Regelwerke</h2>${regelwerke.map(({name,titel,datei})=>`<article class="card regelwerk-karte">
+    <div><h3>${name}</h3><p class="muted">${titel}</p></div>
+    <a class="regelwerk-link" href="${datei}" target="_blank" rel="noopener" aria-label="${name} als PDF öffnen (neuer Tab)">${ICO.dokument}PDF öffnen</a>
+  </article>`).join("")}`;
 }
 
 function vSchuetzen(){
@@ -3100,9 +3378,202 @@ function vDaten(){
 }
 
 /* ================= Dialoge ================= */
-function modal(html,onBind){$("#modalroot").innerHTML=`<div class="modal"><div class="card">${html}</div></div>`;
-  const m=$("#modalroot .modal");m.addEventListener("mousedown",e=>{if(e.target===m)closeModal()});onBind&&onBind();}
+function modal(html,onBind,{aussenSchliessen=true}={}){
+  $("#modalroot").innerHTML=`<div class="modal"><div class="card">${html}</div></div>`;
+  const m=$("#modalroot .modal");
+  m.addEventListener("mousedown",e=>{
+    if(e.target!==m)return;
+    if(aussenSchliessen)closeModal();
+    else e.preventDefault();
+  });
+  onBind?.();
+}
 function closeModal(){$("#modalroot").innerHTML=""}
+function sonderDialog(b,r,i,original){
+  const gruppen=[sonderKoepfe(r).get(i)||[],sonderKoepfe(r,true).get(i)||[]];
+  const offen=koepfe=>koepfe.some(e=>e.status!=="zurueckgenommen");
+  const einzel=koepfe=>koepfe.length===1&&offen(koepfe)?koepfe[0]:null;
+  const passt=koepfe=>sonderwertungMoeglich(b,r,i)&&koepfe.every(e=>e.sid===r.sid||e.status==="zurueckgenommen");
+  const bestehtVerhalten=!offen(gruppen[0])&&offen(gruppen[1]);
+  let koepfe=gruppen[Number(bestehtVerhalten)];
+  const historie=Object.values(r.wertungsprotokoll||{}).filter(e=>e.serie===i).sort((a,b)=>b.zeit.localeCompare(a.zeit));
+  const aktuell=einzel(koepfe),entwuerfe=new Map();
+  const sonderarten=Object.entries(SONDERARTEN).slice(3).filter(([art])=>art!=="abzug");
+  const sonderregeln={mehr:"8.1.4",kreuz:"8.1.5",spaet:"8.1.8",korrektur:"8.1",dq:"11.3 (Beispiel)"};
+  const neuerVorfall={id:uid(),zeit:new Date().toISOString()};
+  let quelle=aktuell,art=quelle?.art||(bestehtVerhalten?"verhalten":"stoerung"),weiterer=false;
+  const feld=(id,label,typ="text",attribute="")=>`<label for="${id}">${label}</label><input id="${id}" type="${typ}" ${attribute}>`;
+  const statusText=e=>e.status==="zurueckgenommen"?"Zurückgenommen":e.status==="offen"?"Wertung offen":
+    e.art==="verhalten"?e.wertung?.text||"":e.wertung?.dq?"Disqualifiziert":`${num(e.wertung?.wert)} Ringe`;
+  const protokollZeit=e=>new Date(e.zeit).toLocaleString("de-AT",{timeZone:"Europe/Vienna"});
+  modal(`<div class="sonder-dialog" role="dialog" aria-modal="true" aria-labelledby="swTitel">
+    <div class="flex"><h3 class="sp" id="swTitel" style="margin:0">Störung erfassen</h3><button type="button" class="b g sm" id="swSchliessen">Abbrechen</button></div>
+    <p class="small muted" style="margin:4px 0">Stand ${esc(r.stand||"–")} · ${esc(sName(S.schuetzen[r.sid]))} · Serie ${i+1} · ${esc(b.serien[i].label)}</p>
+    <div id="swUnpassend" class="notice" hidden>Die Sonderwertung passt nicht mehr zur Standzuordnung oder zum Kaliber. Nimm sie im Protokoll zurück, um die Wertung zu klären.</div>
+    <div id="swQuelleBox" class="notice" hidden>Zwei Geräte haben dieselbe Serie bearbeitet. Wähle die Fassung, die du prüfen und bestätigen möchtest.
+      <label for="swQuelle">Fassung</label><select id="swQuelle"></select></div>
+    <div class="chips" role="group" aria-label="Art der Wertung">
+      <button class="chip" type="button" data-swart="stoerung">Störung<small class="sonder-regel">FFWGK 7.4</small></button>
+      <button class="chip" type="button" data-swart="verhalten">Verhalten Schütze<small class="sonder-regel" id="swVerhaltensregel">FFWGK 11.4.3</small></button>
+      <button class="chip" type="button" data-swart="reshoot">RE-SHOOT<small class="sonder-regel">FFWGK 7.4.8</small></button>
+      <button class="chip" type="button" data-swart="sonder">Sonderwertung</button>
+    </div>
+    <div id="swVerhaltenBox" hidden><label for="swVerstoss">Maßnahme laut Range Officer</label><select id="swVerstoss" aria-describedby="swVerhaltensregel"><option value="">Bitte wählen</option>${VERHALTEN_MASSNAHMEN.map(({text},index)=>`<option value="${index+1}">${index+1}. Verstoß · ${text}</option>`).join("")}</select></div>
+    <div id="swVorstufeFehlt" class="notice" role="status" hidden></div>
+    <div id="swSonderartBox" hidden><label for="swSonderart">Sonderwertung</label><select id="swSonderart" aria-describedby="swSonderregel">${sonderarten.map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><small class="small muted sonder-regel" id="swSonderregel"></small></div>
+    <div id="swZaehlerBox" class="flex"><span class="pill w" id="swZaehler"></span><small class="small muted" id="swStoerregel"></small><button type="button" class="b g sm" id="swWeitere" hidden>Weitere Störung derselben Serie</button></div>
+    <div id="swAnzahlBox" class="row"><div>${feld("swAbgegeben","Abgegebene Schüsse bis zur Störung","number",'min="0" max="4" inputmode="numeric"')}</div>
+      <div id="swModusBox"><label for="swModus">Treffererfassung</label><select id="swModus"><option value="getrennt">Getrennte Trefferwerte</option><option value="gemeinsam">Gemeinsame Trefferwerte</option></select></div></div>
+    <div id="swKreuzBox" hidden><label for="swKreuz">Zuordnung laut Range Officer</label><select id="swKreuz"><option value="klar">Treffer eindeutig zugeordnet</option><option value="unklar">Treffer nicht eindeutig zuordenbar</option><option value="verursacher">Wertung für den Verursacher</option></select></div>
+    <div id="swReshootBox" hidden><label for="swReshoot">Grund laut Range Officer</label><select id="swReshoot" aria-describedby="swReshootregel"><option value="">Bitte wählen</option>${RESHOOT_GRUENDE.map(g=>`<option>${g}</option>`).join("")}</select><small class="small muted sonder-regel" id="swReshootregel" hidden></small></div>
+    <div class="row"><div id="swTrefferBox"><label id="swTrefferTitel" for="swTreffer">Treffer vor der Störung</label><input id="swTreffer" type="text" maxlength="160" placeholder="z. B. 9, X, F"></div>
+      <div id="swNachserieBox"><label id="swNachserieTitel" for="swNachserie">Treffer der nachgeschossenen Serie</label><input id="swNachserie" type="text" maxlength="160" placeholder="z. B. 10, 9, 8, 7, 6"></div></div>
+    <p id="swAlterAbzug" class="small muted" hidden></p>
+    <div id="swGrundBox" class="row"><div>${feld("swGrund","Begründung / Anmerkung","text",'maxlength="300"')}</div></div>
+    <div class="row"><div>${feld("swVon","Erfasst von","text",'maxlength="120" autocomplete="off"')}</div></div>
+    <div id="swRueckBox" hidden>${feld("swRueckGrund","Grund der Rücknahme","text",'maxlength="300" required')}</div>
+    <div class="info" role="status" id="swVorschlag"></div>
+    ${historie.length?`<details><summary>Korrekturprotokoll (${historie.length})</summary><ol>${historie.map(e=>`<li><b>${esc(SONDERARTEN[e.art]||"Wertung")} · ${esc(statusText(e))}</b> · ${esc(protokollZeit(e))} · ${esc(e.von)}
+      <div class="small muted">Ursprünglich · ${esc(e.vorher?.schuss||num(e.vorher?.wert))}${e.art==="stoerung"&&e.nr?` · Störung Nr. ${num(e.nr)} · Abgegeben ${esc(e.abgegeben||"–")}`:""}${e.treffer?` · Treffer: ${esc(e.treffer)}`:""}${e.nachserie?` · Nach-/Ersatzserie: ${esc(e.nachserie)}`:""}${e.wertung?.schuss?` · Gewertet: ${esc(e.wertung.schuss)}`:""}${e.wertung?.abzug?` · Abzug: ${num(e.wertung.abzug)}`:""}${e.grund?` · ${esc(e.grund)}`:""}${e.notiz?` · ${esc(e.notiz)}`:""}</div></li>`).join("")}</ol></details>`:""}
+    <div class="right"><button type="button" class="b g sm" id="swZurueck" hidden>Wertung zurücknehmen</button>
+      <button type="button" class="b g" id="swOffen">Als offen vormerken</button><button type="button" class="b" id="swBestaetigen">Wertung bestätigen</button></div></div>`,()=>{
+    const el=id=>document.getElementById(id);
+    const sichtbar=(id,ja)=>{el(id).hidden=!ja};
+    const daten=()=>{
+      const verhalten=art==="verhalten";
+      const vorfaelle=art==="stoerung"?[...(quelle?.art==="stoerung"?quelle.vorfaelle||[]:[])]:[];
+      if(art==="stoerung"&&(!vorfaelle.length||weiterer))vorfaelle.push(neuerVorfall);
+      return {art,sid:r.sid,serie:i,vorfaelle,verstoss:verhalten?el("swVerstoss").value:"",abgegeben:verhalten?"":el("swAbgegeben").value,
+        erfassung:art==="kreuz"?el("swKreuz").value:el("swModus").value,
+        treffer:verhalten?"":el("swTreffer").value.trim(),nachserie:verhalten?"":el("swNachserie").value.trim(),
+        abzug:art==="dq"||verhalten?0:Number(quelle?.wertung?.abzug??quelle?.abzug??0),
+        grund:art==="reshoot"?el("swReshoot").value:el("swGrund").value.trim(),
+        notiz:art==="reshoot"?el("swGrund").value.trim():"",
+        von:el("swVon").value.trim(),vorher:quelle?.vorher||original};
+    };
+    const aktualisieren=()=>{
+      const e=daten(),stoerung=art==="stoerung",reshoot=art==="reshoot",verhalten=art==="verhalten",dq=art==="dq",altAbzug=art==="abzug";
+      const nr=stoerungsNummer(b,r,i,e.vorfaelle),wertung=sonderVorschlag(e,nr);
+      const passend=passt(koepfe);
+      const stufe=verhalten?Number(e.verstoss):0;
+      const vorstufen=verhaltensVorstufen(b,r,stufe,quelle);
+      const verwarnungFehlt=stufe>=2&&!vorstufen.verwarnung,ringabzugFehlt=stufe===3&&!vorstufen.ringabzug;
+      const vorstufeFehlt=verwarnungFehlt||ringabzugFehlt;
+      sichtbar("swUnpassend",!passend);sichtbar("swQuelleBox",koepfe.length>1);
+      sichtbar("swSonderartBox",!stoerung&&!reshoot&&!verhalten&&!altAbzug);sichtbar("swVerhaltenBox",verhalten);
+      sichtbar("swVorstufeFehlt",vorstufeFehlt);
+      el("swVorstufeFehlt").textContent=verwarnungFehlt
+        ?(stufe===3?"Für diese Disqualifikation müssen im selben Bewerb eine Verwarnung und ein 5-Ringe-Abzug für diesen Schützen bestätigt sein.":"Erfasse zuerst eine bestätigte Verwarnung für diesen Schützen im selben Bewerb.")
+        :"Erfasse zuerst einen bestätigten 5-Ringe-Abzug für diesen Schützen im selben Bewerb.";
+      sichtbar("swZaehlerBox",stoerung);sichtbar("swWeitere",stoerung&&quelle?.art==="stoerung"&&!weiterer);
+      sichtbar("swAnzahlBox",stoerung);sichtbar("swModusBox",nr<3);
+      sichtbar("swKreuzBox",art==="kreuz");sichtbar("swReshootBox",reshoot);
+      sichtbar("swTrefferBox",!reshoot&&!dq&&!verhalten&&!altAbzug);sichtbar("swNachserieBox",reshoot||stoerung&&nr<3&&e.erfassung!=="gemeinsam");
+      sichtbar("swGrundBox",!altAbzug);sichtbar("swAlterAbzug",altAbzug||e.abzug>0);
+      el("swAlterAbzug").textContent=e.abzug>0?`Bisher erfasster Ringabzug · ${num(e.abzug)} Ringe`:"Früher erfasster manueller Ringabzug";
+      el("swZaehler").textContent=nr>=3?`${nr}. Störung · Treffer der betroffenen Serie`:`${nr}. Störung im Wettbewerb`;
+      el("swStoerregel").textContent=nr>=3?"FFWGK 7.4.6":"FFWGK 7.4.3–7.4.6";
+      el("swSonderregel").textContent=sonderregeln[art]?`FFWGK ${sonderregeln[art]}`:"";
+      const reshootregel=reshoot?RESHOOT_REGELN[e.grund]:"";
+      el("swReshootregel").textContent=reshootregel?`FFWGK ${reshootregel}`:"";
+      sichtbar("swReshootregel",!!reshootregel);
+      el("swNachserieTitel").textContent=reshoot?"Treffer der Ersatzserie":"Treffer der nachgeschossenen Serie";
+      el("swTrefferTitel").textContent=stoerung?(nr>=3?"Treffer auf der Scheibe":e.erfassung==="gemeinsam"?"Treffer beider Serien zusammen":"Treffer vor der Störung"):"Trefferwerte";
+      document.querySelectorAll("[data-swart]").forEach(button=>{
+        const aktiv=button.dataset.swart===(stoerung||reshoot||verhalten?art:"sonder");
+        button.classList.toggle("on",aktiv);button.setAttribute("aria-pressed",String(aktiv));
+      });
+      el("swVorschlag").textContent=altAbzug?(quelle?statusText(quelle):"Wertung offen"):wertung?verhalten?`Maßnahme · ${wertung.text}`:wertung.dq?"Wertungsvorschlag · Disqualifiziert":
+        `Wertungsvorschlag · ${num(wertung.wert)} Ringe${wertung.schuss?" · "+wertung.schuss.split(",").join(" · "):""}${wertung.abzug?` · ${num(wertung.abzug)} Ringe Abzug`:""}`:
+        "Wertung offen · Eingaben vervollständigen oder als offen vormerken.";
+      const konflikt=koepfe.length>1&&!quelle;
+      el("swBestaetigen").disabled=altAbzug||!passend||konflikt||!e.von||!wertung||vorstufeFehlt;
+      el("swOffen").disabled=altAbzug||!passend||konflikt||!e.von||vorstufeFehlt;
+      sichtbar("swZurueck",offen(koepfe));
+      el("swZurueck").disabled=!e.von;
+      return {e,nr,wertung,passend,vorstufen,vorstufeFehlt};
+    };
+    const formular=e=>{
+      if(sonderarten.some(([k])=>k===art))el("swSonderart").value=art;
+      el("swVerstoss").value=e?.verstoss||"";
+      el("swAbgegeben").value=e?.abgegeben??"";
+      el("swModus").value=e?.erfassung==="gemeinsam"?"gemeinsam":"getrennt";
+      el("swKreuz").value=["unklar","verursacher"].includes(e?.erfassung)?e.erfassung:"klar";
+      el("swTreffer").value=e?.treffer??original.schuss;
+      el("swNachserie").value=e?.nachserie??"";
+      el("swReshoot").value=art==="reshoot"?e.grund:"";
+      el("swGrund").value=(art==="reshoot"?e?.notiz:e?.grund)||"";
+    };
+    const laden=(e,ziel=e?.art||art)=>{
+      quelle=e;art=ziel;weiterer=false;
+      formular(e);aktualisieren();
+    };
+    const konflikteAnzeigen=()=>{
+      el("swQuelle").innerHTML='<option value="">Bitte wählen</option>'+koepfe.map(e=>
+        `<option value="${esc(e.id)}">${esc(protokollZeit(e))} · ${esc(e.von)} · ${esc(SONDERARTEN[e.art]||"")} · ${esc(statusText(e))}</option>`).join("");
+      el("swQuelle").value=koepfe.length>1?quelle?.id||"":"";
+      el("swRueckBox").hidden=true;
+      el("swRueckGrund").value="";
+      el("swZurueck").textContent="Wertung zurücknehmen";
+    };
+    const speichern=(status,ruecknahmegrund)=>{
+      const {e,nr,wertung,passend,vorstufen,vorstufeFehlt}=aktualisieren(),neu=S.ergebnisse[r.id];
+      if(!neu||neu.sid!==r.sid||status!=="zurueckgenommen"&&(!passend||!sonderwertungMoeglich(S.bewerbe[b.id]||b,neu,i))){
+        closeModal();toast("Die Standzuordnung hat sich geändert. Bitte öffne die Wertung erneut.");return;
+      }
+      const ersetzt=koepfe.map(k=>k.id).sort();
+      if(JSON.stringify(ersetzt)!==JSON.stringify((sonderKoepfe(neu,art==="verhalten").get(i)||[]).map(k=>k.id).sort())){
+        closeModal();toast("Das Protokoll hat sich geändert. Bitte öffne die Wertung erneut.");return;
+      }
+      if(!e.von||status==="bestaetigt"&&!wertung||status!=="zurueckgenommen"&&(art==="abzug"||koepfe.length>1&&!quelle||vorstufeFehlt))return;
+      const entscheidung=status==="zurueckgenommen"&&quelle?{...quelle,von:e.von}:e;
+      const bezuege=status==="zurueckgenommen"?{verwarnung:quelle?.verwarnung,ringabzug:quelle?.ringabzug}:vorstufen;
+      const id=uid(),eintrag={...entscheidung,id,zeit:new Date().toISOString(),konto:TEAM.data?.settings?.email||"",status,ersetzt,nr,
+        ...bezuege,wertung:status==="bestaetigt"?wertung:null,...(ruecknahmegrund?{grund:ruecknahmegrund,notiz:""}:{})};
+      UI.sonderErfasstVon=e.von;
+      if(art!=="verhalten")document.querySelectorAll(".shot").forEach(feld=>{if(feld.dataset.rid===r.id)delete feld.dataset.dirty});
+      closeModal();
+      put("ergebnisse",{...neu,wertungsprotokoll:{...neu.wertungsprotokoll,[id]:eintrag}});
+      toast(status==="bestaetigt"?"Wertung bestätigt.":status==="offen"?"Wertung offen vorgemerkt.":"Wertung zurückgenommen.");
+    };
+    el("swVon").value=TEAM.data?.settings?.email||UI.sonderErfasstVon||"";
+    on("swSchliessen","click",closeModal);
+    on("swWeitere","click",()=>{weiterer=true;el("swAbgegeben").value="";el("swTreffer").value="";el("swNachserie").value="";aktualisieren();el("swAbgegeben").focus()});
+    on("swSonderart","change",e=>{art=e.target.value;aktualisieren()});
+    on("swQuelle","change",e=>laden(koepfe.find(k=>k.id===e.target.value)||null));
+    onAll("[data-swart]","click",button=>{
+      const ziel=button.dataset.swart==="sonder"?el("swSonderart").value:button.dataset.swart;
+      const istVerhalten=art==="verhalten",wirdVerhalten=ziel==="verhalten";
+      if(istVerhalten!==wirdVerhalten){
+        entwuerfe.set(istVerhalten,{daten:daten(),quelle,weiterer});
+        koepfe=gruppen[Number(wirdVerhalten)];
+        const entwurf=entwuerfe.get(wirdVerhalten);
+        quelle=entwurf?entwurf.quelle:einzel(koepfe);
+        weiterer=entwurf?.weiterer||false;
+        art=ziel;
+        formular(entwurf?.daten||quelle);
+        konflikteAnzeigen();
+      }
+      art=ziel;aktualisieren();
+    });
+    const dialog=el("swTitel").closest(".sonder-dialog");
+    dialog.addEventListener("input",aktualisieren);
+    dialog.addEventListener("change",aktualisieren);
+    on("swBestaetigen","click",()=>speichern("bestaetigt"));
+    on("swOffen","click",()=>speichern("offen"));
+    on("swZurueck","click",e=>{
+      const box=el("swRueckBox"),grund=el("swRueckGrund");
+      if(box.hidden){
+        box.hidden=false;e.currentTarget.textContent="Rücknahme speichern";grund.focus();return;
+      }
+      if(!grund.value.trim()){grund.value="";grund.reportValidity();return}
+      speichern("zurueckgenommen",grund.value.trim());
+    });
+    laden(aktuell);
+    konflikteAnzeigen();
+    (koepfe.length>1?el("swQuelle"):dialog.querySelector("[data-swart].on")).focus();
+  },{aussenSchliessen:false});
+}
 function schuetzeDialog(s,onSaved){
   const n=!s;s=s||{vorname:"",nachname:"",geburtsjahr:"",geschlecht:"m",verein:"KSV Siemens",notiz:""};
   modal(`<h3 style="margin-top:0">${n?"Neue Person":"Person bearbeiten"}</h3>
@@ -3227,11 +3698,11 @@ function listeDaten(b,kal,xAlsPunktwert=false){
     const anm=[];const pre=r.dgs.length>1?`DG${bi+1}: `:"";
     const prev=rows[i-1],next=rows[i+1];
     if(next&&next.wert===r.wert)anm.push(pre+note(r,next));else if(prev&&prev.wert===r.wert)anm.push(pre+note(r,prev));
-    r.dgs.forEach((e,k)=>{if(e.notiz)anm.push((r.dgs.length>1?`DG${k+1}: `:"")+e.notiz)});
+    r.dgs.forEach((e,k)=>{const notiz=[e.notiz,sonderNotiz(e)].filter(Boolean).join(" · ");if(notiz)anm.push((r.dgs.length>1?`DG${k+1}: `:"")+notiz)});
     r.anm=anm.join("; ");
   });
   const details=[];
-  rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e,xAlsPunktwert),total:e.total,xs:xSumme(e),tv:vektoren.get(e),notiz:e.notiz||""})));
+  rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e,xAlsPunktwert),total:e.total,xs:xSumme(e),tv:vektoren.get(e),notiz:[e.notiz,sonderNotiz(e)].filter(Boolean).join(" · ")})));
   details.sort((x,y)=>y.total-x.total||vektorCmp(x.tv,y.tv)||x.name.localeCompare(y.name,"de")); // gleiche Reihung wie die Ergebnisliste
   const daten=[...new Set(antrittListe(b).filter(r=>komplett(b,r)).map(r=>r.datum).filter(Boolean))].sort();
   const klassen=wertungKlassen(rows);
@@ -3924,7 +4395,6 @@ function bind(){
   const b=UI.bewerbId&&S.bewerbe[UI.bewerbId];
   on("neuBewerb","click",()=>{UI.bewerbId="__neu";$("#app").innerHTML=vBewerbForm(null);bindForm(null)});
   onAll("[data-open]","click",e=>{UI.bewerbId=e.dataset.open;UI.tab="wertung";UI.editErg=null;UI.suche="";UI.zahlungsSuche="";render()});
-  on("zurueck","click",()=>{UI.bewerbId=null;render()});
   onAll("[data-tab]","click",e=>{
     const gewechselt=UI.tab!==e.dataset.tab;
     UI.tab=e.dataset.tab;UI.editErg=null;UI.suche="";render();
@@ -3990,7 +4460,7 @@ function bind(){
     onAll("[data-zahlung-oeffnen]","click",e=>zahlungenOeffnen(e.dataset.zahlungOeffnen));
     if(UI.tab==="teilnehmer"&&UI.tnSub==="zahlungen")bindZahlungsSuche();
     on("zurAufstellung","click",()=>{UI.tab="teilnehmer";UI.tnSub="aufstellung";render();window.scrollTo(0,0)});
-    onAll("[data-tnsub]","click",e=>{UI.tnSub=e.dataset.tnsub;render();window.scrollTo(0,0)});
+    onAll("[data-tnsub]","click",e=>{UI.tnSub=e.dataset.tnsub;UI.editErg=null;render();window.scrollTo(0,0)});
     onAll("[data-klasse]","change",e=>put("bewerbe",{...b,teilnehmer:b.teilnehmer.map(t=>t.sid===e.dataset.klasse?{...t,klasse:e.value}:t)}));
     onAll("[data-antritt-bezahlt]","change",e=>{
       const cent=startgeldCent(S.bewerbe[b.id]),key=e.dataset.antrittBezahlt;
@@ -4040,6 +4510,13 @@ function bind(){
       },"Ja, entfernen");
     });
     // Erfassung
+    onAll("[data-sonderwertung]","click",button=>{
+      const r=S.ergebnisse[button.dataset.sonderwertung],i=Number(button.dataset.serie);
+      if(!r||!sonderwertungSichtbar(b,r,i))return;
+      const eingabe=[...document.querySelectorAll(".shot")].filter(feld=>feld.dataset.rid===r.id)
+        .map(feld=>feld.value.trim()).filter(Boolean).join(", ");
+      sonderDialog(b,r,i,{wert:r.serien[i]??null,xs:r.xs?.[i]||0,schuss:eingabe||r.schuss?.[i]||""});
+    });
     on("eSid","change",e=>{UI.erfassSid=e.target.value;UI.erfassStand=$("#eStand").value.trim();render(true);const f=$("#ser0");f&&f.focus()});
     on("eStand","input",e=>{if(!UI.editErg)UI.erfassStand=e.target.value.trim()});
     on("eStand","keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();const s=$("#eSid");s&&s.focus()}});
@@ -4053,8 +4530,11 @@ function bind(){
       }
       return p;
     };
-    const recalc=()=>{let t=0,xx=0;sers.forEach(i=>{const p=leseSerie(i);
-      i.classList.toggle("bad",!p.ok);if(p.ok&&!p.leer){t+=p.v;xx+=p.x}});
+    const recalc=()=>{let t=0,xx=0;const r=S.ergebnisse[UI.editErg],w=r&&wertungsErgebnis(b,r);sers.forEach(i=>{
+      const nr=Number(i.dataset.i);
+      if(i.disabled){t+=w?.serien[nr]||0;xx+=w?.xs?.[nr]||0;return}
+      const p=leseSerie(i);
+      i.classList.toggle("bad",!p.ok);if(p.ok&&!p.leer){t+=p.v-(w?.verhalten?.[nr]?.abzug||0);xx+=p.x}});
       const e=$("#eTotal");if(e)e.textContent=num(Math.round(t*10)/10);const ex=$("#eX");if(ex)ex.textContent=xx?xx+" x (Innenzehner)":""};
     sers.forEach((i,ix)=>{i.addEventListener("input",recalc);i.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();if(sers[ix+1])sers[ix+1].focus();else $("#eSave").click()}})});
     recalc();
@@ -4120,8 +4600,10 @@ function bind(){
       return {ins,v,x,f,n:ins.length,warn,vals}};
     const dgUpdate=()=>{const msgs=[];
       [...new Set(shots.map(i=>i.dataset.rid))].forEach(rid=>{const r=S.ergebnisse[rid];if(!r)return;const st=rowState(rid);
-        const ser=[...r.serien],xs=[...(r.xs||[])];if(st.f){ser[UI.dgAktiv]=st.v;xs[UI.dgAktiv]=st.x}
-        const s=$("#dgsum_"+rid);if(s)s.textContent=!st.f&&standFrei(r)?"–":num(summe({serien:ser}));const sx=$("#dgx_"+rid);if(sx){const t=xSumme({xs});sx.textContent=t?t+"x":""}
+        const serien=[...r.serien],xs=[...(r.xs||[])];
+        if(st.f){serien[UI.dgAktiv]=st.v;xs[UI.dgAktiv]=st.x}
+        const w=wertungsErgebnis(b,{...r,serien,xs});
+        const s=$("#dgsum_"+rid);if(s)s.textContent=!st.f&&standFrei(r)?"–":num(summe(w));const sx=$("#dgx_"+rid);if(sx){const t=xSumme(w);sx.textContent=t?t+"x":""}
         st.warn.forEach(w=>msgs.push(`Stand ${esc(r.stand||"?")}, Schuss ${w.k+1}: ${esc(w.msg)}`))});
       const box=$("#dgWarn");if(box)box.innerHTML=msgs.length?`<div class="notice"><b>⚠ Bitte prüfen:</b><br>${msgs.join("<br>")}</div>`:"";return msgs.length};
     const weiter=i=>{const ix=shots.indexOf(i);if(shots[ix+1])shots[ix+1].focus()}; // Enter: nächstes Feld (kein automatisches Speichern)
@@ -4157,7 +4639,7 @@ function bind(){
           UI.lastShot=el.id;el.focus({preventScroll:true});markiere();
           const r=el.getBoundingClientRect(),pad=document.getElementById("zblock");
           const unten=pad?.getBoundingClientRect().top??innerHeight;
-          const oben=$("#bewerbskopf")?.getBoundingClientRect().bottom??80;
+          const oben=$(".subtabs")?.getBoundingClientRect().bottom??80;
           if(r.bottom>unten-10||r.top<oben+8)el.scrollIntoView({block:"center"});
         };
         if(v==="back"){const k=row.indexOf(t);let z=t;if(t.value===""&&k>0)z=row[k-1];z.value="";z.dataset.dirty="1";dgUpdate();fokus(z);return} // Löschen nur innerhalb dieses Standes
@@ -4177,7 +4659,9 @@ function bind(){
       const si=UI.dgAktiv,n=b.serien.length,dgid=UI.dg;
       const rids=[...new Set(shots.map(i=>i.dataset.rid))];
       const belegte=rids.map(rid=>({r:S.ergebnisse[rid],st:rowState(rid)})).filter(({r,st})=>r&&(!standFrei(r)||st.f>0));
-      if(!belegte.length){toast("Dieser Durchgang hat noch keinen belegten Stand.");return}
+      if(!belegte.length&&!Object.values(S.ergebnisse).some(r=>r.dg===dgid&&r.bewerbId===b.id&&hatSonderwertung(r))){
+        toast("Dieser Durchgang hat noch keinen belegten Stand.");return;
+      }
       const halb=belegte.filter(({st})=>st.f>0&&st.f<st.n);
       { // Kaliber für belegte Stände vor dem Speichern prüfen.
         const ohneKal=belegte.map(({r})=>r).filter(r=>r.kal!=="GK"&&r.kal!=="KK");
@@ -4222,6 +4706,7 @@ function bind(){
       const standFeld=$("#eStand"),datumFeld=$("#eDatum");
       const stand=standFeld.value.trim(),sid=$("#eSid").value,datum=datumFeld.value;
       const ed=UI.editErg&&S.ergebnisse[UI.editErg];
+      if(ed&&sid!==ed.sid&&hatSonderwertung(ed)){toast("Bitte nimm die Sonderwertung vor dem Wechsel der Person zurück.");return}
       if((!stand&&(ed?.dg||!sid))||(stand&&(!Number.isSafeInteger(Number(stand))||Number(stand)<1))){
         toast(ed?.dg?"Bitte eine gültige Stand-Nr. angeben.":"Bitte eine gültige Stand-Nr. oder einen Namen angeben.");standFeld.focus();return;
       }
@@ -4231,7 +4716,8 @@ function bind(){
       if(sid&&andere.some(r=>r.sid===sid)){
         toast("Diese Person ist im Durchgang bereits einem anderen Stand zugeordnet.");$("#eSid").focus();return;
       }
-      const ps=sers.map(i=>leseSerie(i,ed));
+      const ps=sers.map((feld,i)=>feld.disabled&&ed?
+        {ok:true,v:ed.serien[i]??null,x:ed.xs?.[i]||0,schuss:ed.schuss?.[i]||""}:leseSerie(feld,ed));
       const fehler=ps.findIndex(p=>!p.ok||p.leer);
       if(fehler>=0){
         const p=ps[fehler];
@@ -4252,16 +4738,27 @@ function bind(){
         put("ergebnisse",o);
         if(ed?.datum!==datum)andere.filter(r=>r.datum!==datum).forEach(r=>put("ergebnisse",{...r,datum}));
       }finally{batch=vorher;saveLocal()}
-      toast(sid?`${stand?"Stand "+stand+" · ":""}${sName(S.schuetzen[sid])}: ${num(total)} Ringe gespeichert.`:`Stand ${stand}: ${num(total)} Ringe gespeichert – Name kann später zugeordnet werden.`);
+      const gespeichert=wertungsErgebnis(b,o);
+      const meldung=sonderStatusText(gespeichert)||`${num(gespeichert.total)} Ringe gespeichert`;
+      toast(sid?`${stand?"Stand "+stand+" · ":""}${sName(S.schuetzen[sid])}: ${meldung}.`:`Stand ${stand}: ${meldung} – Name kann später zugeordnet werden.`);
       UI.editErg=null;UI.erfassStand="";
       if(!ed){UI.erfassSid="";render();const s=$("#eStand");s&&s.focus()}else render();
     });
-    onAll("[data-editerg]","click",e=>{const r0=S.ergebnisse[e.dataset.editerg];
-      if(r0&&r0.dg&&!komplett(b,r0)){UI.tab="erfassung";UI.erfMode="serie";UI.dg=r0.dg;UI.dgSerie=null;render();window.scrollTo(0,0);return}
-      UI.editErg=e.dataset.editerg;UI.erfassSid=(S.ergebnisse[e.dataset.editerg]||{}).sid||"";UI.tab="erfassung";render();window.scrollTo(0,0)});
+    onAll("[data-editerg]","click",e=>{
+      const ergebnis=S.ergebnisse[e.dataset.editerg];
+      if(!ergebnis)return;
+      UI.tab="teilnehmer";UI.tnSub="erfassung";
+      if(ergebnis.dg&&!komplett(b,ergebnis)){
+        UI.editErg=null;UI.erfMode="serie";UI.dg=ergebnis.dg;UI.dgSerie=null;
+      }else{
+        UI.editErg=ergebnis.id;UI.erfassSid=ergebnis.sid||"";
+      }
+      render();window.scrollTo(0,0);
+    });
     onAll("[data-kal]","change",e=>{
       const r=S.ergebnisse[e.dataset.rid];if(!r)return;
       const kal=e.checked?e.dataset.kal:"";if((r.kal||"")===kal)return;
+      if(hatSonderwertung(r)){e.checked=r.kal===e.dataset.kal;toast("Bitte nimm die Sonderwertung vor dem Kaliberwechsel zurück.");return}
       if(!antrittErlaubt(S.bewerbe[b.id],r.sid,r,kal)){e.checked=r.kal===e.dataset.kal;return}
       put("ergebnisse",{...r,kal});
     });
@@ -4280,7 +4777,10 @@ function bind(){
       };
       if(v==="__weitere"){e.value="";UI.weitere=rid;render(true);const s=document.querySelectorAll(`[data-assign="${rid}"]`)[1];if(s){s.focus();try{s.showPicker&&s.showPicker()}catch(x){}}return}
       if(v==="__neu"){e.value="";schuetzeDialog(null,o=>fertig(o.id));return}
-      if(v==="__weg"){UI.nameEdit=null;const {antrittStatus,...ergebnis}=r;put("ergebnisse",{...ergebnis,sid:""});toast(`Zuordnung von Stand ${r.stand||"?"} entfernt.`);return}
+      if(v==="__weg"){
+        if(hatSonderwertung(r)){e.value="";toast("Bitte nimm die Sonderwertung vor dem Entfernen der Person zurück.");return}
+        UI.nameEdit=null;const {antrittStatus,...ergebnis}=r;put("ergebnisse",{...ergebnis,sid:""});toast(`Zuordnung von Stand ${r.stand||"?"} entfernt.`);return;
+      }
       if(r&&r.sid===v){UI.nameEdit=null;render(true);return}
       fertig(v)});
     onAll("[data-delerg]","click",e=>{const r=S.ergebnisse[e.dataset.delerg];bestaetigen(`Ergebnis ${num(r.total)} von ${r.sid?esc(sName(S.schuetzen[r.sid])):"Stand "+esc(r.stand||"?")} (${fmtD(r.datum)}) löschen?`,()=>del("ergebnisse",r.id))});
@@ -4598,7 +5098,7 @@ function bindForm(b){
       if(checked===false)ergebnisFunktionen[feld]=false;
       else if(checked===true)delete ergebnisFunktionen[feld];
     }
-    if(b)o.ergebnisFunktionen=ergebnisFunktionen;
+    if(b||Object.keys(ergebnisFunktionen).length)o.ergebnisFunktionen=ergebnisFunktionen;
     if(startgeldWert!==null)o.startgeldCent=startgeldWert;
     put("bewerbe",o);UI.bewerbId=o.id;UI.tab=b?"einstellungen":"teilnehmer";if(!b)UI.tnSub="teilnehmer";render();toast(b?"Gespeichert.":"Bewerb angelegt – jetzt Teilnehmer melden.");
   });
@@ -4606,7 +5106,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v122";
+const APP_VERSION="team-v146";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})
@@ -4617,8 +5117,9 @@ try{document.getElementById("kopfLogo").src=VEREIN.logo}catch(e){}
 on("uhrMini","click",uhrBewerbOeffnen);
 on("teamLoginLink","click",zurTeamAnmeldung);
 document.getElementById("brand").onclick=()=>{if(!appReady)return;UI.view="bewerbe";UI.bewerbId=null;location.hash="bewerbe";render()};
-const h=(location.hash||"").slice(1);if(["bewerbe","schuetzen","daten"].includes(h))UI.view=h;
-window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(appReady&&["bewerbe","schuetzen","daten"].includes(h)&&h!==UI.view){UI.view=h;UI.bewerbId=null;render()}});
+const hauptseiten=["bewerbe","schuetzen","regelwerke","daten"];
+const h=(location.hash||"").slice(1);if(hauptseiten.includes(h))UI.view=h;
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(appReady&&hauptseiten.includes(h)&&h!==UI.view){UI.view=h;UI.bewerbId=null;render()}});
 document.getElementById("speichBtn").onclick=()=>{if(appReady)return TEAM.data?teamSave():DATEI.klick()};
 document.getElementById("ungesp").onclick=e=>{e.stopPropagation();if(appReady)DATEI.klick()};
 

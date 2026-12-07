@@ -41,8 +41,40 @@ h2{font-size:20px;margin:0 0 10px} h3{font-size:16px;margin:16px 0 8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .row>*{flex:1 1 160px}
 label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.bewerbsformular-zeile{margin-top:10px}
+.bewerbsformular-abschnitt{margin-top:12px}
+.bewerbsformular-breit{flex:2 1 300px}
+.bewerbsfunktion-auswahl{margin-top:5px}
 .bewerbsfunktion-export{display:flex;align-items:center;gap:8px;min-height:32px;margin:6px 0 0}
 .bewerbsfunktion-export input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+.bewerb-neu{padding:10px 12px}
+.bewerb-neu .row{gap:6px 8px}
+.bewerb-neu .row>*{min-width:0;flex-basis:132px}
+.bewerb-neu .row>.bewerbsformular-breit{flex-basis:250px}
+.bewerb-neu :is(.bewerbsformular-zeile,.bewerbsformular-abschnitt){margin-top:6px}
+.bewerb-neu :is(input:not([type=file]),select){min-width:0;min-height:32px;padding:4px 8px}
+.bewerb-neu .bewerbsfunktion-auswahl{margin-top:3px}
+.bewerb-neu .b{min-height:32px;padding:5px 10px}
+.bewerb-neu .katbtn{min-width:120px;height:36px;padding:0 10px;font-size:14px}
+.bewerb-neu .spass-trefferwerte{margin-top:6px;padding:8px 10px}
+.bewerb-neu h3{margin:8px 0 4px}
+.bewerb-neu .right{margin-top:8px}
+.bewerb-neu .bewerbsformular-hinweise{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column;gap:2px 10px;margin-top:8px}
+.bewerb-neu .bewerbsformular-hinweise :is(h3,p){margin:0}
+.bewerb-neu .bewerbsformular-hinweise h3{font-size:14px}
+@media (max-width:540px){
+  .bewerb-neu .row>*{flex-basis:calc(50% - 4px)}
+  .bewerb-neu .row>:is(.bewerbsformular-breit,.bewerbsfunktion){flex-basis:100%}
+}
+@media (min-width:361px) and (max-width:540px){
+  .bewerb-neu .bewerbsfunktion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+  .bewerb-neu .bewerbsfunktion>label{grid-column:1/-1}
+  .bewerb-neu .bewerbsfunktion-auswahl{margin-top:0}
+}
+@media (pointer:coarse){
+  .bewerb-neu :is(input:not([type=file]),select,.b){min-height:40px}
+  .bewerb-neu .katbtn{min-height:44px}
+}
 button,input,select,textarea,a,label,summary,.chip,.click,[data-editsch]{touch-action:manipulation}
 html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px) + 8px)}
 *{-webkit-tap-highlight-color:rgba(0,0,0,0)}
@@ -148,9 +180,22 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .tabico{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:5px}
 .urkunden-spalte,.namensaktion-spalte{text-align:center;width:1%;white-space:nowrap}
 .tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
-.range-officer{--ro-karte:#cddad7;--ro-trenner:#e0e8e6;--ro-besetzt:#dcefe5;--ro-besetzt-text:#1d443b;--ro-besetzt-linie:#28594a;--ro-besetzt-gestell:#90ad9b;--ro-besetzt-punkt:#df9956;--ro-besetzt-status:#235c49;--ro-besetzt-statuspunkt:#b8e3cc;--ro-frei:#ffe4a8;--ro-frei-text:#5d3910;--ro-frei-linie:#865816;--ro-frei-gestell:#a57a38;--ro-frei-punkt:#b77925;--ro-frei-status:#ffca61;--ro-frei-rand:#ab711d;--ro-zielmitte:#fff;--ro-frei-zielmitte:#fff9ed}
+.range-officer{
+  --ro-karte:#cddad7;--ro-trenner:#e0e8e6;
+  --ro-laeuft-bg:#dcefe5;--ro-laeuft-text:#1d443b;
+  --ro-besetzt:#f5a4a8;--ro-besetzt-text:#501d21;--ro-besetzt-linie:#862f37;
+  --ro-besetzt-gestell:#a45c61;--ro-besetzt-punkt:#c6525a;--ro-zielmitte:#fff5f5;
+  --ro-besetzt-status:#8c2830;--ro-besetzt-statuspunkt:#ffd1d5;
+  --ro-frei:#d8f4c9;--ro-frei-text:#214422;--ro-frei-linie:#3b734a;
+  --ro-frei-gestell:#67966a;--ro-frei-punkt:#5a9b5d;--ro-frei-zielmitte:#f6fff1;
+  --ro-frei-status:#a7db92;--ro-frei-rand:#548652
+}
 @media(prefers-color-scheme:dark){
-  .range-officer{--ro-karte:#3a5250;--ro-trenner:#30413f;--ro-besetzt:#203f35;--ro-besetzt-text:#e0f6eb;--ro-besetzt-linie:#a6d7bf;--ro-besetzt-gestell:#7eab96;--ro-besetzt-status:#295e4d;--ro-frei:#654918;--ro-frei-text:#ffebbe;--ro-frei-linie:#f5cf7a;--ro-frei-gestell:#d6ac57;--ro-frei-punkt:#f7ce73;--ro-zielmitte:#203f35;--ro-frei-zielmitte:#654918}
+  .range-officer{
+    --ro-karte:#3a5250;--ro-trenner:#30413f;
+    --ro-laeuft-bg:#203f35;--ro-laeuft-text:#e0f6eb;
+    --ro-besetzt:#e9959b;--ro-frei:#c8edb7
+  }
 }
 .ro-kopf,.ro-durchgang-kopf,.ro-durchgang-zeit,.ro-durchgang-aktionen{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .ro-kopf{justify-content:space-between;margin:0 0 8px}
@@ -162,7 +207,7 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .ro-uhrzeit{padding:2px 7px;border-radius:4px;background:var(--card);color:var(--ink);font-size:19px;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ro-tag .plantag-titel{position:sticky;top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px));z-index:3;margin:0 0 6px;background:var(--plantag-bg);border-radius:0 6px 6px 0}
 .ro-durchgang-kopf .ro-marke{font-size:12px;font-weight:650;padding:2px 9px}
-.ro-durchgang-kopf .ro-laeuft{background:var(--ro-besetzt);color:var(--ro-besetzt-text)}
+.ro-durchgang-kopf .ro-laeuft{background:var(--ro-laeuft-bg);color:var(--ro-laeuft-text)}
 .ro-durchgang-kopf .ro-geplant,.ro-durchgang-kopf .ro-fertig{background:var(--bg);color:var(--muted)}
 .ro-abschluss{display:inline-flex;align-items:center;gap:5px;margin:0;min-height:29px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
 .ro-abschluss input{width:22px;height:22px;margin:0;padding:0}
@@ -173,7 +218,7 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .ro-staende{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:8px;list-style:none;margin:0;padding:6px}
 .ro-leer{margin:8px 12px}
 .ro-stand{--ro-flache:var(--ro-besetzt);--ro-standtext:var(--ro-besetzt-text);--ro-linie:var(--ro-besetzt-linie);--ro-gestell:var(--ro-besetzt-gestell);--ro-punkt:var(--ro-besetzt-punkt);--ro-mitte:var(--ro-zielmitte);--ro-status:var(--ro-besetzt-status);--ro-statuspunkt:var(--ro-besetzt-statuspunkt);--ro-statustext:#fff;--ro-statusrand:transparent;background:var(--ro-flache);color:var(--ro-standtext);border-radius:7px;display:flex;flex-direction:column;align-items:center;min-height:112px;min-width:0;padding:3px 6px;text-align:center;position:relative}
-.ro-stand-frei{--ro-flache:var(--ro-frei);--ro-standtext:var(--ro-frei-text);--ro-linie:var(--ro-frei-linie);--ro-gestell:var(--ro-frei-gestell);--ro-punkt:var(--ro-frei-punkt);--ro-mitte:var(--ro-frei-zielmitte);--ro-status:var(--ro-frei-status);--ro-statuspunkt:#865816;--ro-statustext:#4a2d0b;--ro-statusrand:var(--ro-frei-rand)}
+.ro-stand-frei{--ro-flache:var(--ro-frei);--ro-standtext:var(--ro-frei-text);--ro-linie:var(--ro-frei-linie);--ro-gestell:var(--ro-frei-gestell);--ro-punkt:var(--ro-frei-punkt);--ro-mitte:var(--ro-frei-zielmitte);--ro-status:var(--ro-frei-status);--ro-statuspunkt:var(--ro-frei-linie);--ro-statustext:var(--ro-frei-text);--ro-statusrand:var(--ro-frei-rand)}
 .ro-stand:not(:last-child)::after{content:"";position:absolute;inset:4px -5px 4px auto;width:1px;background:var(--ro-trenner)}
 .ro-ziel{width:46px;height:34px;flex:none}
 .ro-stand-label{font-size:10px;font-weight:650;line-height:1.1;letter-spacing:1.4px}
@@ -508,7 +553,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v118"></script>
+<script src="ksv-sync.js?v=team-v122"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -2421,9 +2466,9 @@ function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
 }
 
 const BEWERBSFUNKTIONEN=[
-  {feld:"rangeOfficer",id:"fRangeOfficer",titel:"Range Officer"},
-  {feld:"leiter",id:"fLeiter",titel:"Bewerbsleiter"},
-  {feld:"schuetzenmeister",id:"fSM",titel:"Schützenmeister"}
+  {feld:"rangeOfficer",id:"fRangeOfficer",titel:"Range Officer",standard:"Roman Schaidl"},
+  {feld:"leiter",id:"fLeiter",titel:"Bewerbsleiter",standard:"Rene Rienzner"},
+  {feld:"schuetzenmeister",id:"fSM",titel:"Schützenmeister",standard:"Herbert Krasinger"}
 ];
 function funktionSichtbar(b,feld){return b.ergebnisFunktionen?.[feld]!==false}
 function sichtbarerFunktionsname(b,feld){return funktionSichtbar(b,feld)&&typeof b[feld]==="string"?b[feld].trim():""}
@@ -2557,23 +2602,27 @@ function vBewerbForm(b){
   const gesperrt=fixiert?" disabled":"";
   const spass=b.programm==="spass",gespeicherteWerte=spassTrefferwerte(ser[0]),altSpass=spass&&gespeicherteWerte===null;
   const punkte=altSpass?[]:gespeicherteWerte||SPASS_STANDARD;
-  return `<div class="card"><h3 style="margin-top:0">${n?"Neuer Bewerb":"Einstellungen"}</h3>
-  <div class="row"><div style="flex:2 1 300px"><label>Name des Bewerbs</label><input id="fName" value="${esc(b.name)}" placeholder="z. B. KSV Herbstbewerb 2026"></div>
+  const namensoptionen=BEWERBSFUNKTIONEN.map(({standard})=>`<option value="${esc(standard)}">${esc(standard)}</option>`).join("");
+  return `<div class="card${n?" bewerb-neu":""}"><h3 style="margin-top:0">${n?"Neuer Bewerb":"Einstellungen"}</h3>
+  <div class="row"><div class="bewerbsformular-breit"><label>Name des Bewerbs</label><input id="fName" value="${esc(b.name)}" placeholder="z. B. KSV Herbstbewerb 2026"></div>
   <div><label for="fStartgeld">Startgeld in Euro</label><input id="fStartgeld" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 10,00" value="${startgeld===null?"":(startgeld/100).toFixed(2).replace(".",",")}"${n||startgeld!==null?" required":""}></div>
   <div><label>Status</label><select id="fStatus"><option value="offen" ${b.status!=="abgeschlossen"?"selected":""}>offen</option><option value="abgeschlossen" ${b.status==="abgeschlossen"?"selected":""}>abgeschlossen</option></select></div></div>
-  <div class="row" style="margin-top:10px">${BEWERBSFUNKTIONEN.map(({feld,id,titel})=>`
-    <div><label for="${id}">${titel}</label><input id="${id}" value="${esc(b[feld]||"")}" placeholder="Vor- und Nachname" autocomplete="off">
+  <div class="row bewerbsformular-zeile">${BEWERBSFUNKTIONEN.map(({feld,id,titel,standard})=>`
+    <div class="bewerbsfunktion"><label for="${id}">${titel}</label><input id="${id}" value="${esc(n?standard:b[feld]??"")}" placeholder="Vor- und Nachname" autocomplete="off">
+    <select class="bewerbsfunktion-auswahl" data-bewerbsfunktion-auswahl="${id}" aria-label="Name für ${titel} übernehmen">
+      <option value="">Name auswählen …</option>${namensoptionen}
+    </select>
     ${n?"":`<label class="bewerbsfunktion-export" for="${id}Export"><input type="checkbox" id="${id}Export" data-keepchecked aria-label="${titel} in Ergebnisliste und Urkunden anzeigen"${funktionSichtbar(b,feld)?" checked":""}>In Ergebnisliste und Urkunden anzeigen</label>`}</div>`).join("")}</div>
-  <div class="row" style="margin-top:10px"><div><label>Beginn</label><input type="date" id="fStart" value="${esc(b.start)}"></div>
+  <div class="row bewerbsformular-zeile"><div><label>Beginn</label><input type="date" id="fStart" value="${esc(b.start)}"></div>
   <div><label for="fEnde">Ende</label><input type="date" id="fEnde" value="${esc(b.ende||"")}"></div>
 </div>
-  <div style="margin-top:12px"><label>Ausschreibung</label>
+  <div class="bewerbsformular-abschnitt"><label>Ausschreibung</label>
   <div class="flex" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="b g" id="fAusBtn">📄 Ausschreibung hochladen (PDF)</button><input type="file" id="fAusPdf" accept=".pdf,application/pdf" style="display:none">
   <span id="fAusInfo" class="small muted"></span><button type="button" class="b d sm" id="fAusDel" style="display:none">Entfernen</button></div>
   <div id="fAusVorschau" class="small" style="display:none;margin-top:6px;max-height:170px;overflow:auto;white-space:pre-wrap;background:#fff;border:1px solid #d7dde0;border-radius:8px;padding:8px 10px"></div>
   <p class="small muted" style="margin:4px 0 0">In Excel erscheint der Text im Blatt „Ausschreibung“. Im PDF stehen die Originalseiten vor der Ergebnisliste. Die Ergebnisseiten verwenden das KSV-Logo als Wasserzeichen.</p></div>
 
-  <div class="row" style="margin-top:10px"><div style="flex:2 1 300px"><label>Programm</label><select id="fProg"${gesperrt}>${Object.entries(PROGRAMME).map(([k,p])=>`<option value="${k}" ${b.programm===k?"selected":""}>${p.name}</option>`).join("")}</select></div></div>
+  <div class="row bewerbsformular-zeile"><div class="bewerbsformular-breit"><label>Programm</label><select id="fProg"${gesperrt}>${Object.entries(PROGRAMME).map(([k,p])=>`<option value="${k}" ${b.programm===k?"selected":""}>${p.name}</option>`).join("")}</select></div></div>
   <div id="fSpassBox" class="spass-trefferwerte"${spass&&(!altSpass||!fixiert)?"":" hidden"}>
     <h3 style="margin:0">Trefferwerte</h3>
     <p id="fSpassHilfe" class="small muted" style="margin:4px 0">Werte mit Komma trennen. F steht für 0 Punkte.${altSpass?" Leere Felder behalten den bisherigen Wertebereich bei.":""}</p>
@@ -2584,7 +2633,7 @@ function vBewerbForm(b){
     <div id="fSpassVorschau" aria-live="polite"></div>
   </div>
   ${fixiert?'<p class="small muted">Das Serienprogramm ist gesperrt, weil bereits Durchgänge vorhanden sind.</p>':""}
-  <div style="margin-top:12px"><label>Kategorie (für Wertung und Excel – eine oder beide wählen)</label>
+  <div class="bewerbsformular-abschnitt"><label>Kategorie (für Wertung und Excel – eine oder beide wählen)</label>
   <div class="flex">${[["GK","Großkaliber"],["KK","Kleinkaliber"]].map(([k,l])=>`<button type="button" class="katbtn ${(b.kaliber||[]).includes(k)?"on":""}" data-katbtn="${k}">${(b.kaliber||[]).includes(k)?"✓ ":""}${l}</button>`).join("")}</div></div>
   <div id="freiBox" style="${b.programm==="frei"||b.programm==="spass"?"":"display:none"}"><h3 id="freiTitel">${b.programm==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)"}</h3>
     <div class="row"><div><label>Anzahl Serien</label><input type="number" id="fAnz" min="1" max="40" value="${ser.length||4}"${gesperrt}></div>
@@ -2592,10 +2641,12 @@ function vBewerbForm(b){
     <div id="fMaxBox"${spass&&!altSpass?" hidden":""}><label>Größter Wert je Schuss</label><input type="number" id="fMaxRing" min="1" value="${esc(ser[0]?.maxRing||10)}"${gesperrt}></div>
     <div id="minBox"${altSpass?"":" hidden"}><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${esc(ser[0]?.minRing??0)}"${gesperrt}></div>
     <div><label>Bezeichnung</label><input id="fLabel" value="${esc((b.programm==="frei"||b.programm==="spass")&&ser[0]?.label?ser[0].label.replace(/\s*\d+$/,""):"Serie")}"${gesperrt}></div></div></div>
-  <h3>Wertungsmodus</h3>
-  <p class="small muted">${WERTUNG}.</p>
-  <h3>Max. Durchgänge je Person</h3>
-  <p class="small muted">${MAX_ANTRITTE} je Kaliber.</p>
+  <div class="bewerbsformular-hinweise">
+    <h3>Wertungsmodus</h3>
+    <p class="small muted">${WERTUNG}.</p>
+    <h3>Max. Durchgänge je Person</h3>
+    <p class="small muted">${MAX_ANTRITTE} je Kaliber.</p>
+  </div>
   <div class="right">${n?`<button class="b g" id="fAbbr">Abbrechen</button>`:`<button class="b d" id="fDel">Bewerb löschen</button>`}<button class="b" id="fSave">${n?"Bewerb anlegen":"Speichern"}</button></div></div>`;
 }
 
@@ -4425,6 +4476,13 @@ function ausAnzeige(a){const i=$("#fAusInfo"),v=$("#fAusVorschau"),d=$("#fAusDel
   d.style.display=a?"":"none";v.style.display=vorschau?"":"none";v.textContent=vorschau;}
 function bindForm(b){
   let ausschreibung=ausschreibungVon(b),laedt=false;
+  onAll("[data-bewerbsfunktion-auswahl]","change",auswahl=>{
+    const feld=document.getElementById(auswahl.dataset.bewerbsfunktionAuswahl);
+    if(!feld||!auswahl.value)return;
+    feld.value=auswahl.value;
+    feld.dispatchEvent(new Event("input",{bubbles:true}));
+    auswahl.value="";
+  });
   const speichern=$("#fSave"),hochladen=$("#fAusBtn"),entfernen=$("#fAusDel");
   const beginn=$("#fStart"),ende=$("#fEnde"),startgeld=$("#fStartgeld");
   const plusFeld=$("#fSpassPlus"),minusFeld=$("#fSpassMinus");
@@ -4548,7 +4606,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v118";
+const APP_VERSION="team-v122";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

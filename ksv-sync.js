@@ -218,6 +218,13 @@ globalThis.KSVTeam = (() => {
     };
   }
 
+  function trefferNeustartKonflikt(alt, links, rechts) {
+    if (!links || !rechts || links.trefferNeustart === rechts.trefferNeustart) return false;
+    const wertungGeaendert = stand => stand.trefferNeustart !== alt?.trefferNeustart || stand.sid !== alt?.sid || stand.kal !== alt?.kal ||
+      !equal(stand.punkte, alt?.punkte) || !equal(stand.wertungsprotokoll, alt?.wertungsprotokoll);
+    return wertungGeaendert(links) && wertungGeaendert(rechts);
+  }
+
   function merge(base, local, remote, joining = false) {
     const output = empty();
     const newConflicts = {};
@@ -284,7 +291,13 @@ globalThis.KSVTeam = (() => {
               if (!vorher && links && rechts && id.startsWith("plan-") && a.dg === b.dg) {
                 vorher = { punkte: Object.fromEntries(keys(links.punkte, rechts.punkte).map(index => [index, [null, 0, ""]])) };
               }
-              value = ergebnis(combine(vorher, links, rechts, [], add));
+              if (trefferNeustartKonflikt(vorher, links, rechts)) {
+                // Zuordnung und Treffer aus verschiedenen Belegungen desselben Stands zusammenhalten.
+                add([], links, rechts);
+                value = ergebnis(rechts);
+              } else {
+                value = ergebnis(combine(vorher, links, rechts, [], add));
+              }
             } else {
               value = combine(old, a, b, [], add);
             }
@@ -996,5 +1009,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v158", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege };
+  return { version: "team-v170", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege };
 })();

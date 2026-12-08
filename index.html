@@ -16,10 +16,10 @@
 :root{
   --bg:#f4f6f7; --card:#fff; --ink:#1b2a30; --muted:#5d6f76; --line:#dde4e7;
   --acc:#00808a; --acc2:#006a72; --accsoft:#e3f3f4; --warn:#b4561b; --warnsoft:#fbeee5;
-  --ok:#2c7a3f; --gold:#c9a227; --silver:#9aa4a8; --bronze:#b07a45; --radius:10px;
+  --ok:#2c7a3f; --gold:#c9a227; --silver:#9aa4a8; --bronze:#b07a45; --radius:10px; --dg-ohne-schuetzen-bg:#cbd0d3;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#121a1d;--card:#1b2529;--ink:#e6eef0;--muted:#97a9af;--line:#2c3a3f;--accsoft:#163538;--warnsoft:#3a271b;}
+  :root{--bg:#121a1d;--card:#1b2529;--ink:#e6eef0;--muted:#97a9af;--line:#2c3a3f;--accsoft:#163538;--warnsoft:#3a271b;--dg-ohne-schuetzen-bg:#121516;}
 }
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
@@ -89,6 +89,8 @@ label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
 .bewerb-neu .spass-trefferwerte{margin-top:6px;padding:8px 10px}
 .bewerb-neu h3{margin:8px 0 4px}
 .bewerb-neu .right{margin-top:8px}
+.bewerbsformular-kopf{margin-bottom:12px}
+.bewerbsformular-kopf h3{margin:0}
 .bewerb-neu .bewerbsformular-hinweise{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column;gap:2px 10px;margin-top:8px}
 .bewerb-neu .bewerbsformular-hinweise :is(h3,p){margin:0}
 .bewerb-neu .bewerbsformular-hinweise h3{font-size:14px}
@@ -126,6 +128,7 @@ details.standmehr>summary::-webkit-details-marker{display:none}
 .dgtab{--dg-schuss-min:34px}
 .dgtab th{padding:4px}
 .dgtab td{padding:3px 4px}
+.dgtab .dg-ohne-schuetzen{background-color:var(--dg-ohne-schuetzen-bg)}
 .dgtab .dg-stand{font-size:17px;font-weight:700}
 .dgtab .dg-verein{min-width:90px;overflow-wrap:anywhere}
 .dg-kaliber{white-space:nowrap;width:1%}
@@ -160,7 +163,6 @@ details.standmehr>summary::-webkit-details-marker{display:none}
   .dgtab{font-size:13px}
   .dgtab :is(th,td){padding-inline:3px}
   .dgtab th.namensaktion-spalte{white-space:normal}
-  .dg-bisher{display:none}
 }
 @media (pointer:coarse){
   .dgtab{--dg-schuss-min:42px}
@@ -392,21 +394,34 @@ body.mituhr main{padding-bottom:90px}
 @media(pointer:coarse){.uhrsound label,.ladebtn{min-height:40px}}
 .padtoggle{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px;cursor:pointer;padding:8px 0}.padtoggle input{width:22px;height:22px;margin:0}
 .ziffernblock{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--card);border-top:2px solid var(--acc);box-shadow:0 -4px 16px rgba(0,0,0,.15);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.pad-scheibe{margin:0;text-align:center;font-size:15px;font-weight:700;color:var(--ink)}
+.dg-save{margin-inline-start:auto;font-size:16px;padding:10px 20px}
 .padrow{display:flex;gap:6px;justify-content:center}
 .padkey{flex:1 1 0;max-width:96px;min-height:58px;font:inherit;font-size:24px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.padkey[hidden]{display:none}
 .padkey:active{transform:scale(.95);background:var(--accsoft)}
 .padkey.px{background:var(--acc);color:#fff;border-color:var(--acc)}.padkey.pf{background:#c0392b;color:#fff;border-color:#c0392b}
 .padkey.pb,.padkey.pr{font-size:17px;max-width:200px;flex:2 1 0}.padkey.pn{font-size:20px}
 .padkey.pm{background:#7a3e9d;color:#fff;border-color:#7a3e9d}.padkey.pm[aria-pressed="true"]{outline:4px solid #e0a800}
-.padrow.spass-werte{justify-content:flex-start;overflow-x:auto}
+.pad-treffer{justify-content:flex-start;overflow-x:auto}
 .spass-werte .padkey{flex:0 0 auto;min-width:50px;max-width:none;padding:0 8px}
-.spass-werte .padkey:first-child{margin-inline-start:auto}.spass-werte .padkey:last-child{margin-inline-end:auto}
+.pad-treffer .padkey:first-child{margin-inline-start:auto}
+.pad-treffer .padkey:last-child{margin-inline-end:auto}
+@media(max-width:640px){
+  .pad-treffer{gap:4px}
+  .pad-treffer:not(.spass-werte) .padkey{font-size:clamp(16px,5vw,24px);padding-inline:3px}
+  .pad-scheibe{font-size:14px}
+}
+@media(max-width:640px),(max-height:820px){.padkey{min-height:44px}}
 .spass-trefferwerte{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .spass-vorschau{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .spass-vorschau .pill{font-variant-numeric:tabular-nums}
 .spass-vorschau .minus{background:#7a3e9d;color:white}.spass-vorschau .null{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .shot.padfokus{outline:3px solid var(--acc);outline-offset:1px;background:var(--accsoft)}
-body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mitpad #toast{bottom:160px;z-index:20}
+body.mitpad:has(.pad-scheibe){--pad-abstand:198px}
+body.mitpad main{padding-bottom:var(--pad-abstand,170px)}
+body.mitpad #uhrMini{bottom:var(--pad-abstand,170px)}
+body.mitpad #toast{bottom:calc(var(--pad-abstand,170px) - 10px);z-index:20}
 .plantag-1{--plantag-farbe:#298b82;--plantag-bg:#e7f5f2}
 .plantag-2{--plantag-farbe:#8562b3;--plantag-bg:#f2ecfa}
 .plantag-3{--plantag-farbe:#467caf;--plantag-bg:#eaf2fb}
@@ -488,6 +503,11 @@ body.mitpad main{padding-bottom:170px}body.mitpad #uhrMini{bottom:170px}body.mit
 .subtabs,.ueberblick-kennzahlen{position:sticky;top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px));z-index:3;padding:6px 0;background:var(--bg)}
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;padding:4px 0}
 .subtab{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:5px 12px;min-height:38px;border:2px solid var(--acc);border-radius:999px;background:none;color:var(--acc);cursor:pointer}.subtab .tabico{margin:0}.subtab.on{background:var(--acc);color:#fff}
+@media(max-width:740px){
+  body:has(.dgtab) .bewerbstitel>.small{display:none}
+  body:has(.dgtab) :is(#bewerbsreiter,.subtabs){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+  body:has(.dgtab) :is(#bewerbsreiter,.subtabs) button{flex:none}
+}
 .tn-gemeldet-liste{border-inline:1px solid transparent}
 .tngem{
   --tn-datum-breite:92px;
@@ -610,7 +630,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v158"></script>
+<script src="ksv-sync.js?v=team-v170"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1095,7 +1115,7 @@ function spassSchuss(text,werte){
   return wert===0||werte.includes(wert)?wert:null;
 }
 /* Serien-Eingabe: Summe ("47"), Summe + X ("47xx" = 47 Ringe, davon 2 X) oder Einzelschüsse ("x 10 9 9 8"). x = 10er-Treffer (Innenzehner). */
-function parseSerie(str,se){
+function parseSerie(str,se,mindesttreffer=0){
   let s=String(str??"").trim().toLowerCase().replace(/−/g,"-");if(!s)return {leer:true,ok:true};
   const trefferwerte=spassTrefferwerte(se);
   if(trefferwerte){
@@ -1113,7 +1133,7 @@ function parseSerie(str,se){
     for(const p of parts){
       if(/^[xf]+$/.test(p)){
         for(const schuss of p){if(schuss==="x"){x++;v+=maxR}einzel.push(schuss.toUpperCase())}
-      }else if(/^-?\d+$/.test(p)&&+p<=maxR&&+p>=minR){
+      }else if(/^-?\d+$/.test(p)&&+p<=maxR&&+p>=minR&&(!mindesttreffer||+p===0||+p>=mindesttreffer)){
         v+=+p;einzel.push(String(+p))
       }else return {ok:false};
     }
@@ -1123,7 +1143,8 @@ function parseSerie(str,se){
     x=m[1].length+m[3].length;v=m[2]!=null?+m[2]:maxR*x;
     if(sch===1)einzel.push(x?"X":String(v));
   }
-  const ok=v>=mn&&v<=mx&&x<=sch&&(minR<0||x*maxR<=v);
+  const rest=v-x*maxR;
+  const ok=v>=mn&&v<=mx&&x<=sch&&(minR<0||rest>=0)&&(!mindesttreffer||rest===0||rest>=mindesttreffer);
   return {ok,v,x,schuss:ok&&einzel.length===sch?einzel.join(","):""};
 }
 function serText(v,x){return v==null||v===""?"":String(v).replace(".",",")+(x?"x".repeat(x):"")}
@@ -1132,12 +1153,32 @@ function xSumme(r){return (r.xs||[]).reduce((a,v)=>a+(Number(v)||0),0)}
 function minSerie(se){return (Number(se.schuss)||5)*Math.min(0,Number(se.minRing)||0)}
 function maxSerie(se){return (Number(se.schuss)||5)*(Number(se.maxRing)||(Array.isArray(se.trefferwerte)?0:10))}
 function maxGesamt(b){return (b.serien||[]).reduce((a,s)=>a+maxSerie(s),0)}
-/* Reihung bei Ringgleichheit – FFWGK-Regel 8.2.1: Summe der beiden letzten Serien, sind diese gleich, die beiden davor usw. */
-function serPaare(b){ // vom Ende her immer 2 Serien derselben Art (z. B. 20-s-Serien), übrig bleibende einzeln
-  const se=b.serien||[],art=i=>String((se[i]||{}).label||"").replace(/\s*\d+\s*$/,"").trim(),l=[];
-  for(let i=se.length-1;i>=0;){if(i>0&&art(i-1)===art(i)){l.push([i-1,i]);i-=2}else{l.push([i]);i-=1}}return l}
+const istFFWGKProgramm=b=>["3030voll","3030halb","2020"].includes(b.programm);
+const ist20SekundenSerie=serie=>/^20\s*s(?:\s+\d+)?$/i.test(String(serie?.label||"").trim());
+function ffwgkScheibe(b,serie){
+  if(!istFFWGKProgramm(b))return "";
+  return b.programm==="2020"&&!ist20SekundenSerie(serie)?"Präzisionsscheibe":"Schnellfeuerscheibe";
+}
+function ffwgkMindesttreffer(b,kal,serie){
+  return kal==="GK"&&ffwgkScheibe(b,serie)==="Schnellfeuerscheibe"?5:0;
+}
+function serPaare(b){
+  const serien=b.serien||[],paare=[];
+  const art=i=>String(serien[i]?.label||"").replace(/\s*\d+\s*$/,"").trim();
+  const nur20Sekunden=istFFWGKProgramm(b);
+  for(let i=serien.length-1;i>=0;i--){
+    const typ=art(i);
+    if(nur20Sekunden&&!ist20SekundenSerie(serien[i]))continue;
+    if(i>0&&art(i-1)===typ){
+      paare.push([i-1,i]);
+      i--;
+    }else paare.push([i]);
+  }
+  return paare;
+}
 /* Kleinkaliber: ISSF-Regel 6.15.1 – a) mehr Innenzehner, b) letzte 10 Schuss (rückwärts in 10er-Blöcken), c) Schuss für Schuss vom letzten Schuss (X schlägt 10), e) gleicher Rang */
-const REIHUNG_GK="Bei Ringgleichheit entscheidet laut FFWGK-Regel 8.2.1 die Summe der beiden letzten Serien, sind diese gleich, die beiden davor usw.";
+const REIHUNG_FFWGK="Bei Ringgleichheit werden nach FFWGK-Regel 8.2.1 die 20-Sekunden-Serien paarweise vom Ende her verglichen. Bleibt die Wertung gleich, gilt derselbe Rang.";
+const REIHUNG_GK="Bei Ringgleichheit entscheidet die Summe der beiden letzten Serien derselben Art, dann der vorhergehenden Serien.";
 const REIHUNG_KK="Bei Ringgleichheit gilt für Kleinkaliber die ISSF-Regel 6.15.1: a) mehr Innenzehner, b) höhere Ringzahl der letzten 10 Schuss, dann der 10 Schuss davor usw., c) Schuss für Schuss ab dem letzten Schuss (ein Innenzehner schlägt einen Zehner). Ist danach alles gleich, gilt derselbe Rang (alphabetisch nach Familienname).";
 const REIHUNG_SPASS="Bei Punktegleichstand entscheidet die Anzahl der Treffer mit dem höchsten positiven Punktwert. Die Trefferzahlen werden absteigend verglichen, z. B. +20, +15, +10 und +5. Sind alle Trefferzahlen gleich oder fehlen Einzelschüsse, gilt derselbe Rang.";
 function reihungTexte(b){
@@ -1149,7 +1190,10 @@ function reihungTexte(b){
       ?`Bei Punktegleichstand werden die Trefferzahlen in dieser Reihenfolge verglichen: ${plus.map(spassPunkte).join(", ")}. Sind alle Trefferzahlen gleich oder fehlen Einzelschüsse, gilt derselbe Rang.`
       :"Bei Punktegleichstand gilt derselbe Rang."];
   }
-  const k=kaliberListe(b);const l=[];if(k.some(x=>x!=="KK"))l.push((k.includes("KK")?"Großkaliber: ":"")+REIHUNG_GK);if(k.includes("KK"))l.push((k.some(x=>x!=="KK")?"Kleinkaliber: ":"")+REIHUNG_KK);return l
+  const k=kaliberListe(b),l=[];
+  if(k.some(x=>x!=="KK"))l.push((k.includes("KK")?"Großkaliber: ":"")+(istFFWGKProgramm(b)?REIHUNG_FFWGK:REIHUNG_GK));
+  if(k.includes("KK"))l.push((k.some(x=>x!=="KK")?"Kleinkaliber: ":"")+REIHUNG_KK);
+  return l;
 }
 function gespeicherteSchuesse(r,i,anzahl){
   const wert=r.schuss?.[i];
@@ -1185,8 +1229,16 @@ function issfVektor(b,r){
     const serie=b.serien[i],zahl=Number(serie.schuss)||5,max=Number(serie.maxRing)||10;
     const schuesse=gespeicherteSchuesse(r,i,zahl);
     if(schuesse){
-      for(const schuss of schuesse.reverse()){
-        const wert=schussPunktwert(schuss,max);
+      const treffer=schuesse.reverse().map(schuss=>schussPunktwert(schuss,max));
+      const trefferSumme=treffer.reduce((summe,wert)=>summe+wert,0);
+      const serienSumme=r.serien?.[i];
+      const differenz=serienSumme!=null&&serienSumme!==""&&Number.isFinite(Number(serienSumme))
+        ?Math.round((Number(serienSumme)-trefferSumme)*10)/10:0;
+      // Bei einem geteilten Block lässt sich ein Abzug der gesamten Serie keinem Einzelschuss zuordnen.
+      if(differenz&&anzahl+zahl>10)return bloecke;
+      punkte+=differenz;
+      for(const [j,wert] of treffer.entries()){
+        const schuss=schuesse[j];
         add(wert,1);einzel.push(wert+(schuss==="x"?.5:0));
       }
     }else{
@@ -1257,8 +1309,9 @@ const antrittKaliber=globalThis.KSVTeam?.antrittKaliber??((b,kal)=>{
   return erlaubt.length===1?erlaubt[0]:"";
 });
 function wertbareErgebnisse(b,kal){
+  const disqualifizierte=disqualifizierteImBewerb(b);
   return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&(kal===undefined||(r.kal||"")===kal)
-    &&!r.antrittStatus&&r.sid&&S.schuetzen[r.sid]).map(r=>wertungsErgebnis(b,r))
+    &&!r.antrittStatus&&r.sid&&S.schuetzen[r.sid]).map(r=>wertungsErgebnis(b,r,disqualifizierte))
     .filter(r=>!r.disqualifiziert&&!r.wertungOffen&&serienVollstaendig(b,r));
 }
 function auswertung(b,kal,erg=wertbareErgebnisse(b,kal),vektoren=wertungsVektoren(b,erg)){
@@ -1365,24 +1418,89 @@ function render(keepInputs){
   if(winY!=null&&Math.abs(window.scrollY-winY)>1)window.scrollTo(0,winY);
   uhrMiniUpdate();
   teamStatus();
+  const dgAnsicht=$(".dgtab")?`${UI.bewerbId}/${UI.dg}/${UI.dgAktiv}`:"";
+  const neueSerie=dgAnsicht!==UI.dgAnsicht;
+  if(neueSerie)UI.dgStand=null;
+  UI.dgAnsicht=dgAnsicht;
+  if(dgAnsicht)dgZentrierungPlanen(neueSerie);
 }
 
 
 
 /* ================= Ziffernblock für die Trefferaufnahme ================= */
 function padAn(){return true} // Ziffernblock in der Trefferaufnahme immer aktiv (Tastatur am PC funktioniert zusätzlich)
+function padRingbereich(b,serie,kal,minus){
+  return minus?{von:1,bis:Math.floor(-Number(serie.minRing))}:{
+    von:ffwgkMindesttreffer(b,antrittKaliber(b,kal),serie)||1,
+    bis:Math.floor(Number(serie.maxRing)||10)
+  };
+}
 function padHTML(b,si){
-  const se=b.serien[si]||{},mr=Number(se.maxRing)||10,minus=Number(se.minRing)<0;
-  const werte=spassTrefferwerte(se),zahlen=[];
-  if(!werte)for(let n=mr;n>=1;n--)zahlen.push(n); // keine 0-Taste: dafür gibt es F
+  const se=b.serien[si]||{},minus=Math.max(0,Math.floor(-Number(se.minRing||0))),mitMinus=minus>0&&UI.padMinus;
+  const werte=spassTrefferwerte(se),zahlen=[],scheibe=ffwgkScheibe(b,se);
   const k=(v,l,c,extra)=>`<button type="button" class="padkey ${c||""}" data-pad="${v}" ${extra||""}>${l}</button>`;
+  if(!werte){
+    const {von,bis}=padRingbereich(b,se,undefined,mitMinus);
+    for(let n=Math.max(Math.floor(Number(se.maxRing)||10),minus);n>=1;n--){
+      zahlen.push(k(n,mitMinus?`−${n}`:n,"",n<von||n>bis?"hidden":""));
+    }
+  }
   const punktTasten=werte
     ?werte.filter(n=>n>0).map(n=>k(n,spassPunkte(n),"px")).join("")+k("F","F","pf")+werte.filter(n=>n<0).map(n=>k(n,spassPunkte(n),"pm")).join("")
-    :k("X","X","px")+zahlen.map(n=>k(n,n)).join("")+k("F","F","pf");
+    :k("X","X","px")+zahlen.join("")+k("F","F","pf");
   return `<div class="ziffernblock" id="zblock">
-    <div class="padrow${werte?" spass-werte":""}">${punktTasten}</div>
-    <div class="padrow">${minus&&!werte?k("-","−","pm",UI.padMinus?'aria-pressed="true"':""):""}${k("back","⌫ Löschen","pb")}${k("prev","◀","pn")}${k("next","▶","pn")}${k("row","Nächster Stand ↵","pr")}</div>
+    ${scheibe?`<p class="pad-scheibe">${scheibe}</p>`:""}
+    <div class="padrow pad-treffer${werte?" spass-werte":""}">${punktTasten}</div>
+    <div class="padrow">${minus&&!werte?k("-","−","pm",`aria-pressed="${!!mitMinus}"`):""}${k("back","⌫ Löschen","pb")}${k("prev","◀","pn")}${k("next","▶","pn")}${k("row","Nächster Stand ↵","pr")}</div>
   </div>`;
+}
+function dgSichtbereich(){
+  const oben=["header","#bewerbskopf",".subtabs"].reduce((hoehe,selektor)=>hoehe+($(selektor)?.getBoundingClientRect().height||0),8);
+  const unten=($("#zblock")?.getBoundingClientRect().top??window.innerHeight)-8;
+  return {oben,unten};
+}
+let dgZentrierungFrame=0;
+function dgZentrierungPlanen(neueSerie=false){
+  const tabelle=$(".dgtab");
+  if(!tabelle)return;
+  if(dgZentrierungFrame)cancelAnimationFrame(dgZentrierungFrame);
+  dgZentrierungFrame=requestAnimationFrame(()=>{
+    dgZentrierungFrame=0;
+    if(tabelle.isConnected&&!$("#modalroot .modal")&&!$("#app").inert)dgSerienFokus(tabelle,neueSerie);
+  });
+}
+function dgSerienFokus(tabelle,neueSerie){
+  const zeilen=tabelle.tBodies[0]?.rows;
+  if(!zeilen?.length)return;
+  if(neueSerie){
+    const felder=[...tabelle.querySelectorAll(".shot")];
+    (felder.find(f=>f.value==="")||felder[0])?.focus({preventScroll:true});
+  }
+  const {oben,unten}=dgSichtbereich();
+  const platz=unten-oben,ersteZeile=zeilen[0].getBoundingClientRect().top;
+  if(platz<=0)return;
+  const letzteZeile=zeilen[Math.min(zeilen.length,5)-1].getBoundingClientRect().bottom;
+  const speicherAnfang=$("#dgSaveOben").getBoundingClientRect().top;
+  const obenPasst=letzteZeile-speicherAnfang<=platz;
+  const speicherEnde=zeilen.length<=5?$("#dgSave")?.getBoundingClientRect().bottom:undefined;
+  const ende=speicherEnde!==undefined&&speicherEnde-(obenPasst?speicherAnfang:ersteZeile)<=platz?speicherEnde:letzteZeile;
+  const tabellenanfang=tabelle.getBoundingClientRect().top;
+  const beginn=obenPasst?speicherAnfang:ende-tabellenanfang<=platz?tabellenanfang:ersteZeile;
+  let strecke=beginn-oben-Math.max(0,(platz-(ende-beginn))/2);
+  if(!neueSerie){
+    const aktiv=document.activeElement;
+    const bedienung=tabelle.closest(".dg-serienkarte").contains(aktiv)&&!aktiv.closest("#zblock")?aktiv:null;
+    const stand=bedienung?.closest("[data-dg-ergebnis]")||(!bedienung&&[...zeilen].find(z=>z.dataset.dgErgebnis===UI.dgStand));
+    const ziel=stand||bedienung;
+    if(ziel){
+      let r=ziel.getBoundingClientRect();
+      if(r.height>platz&&bedienung)r=bedienung.getBoundingClientRect();
+      const speichernSichtbar=stand&&!stand.nextElementSibling&&speicherEnde!==undefined&&speicherEnde-r.top<=platz;
+      const unterkante=speichernSichtbar?speicherEnde:r.bottom;
+      strecke=Math.min(r.top-oben,Math.max(unterkante-unten,strecke));
+    }
+  }
+  if(Math.abs(strecke)>1)window.scrollBy(0,strecke);
 }
 /* ================= Bildschirm wach halten (iPad sperrt sonst nach kurzer Zeit) ================= */
 let wachLock=null;
@@ -1570,7 +1688,8 @@ function vWertung(b){
   const all=auswertung(b,mitKal?UI.kal:undefined);
   const kalChips=mitKal?`<div class="chips" style="margin-bottom:6px">${kals.map(k=>`<button class="chip ${UI.kal===k?"on":""}" data-kalfilter="${k}" style="font-weight:700;font-size:15px;padding:7px 16px">${KAL[k]}</button>`).join("")}</div>`:"";
   const offen=ohneNamen(b).length;
-  const ausstehend=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id).map(r=>wertungsErgebnis(b,r))
+  const disqualifizierte=disqualifizierteImBewerb(b);
+  const ausstehend=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id).map(r=>wertungsErgebnis(b,r,disqualifizierte))
     .filter(r=>!r.disqualifiziert&&(r.wertungOffen||!serienVollstaendig(b,r)));
   const offeneWertungen=ausstehend.filter(r=>r.wertungOffen).length,laufend=ausstehend.length-offeneWertungen;
   const offenHinweis=(offeneWertungen?`<div class="info">${offeneWertungen} Antritt${offeneWertungen===1?"":"e"} mit offener Wertungsentscheidung.</div>`:"")+
@@ -1645,7 +1764,7 @@ function sonderwertungMoeglich(b,r,i){
 }
 function ffwgkSonderwertung(b,r,i){
   const serie=b.serien?.[i];
-  return ["3030voll","3030halb","2020"].includes(b.programm)&&Number(serie?.schuss)===5&&
+  return istFFWGKProgramm(b)&&Number(serie?.schuss)===5&&
     Number(serie.maxRing??10)===10&&r.kal==="GK";
 }
 function sonderEinheit(b,i){
@@ -1713,7 +1832,7 @@ function wertungsprotokolle(b){
     .map(r=>({r,historie:Object.entries(r.wertungsprotokoll).filter(([,eintrag])=>eintrag)}))
     .filter(({historie})=>historie.length);
 }
-function sonderTreffer(text,serie){
+function sonderTreffer(text,serie,mindesttreffer){
   const trefferwerte=spassTrefferwerte(serie);
   const teile=text.trim().toUpperCase().replace(/−/g,"-").split(trefferwerte?/[\s,;/]+/:/[\s,;+/]+/).filter(Boolean);
   if(trefferwerte){
@@ -1721,10 +1840,11 @@ function sonderTreffer(text,serie){
     return werte.includes(null)?null:werte.map(wert=>wert===0?"F":String(wert));
   }
   const min=Math.min(0,Number(serie.minRing)||0),max=Number(serie.maxRing)||10;
-  if(!teile.every(teil=>teil==="F"||teil==="X"||/^-?\d+$/.test(teil)&&Number(teil)>=min&&Number(teil)<=max))return null;
+  if(!teile.every(teil=>teil==="F"||teil==="X"||/^-?\d+$/.test(teil)&&+teil>=min&&+teil<=max&&
+    (!mindesttreffer||+teil===0||+teil>=mindesttreffer)))return null;
   return teile.map(teil=>teil==="F"||teil==="X"?teil:String(Number(teil)));
 }
-function sonderVorschlag(e,nr,serie={},einheit="Ringe"){
+function sonderVorschlag(e,nr,serie={},einheit="Ringe",mindesttreffer=0){
   if(e.art==="verhalten"){
     if(!e.grund?.trim())return null;
     const massnahme=VERHALTEN_ALLGEMEIN.get(e.verstoss)||VERHALTEN_MASSNAHMEN[Number(e.verstoss)-1];
@@ -1734,7 +1854,7 @@ function sonderVorschlag(e,nr,serie={},einheit="Ringe"){
   const schuss=Math.max(1,Math.trunc(Number(serie.schuss)||5)),max=Math.floor(Number(serie.maxRing)||10);
   const punkte=t=>schussPunktwert(t.toLowerCase(),max),nachTreffer=(a,b)=>punkte(a)-punkte(b)||(a==="X")-(b==="X");
   const auffuellen=(t,n)=>[...t,...Array(Math.max(0,n-t.length)).fill("F")];
-  const A=sonderTreffer(e.treffer||"",serie),N=sonderTreffer(e.nachserie||"",serie);
+  const A=sonderTreffer(e.treffer||"",serie,mindesttreffer),N=sonderTreffer(e.nachserie||"",serie,mindesttreffer);
   const vorher=e.vorher||{},anzahl=Number(e.abgegeben);
   let treffer,wert,xs;
   if(e.art!=="reshoot"&&!A||e.art==="reshoot"&&!N)return null;
@@ -1792,7 +1912,7 @@ function sonderVorschlag(e,nr,serie={},einheit="Ringe"){
   if(!Number.isInteger(abzug)||abzug<0||e.art==="abzug"&&!abzug||abzug>0&&(abzug>wert||!e.grund?.trim()))return null;
   return {wert:Math.round((wert-abzug)*10)/10,xs,schuss:treffer.join(","),abzug};
 }
-function wertungsErgebnis(b,r){
+function antrittswertung(b,r){
   if(!r.wertungsprotokoll)return r;
   const serien=[...(r.serien||[])],xs=[...(r.xs||[])],schuss=[...(r.schuss||[])],sonderstatus={},verhalten={};
   let disqualifiziert=false;
@@ -1828,12 +1948,26 @@ function wertungsErgebnis(b,r){
   return {...r,serien,xs,schuss,total:summe({serien}),sonderstatus,verhalten,disqualifiziert,
     wertungOffen:Object.values(sonderstatus).includes("offen")||Object.values(verhalten).some(s=>s.offen)};
 }
+function disqualifizierteImBewerb(b,sid){
+  const disqualifizierte=new Set();
+  for(const r of Object.values(S.ergebnisse)){
+    if(r.bewerbId!==b.id||!r.sid||(sid&&r.sid!==sid)||disqualifizierte.has(r.sid)||!r.wertungsprotokoll)continue;
+    if(antrittswertung(b,r).disqualifiziert)disqualifizierte.add(r.sid);
+  }
+  return disqualifizierte;
+}
+function wertungsErgebnis(b,r,disqualifizierte){
+  const wertung=antrittswertung(b,r);
+  if(wertung.disqualifiziert||!r.sid||r.bewerbId!==b.id)return wertung;
+  return (disqualifizierte??disqualifizierteImBewerb(b,r.sid)).has(r.sid)
+    ?{...wertung,disqualifiziert:true}:wertung;
+}
 function serienVollstaendig(b,r){
   const n=(b.serien||[]).length;
   return Array.isArray(r.serien)&&r.serien.length>=n&&r.serien.slice(0,n).every(v=>v!=null&&v!=="");
 }
-function komplett(b,r){
-  const wertung=wertungsErgebnis(b,r);
+function komplett(b,r,disqualifizierte){
+  const wertung=wertungsErgebnis(b,r,disqualifizierte);
   return wertung.disqualifiziert||(!wertung.wertungOffen&&serienVollstaendig(b,wertung));
 }
 function sonderStatusText(wertung){
@@ -1862,13 +1996,13 @@ function antrittStatusText(r){return r.antrittStatus==="wartet"?"Antritt prüfen
 function freieStaendeHinweis(anzahl){
   return anzahl===1?"1 Stand war nicht besetzt.":`${anzahl} Stände waren nicht besetzt.`;
 }
-function durchgaenge(b){
+function durchgaenge(b,disqualifizierte=disqualifizierteImBewerb(b)){
   const g={};Object.values(S.ergebnisse).forEach(r=>{if(r.bewerbId===b.id&&r.dg)(g[r.dg]=g[r.dg]||[]).push(r)});
   return Object.entries(g).map(([id,rows])=>{rows.sort((x,y)=>(Number(x.stand)||999)-(Number(y.stand)||999));
     const start=rows.map(r=>r.erstellt||"").sort()[0]||"";
     const belegte=rows.filter(r=>!standFrei(r));
     return {id,rows,belegte,frei:rows.length-belegte.length,start,datum:rows[0].datum,
-      fertig:belegte.length>0&&belegte.every(r=>r.sid&&S.schuetzen[r.sid]&&komplett(b,r))}})
+      fertig:belegte.length>0&&belegte.every(r=>r.sid&&S.schuetzen[r.sid]&&komplett(b,r,disqualifizierte))}})
     .sort((x,y)=>x.start.localeCompare(y.start)).map((d,i)=>({...d,nr:i+1})).reverse(); // Nr. fortlaufend nach Startzeit
 }
 function dgTitel(b,nr){return `Durchgang ${nr} – ${esc(b.name)}`}
@@ -1876,9 +2010,9 @@ function durchgangAnzahl(b,nurFertig=false){
   return durchgaenge(b).filter(d=>!nurFertig||d.fertig&&d.belegte.some(r=>!r.antrittStatus)).length+
     Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&!r.dg&&(!nurFertig||!r.antrittStatus&&komplett(b,r))).length;
 }
-function naechsteSerie(b,belegte){
+function naechsteSerie(b,belegte,disqualifizierte){
   const n=(b.serien||[]).length;if(!belegte.length)return 0;
-  const wertungen=belegte.map(r=>wertungsErgebnis(b,r)).filter(r=>!r.disqualifiziert);
+  const wertungen=belegte.map(r=>wertungsErgebnis(b,r,disqualifizierte)).filter(r=>!r.disqualifiziert);
   for(let i=0;i<n;i++)if(wertungen.some(r=>!r.sonderstatus?.[i]&&(r.serien?.[i]==null||r.serien[i]==="")))return i;
   for(let i=0;i<n;i++)if(wertungen.some(r=>r.sonderstatus?.[i]==="offen"||r.verhalten?.[i]?.offen))return i;
   return n-1;
@@ -1901,7 +2035,7 @@ function standWahlHTML(b){
   </div>`;
 }
 function vDurchgang(b){
-  const alle=durchgaenge(b);
+  const disqualifizierte=disqualifizierteImBewerb(b),alle=durchgaenge(b,disqualifizierte);
   const dg=UI.dg&&alle.find(d=>d.id===UI.dg);
   if(!dg){
     UI.dg=null;
@@ -1909,7 +2043,7 @@ function vDurchgang(b){
     const dgIds=new Set(alle.map(d=>d.id)),plOffen=planListe(b).filter(p=>!(p.dg&&dgIds.has(p.dg))).length;
     return `${fertig.length?`<div class="card"><h3 style="margin-top:0">Abgeschlossene Durchgänge (${fertig.length})</h3>${fertig.map(d=>{
       const staende=d.belegte.map(r=>{
-        const w=wertungsErgebnis(b,r);
+        const w=wertungsErgebnis(b,r,disqualifizierte);
         return `${esc(r.stand)}: <u>${esc(sName(S.schuetzen[r.sid]))}</u> <b>${sonderStatusText(w)||num(summe(w))}</b>`;
       }).join(" · ");
       return `<div class="flex" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="sp small"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)} – ${staende}${d.frei?`<div class="small muted">${freieStaendeHinweis(d.frei)}</div>`:""}</div><button class="b g sm" data-dgopen="${esc(d.id)}">Öffnen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`;
@@ -1923,36 +2057,37 @@ function vDurchgang(b){
     <div style="flex:0 0 auto"><button class="b" id="dgStart">Durchgang starten</button></div></div>
     <p class="small muted">Die Namen ordnest du im Durchgang direkt je Stand zu – jederzeit, auch erst nach der letzten Serie.</p></div>
     ${offen.length?`<div class="card"><h3 style="margin-top:0">Laufende Durchgänge</h3>${offen.map(d=>{
-      const si=naechsteSerie(b,d.belegte);
+      const si=naechsteSerie(b,d.belegte,disqualifizierte);
       const namen=d.belegte.map(r=>`Stand ${esc(r.stand||"?")}: ${r.sid&&S.schuetzen[r.sid]?`<u>${esc(sName(S.schuetzen[r.sid]))}</u>`:"<i>ohne Namen</i>"}`).join(" · ");
-      const offen=d.belegte.some(r=>wertungsErgebnis(b,r).wertungOffen);
+      const offen=d.belegte.some(r=>{const w=wertungsErgebnis(b,r,disqualifizierte);return !w.disqualifiziert&&w.wertungOffen});
       return `<div class="flex" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)}${namen?" – "+namen:""}
       <div class="small muted">nächste: ${esc(b.serien[si]?.label||"")} (Serie ${si+1} von ${b.serien.length})${offen?" · Wertung offen":""}</div></div><button class="b sm" data-dgopen="${esc(d.id)}">Fortsetzen</button><button class="b d sm" data-dgloesch="${esc(d.id)}" style="margin-left:6px">LÖSCHEN</button></div>`;
     }).join("")}</div>`:""}
     ${!fertig.length&&!offen.length?'<div class="card info">Noch keine laufenden oder abgeschlossenen Durchgänge.</div>':""}`;
   }
   const n=b.serien.length;
-  let si=UI.dgSerie;if(si==null||si<0||si>=n)si=naechsteSerie(b,dg.belegte);
+  let si=UI.dgSerie;if(si==null||si<0||si>=n)si=naechsteSerie(b,dg.belegte,disqualifizierte);
   UI.dgAktiv=si;
   const serie=b.serien[si],schuss=Number(serie.schuss)||5;
   const minRing=Math.min(0,Number(serie.minRing)||0),maxRing=Number(serie.maxRing)||10;
   const trefferwerte=spassTrefferwerte(serie);
   const schussLaenge=trefferwerte?trefferwerte.reduce((laenge,n)=>Math.max(laenge,spassPunkte(n).length),3):3;
   const mitSonderwertung=dg.rows.some(r=>sonderwertungSichtbar(b,r,si));
-  return `<div class="card">
+  const speichernText=`Serie ${si+1} speichern${si<n-1?" → weiter":""}`;
+  return `<div class="card dg-serienkarte">
   <div class="flex"><button class="b g" id="dgBack" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Übersicht</button><h3 class="sp" style="margin:0">${dgTitel(b,dg.nr)} <span class="muted small" style="font-weight:400">· ${fmtD(dg.datum)}</span></h3>${dg.fertig?'<span class="pill">Abgeschlossen ✓</span>':'<span class="pill w">läuft</span>'}</div>
   ${dg.fertig&&dg.frei?`<p class="small muted">${freieStaendeHinweis(dg.frei)}</p>`:""}
   <label style="margin-top:12px">Serie wählen</label>
-  <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>{const w=wertungsErgebnis(b,r);return w.disqualifiziert||w.serien?.[i]!=null&&w.serien[i]!==""});return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
-  <div class="flex" style="margin:6px 0 4px"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · ${trefferwerte?`Trefferwerte: ${trefferwerte.map(spassPunkte).concat("F (0)").join(", ")}`:minRing<0?`je Schuss ${num(minRing)} bis ${num(maxRing)} Punkte`:`je Schuss max. ${num(maxRing)} Ringe`}</span></div>
-  <div class="tw"><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th scope="col" class="namensaktion-spalte">Name ändern</th><th scope="col" class="dg-verein">Verein</th><th>Kaliber</th><th class="dg-bisher">Bisher</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th>${mitSonderwertung?'<th scope="col">Wertung</th>':""}<th></th></tr></thead><tbody>
-  ${dg.rows.map(r=>{const w=wertungsErgebnis(b,r),status=w.sonderstatus?.[si];
-    const gesperrt=!!status||w.disqualifiziert,vorher=w.serien.slice(0,n).map((v,i)=>i===si?"□":serAnzeige(v,(w.xs||[])[i])).join(" ");
-    return `<tr><td class="dg-stand">${esc(r.stand||"–")}</td>
+  <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>{const w=wertungsErgebnis(b,r,disqualifizierte);return w.disqualifiziert||w.serien?.[i]!=null&&w.serien[i]!==""});return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
+  <div class="flex" style="margin:6px 0 4px"><div class="flex sp"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · ${trefferwerte?`Trefferwerte: ${trefferwerte.map(spassPunkte).concat("F (0)").join(", ")}`:minRing<0?`je Schuss ${num(minRing)} bis ${num(maxRing)} Punkte`:`je Schuss max. ${num(maxRing)} Ringe`}</span></div>
+  <button type="button" class="b dg-save" id="dgSaveOben">${speichernText}</button></div>
+  <div class="tw" id="dgSerienTabelle" data-keepscroll><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th scope="col" class="namensaktion-spalte">Name ändern</th><th scope="col" class="dg-verein">Verein</th><th>Kaliber</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th>${mitSonderwertung?'<th scope="col">Wertung</th>':""}<th></th></tr></thead><tbody>
+  ${dg.rows.map(r=>{const w=wertungsErgebnis(b,r,disqualifizierte),status=w.sonderstatus?.[si];
+    const gesperrt=!!status||w.disqualifiziert;
+    return `<tr data-dg-ergebnis="${esc(r.id)}"${r.sid&&S.schuetzen[r.sid]?"":' class="dg-ohne-schuetzen"'}><td class="dg-stand">${esc(r.stand||"–")}</td>
     ${namensZellen(b,r,true)}
     <td class="dg-verein">${esc(S.schuetzen[r.sid]?.verein||"–")}</td>
     <td class="dg-kaliber"><div class="flex">${kaliberErlaubt(b).map(k=>`<label class="kalbox ${r.kal===k?"on":""}"><input type="checkbox" data-kal="${k}" data-rid="${esc(r.id)}" ${r.kal===k?"checked":""}> ${k}</label>`).join("")}</div></td>
-    <td class="ser-small dg-bisher">${vorher}</td>
     <td>${gesperrt?`<span class="small">${w.disqualifiziert?"Disqualifiziert":status==="offen"?"Wertung offen":`${esc(w.schuss[si]?.split(",").join(" · ")||"")} · ${num(w.serien[si])} ${sonderEinheit(b,si)}`}</span>`:`<div class="dg-schuesse" style="--dg-schuss-zeichen:${schussLaenge}">${(()=>{const alt=String((r.schuss||[])[si]||"").split(",");
       return Array.from({length:schuss},(_,k)=>`<input type="text" autocomplete="off" class="shot" id="sh_${esc(r.id)}_${si}_${k}" data-rid="${esc(r.id)}" data-k="${k}" inputmode="${padAn()?"none":minRing<0?"text":"numeric"}" maxlength="${schussLaenge}" value="${esc(String(alt[k]||"").replace(/^x$/,"X").replace(/^f$/,"F"))}" aria-label="Stand ${esc(r.stand||"–")}, Schuss ${k+1}">`).join("")})()}
       ${trefferwerte?"":`<button class="b g" data-rowx="${esc(r.id)}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld">X</button>`}
@@ -1966,10 +2101,10 @@ function vDurchgang(b){
   <div id="dgWarn"></div><div id="dgWarnName"></div>
   ${padAn()?padHTML(b,si):""}
   <div class="flex" style="margin-top:12px"><div class="flex sp"><input id="dgAddStand" type="number" min="1" placeholder="Stand Nr." style="width:110px"><button class="b g sm" id="dgAdd">+ Stand hinzufügen</button></div>
-  <button class="b" id="dgSave" style="font-size:16px;padding:10px 20px">Serie ${si+1} speichern${si<n-1?" → weiter":""}</button></div>
+  <button type="button" class="b dg-save" id="dgSave">${speichernText}</button></div>
   <p class="small muted">${trefferwerte
     ?'Feld antippen und einen Trefferwert oder F für 0 wählen. Über „Nächster Stand ↵“ geht es zur nächsten Person. Bei Tastatureingabe mit Enter oder Tab zum nächsten Feld wechseln.'
-    :`${padAn()?`<b>Ziffernblock:</b> Feld antippen, dann je Schuss eine Taste (X, ${num(maxRing)} … 1, F für 0) – der Cursor springt automatisch weiter. „Nächster Stand ↵“ springt zum nächsten Schützen. `:""}Eingabe je Schuss: 0–${num(maxRing)}, X (Innenzehner) oder F (Fehlschuss = 0)${minRing<0?`, im Spaß-Programm auch Minuspunkte bis ${num(minRing)} (lila „−“-Taste schaltet das Vorzeichen um)`:""}. Nach jedem Wert springt der Cursor zum nächsten Schuss desselben Teilnehmers (nach „1“ wartet er auf die 0). Werte über ${num(maxRing)} werden als Warnung markiert und nicht gespeichert. Mit Enter oder Tab geht es zum nächsten Feld.`} Gespeichert wird erst mit „Serie … speichern“. Leere Felder bleiben offen und können später nachgetragen werden. Bereits gespeicherte Serien lassen sich über „Serie wählen“ korrigieren.</p>
+    :`<b>Ziffernblock:</b> Feld antippen und einen angezeigten Trefferwert wählen. X steht für Innenzehner, F für 0. „Nächster Stand ↵“ springt zum nächsten Schützen.${minRing<0?` Mit der lila „−“-Taste wechselst du zu den Minuspunkten.`:""} Nach jedem Wert springt der Cursor zum nächsten Schuss derselben Person. Bei Tastatureingabe geht es mit Enter oder Tab zum nächsten Feld.`} Gespeichert wird erst mit „Serie … speichern“. Leere Felder bleiben offen und können später nachgetragen werden. Bereits gespeicherte Serien lassen sich über „Serie wählen“ korrigieren.</p>
   </div>`;
 }
 function vKomplett(b){
@@ -2052,16 +2187,27 @@ function namensAuswahl(b,r){
   ${weitereOffen?`<div style="margin-top:6px;max-width:132px"><select data-assign="${esc(r.id)}" style="width:132px"><option value="">Schütze wählen</option>${rest.map(opt).join("")}</select>
   <div class="small muted" style="margin-top:3px">wird automatisch gemeldet · <button class="b g sm" data-weiterezu="1">schließen</button></div></div>`:""}`;
 }
-function zuordnen(bid,rid,sid){
-  const r=S.ergebnisse[rid];if(!r||!sid)return;
-  if(sid!==r.sid&&hatSonderwertung(r)){toast("Bitte nimm die Sonderwertung vor dem Wechsel der Person zurück.");return}
+function standInSerienansicht(r){
+  return !!r.dg&&r.dg===UI.dg&&UI.view==="bewerbe"&&UI.tab==="teilnehmer"&&UI.tnSub==="erfassung"&&!UI.editErg;
+}
+function zuordnen(bid,rid,sid,trefferLoeschen){
+  const r=S.ergebnisse[rid],bewerb=S.bewerbe[bid];
   const ergebnis={...r,sid};
   if(sid!==r.sid)delete ergebnis.antrittStatus;
-  put("ergebnisse",ergebnis);
-  let cur=S.bewerbe[bid];
-  if(!teilnahme(cur,sid))cur={...cur,teilnehmer:[...(cur.teilnehmer||[]),{sid,klasse:"",gast:false,gemeldet:r.datum||today()}]};
-  if(cur!==S.bewerbe[bid])put("bewerbe",cur);
-  toast(`${r.stand?"Stand "+r.stand:"Ergebnis "+num(r.total)} → ${sName(S.schuetzen[sid])}`);
+  if(trefferLoeschen){
+    const anzahl=bewerb.serien.length;
+    Object.assign(ergebnis,{serien:Array(anzahl).fill(null),xs:Array(anzahl).fill(0),schuss:Array(anzahl).fill(""),total:0,trefferNeustart:uid()});
+    document.querySelectorAll(".shot").forEach(feld=>{if(feld.dataset.rid===rid)delete feld.dataset.dirty});
+  }
+  const vorher=batch;batch=true;
+  try{
+    put("ergebnisse",ergebnis);
+    if(sid&&!teilnahme(bewerb,sid))put("bewerbe",{...bewerb,teilnehmer:[...(bewerb.teilnehmer||[]),{sid,klasse:"",gast:false,gemeldet:r.datum||today()}]});
+  }finally{batch=vorher}
+  if(!batch){saveLocal();render(true)}
+  const meldung=sid?`${r.stand?"Stand "+r.stand:"Ergebnis "+num(r.total)} → ${sName(S.schuetzen[sid])}`:
+    `Zuordnung von Stand ${r.stand||"?"} entfernt.`;
+  toast(trefferLoeschen?`${meldung} Treffer gelöscht.`:meldung);
 }
 function antrittErlaubt(b,sid,ergebnis,kal=ergebnis?.kal){
   const typ=antrittKaliber(b,kal);
@@ -2074,7 +2220,8 @@ function antrittErlaubt(b,sid,ergebnis,kal=ergebnis?.kal){
 }
 const antrittSortStandard={k:"datum",d:-1};
 function tblAntritte(b,list,imUeberblick=false){
-  const nummern=new Map(durchgaenge(b).map(d=>[d.id,d.nr]));
+  const disqualifizierte=disqualifizierteImBewerb(b);
+  const nummern=new Map(durchgaenge(b,disqualifizierte).map(d=>[d.id,d.nr]));
   const sortierung=(imUeberblick&&UI.antrittSort)||antrittSortStandard;
   const neuesteZuerst=(a,b)=>(b.datum||"").localeCompare(a.datum||"")||(b.erstellt||"").localeCompare(a.erstellt||"");
   const leer=v=>v==null||v==="";
@@ -2089,7 +2236,7 @@ function tblAntritte(b,list,imUeberblick=false){
     notiz:r=>[r.notiz]
   };
   const textSortierung=new Intl.Collator("de",{numeric:true,sensitivity:"base"});
-  const zeilen=list.map(r=>wertungsErgebnis(b,r)).map(r=>({r,werte:sortierwerte[sortierung.k](r)})).sort((a,b)=>{
+  const zeilen=list.map(r=>wertungsErgebnis(b,r,disqualifizierte)).map(r=>({r,werte:sortierwerte[sortierung.k](r)})).sort((a,b)=>{
     for(let i=0;i<Math.max(a.werte.length,b.werte.length);i++){
       const x=a.werte[i],y=b.werte[i],xLeer=leer(x),yLeer=leer(y);
       if(xLeer!==yLeer)return xLeer?1:-1;
@@ -2130,6 +2277,10 @@ const zahlEuro=cent=>euroFormat.format(cent/100);
 const zahlEingabe=new Intl.NumberFormat("de-AT",{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
 const zahlUhrzeit=new Intl.DateTimeFormat("de-AT",{timeZone:"Europe/Vienna",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const standKennung=stand=>Array.from(String(stand),zeichen=>zeichen.codePointAt(0).toString(16)).join("-");
+function zahlungsStandKennung(stand){
+  const praefix=stand.dg+"-s-";
+  return stand.dg&&stand.id.startsWith(praefix)?stand.id.slice(praefix.length):standKennung(stand.stand||"");
+}
 const zahlungsKennung=(antritt,sid)=>antritt+"~"+sid;
 const planZahlungsAntritt=(planId,standId)=>"plan-"+planId+"-s-"+standId;
 const zahlungsCent=wert=>Number.isSafeInteger(wert)&&wert>=0?wert:0;
@@ -2158,11 +2309,9 @@ function zahlungsDaten(b){
     const ursprung=String(r.dg||"").replace(/^(?:plan-neu-)+/,"");
     const praefix="plan-"+b.id+"-";
     const planId=r.startzeitId||plan?.id||(ursprung.startsWith(praefix)?ursprung.slice(praefix.length):"");
-    const rPraefix=r.dg+"-s-";
-    const standId=r.dg&&r.id.startsWith(rPraefix)?r.id.slice(rPraefix.length):standKennung(r.stand||"");
     const beginn=Date.parse(durchgang.get(r.dg)?.start||r.erstellt||"");
     const zeit=plan?.zeit&&(!plan.datum||plan.datum===r.datum)?plan.zeit:Number.isFinite(beginn)?zahlUhrzeit.format(beginn):"";
-    eintragen({antritt:planId?planZahlungsAntritt(planId,standId):"ergebnis-"+r.id,sid:r.sid,
+    eintragen({antritt:planId?planZahlungsAntritt(planId,zahlungsStandKennung(r)):"ergebnis-"+r.id,sid:r.sid,
       datum:r.datum||"",zeit,stand:r.stand||"",nr:durchgang.get(r.dg)?.nr});
   }
   for(const plan of plaene){
@@ -2344,9 +2493,9 @@ function vAntritte(b,zahlungen=zahlungsDaten(b)){
   return kennzahlen+exportButtons+details;
 }
 function excelDurchgaenge(b){
-  const ser=b.serien||[],dgs=durchgaenge(b).reverse();
+  const disqualifizierte=disqualifizierteImBewerb(b),ser=b.serien||[],dgs=durchgaenge(b,disqualifizierte).reverse();
   for(const r of Object.values(S.ergebnisse)){
-    if(r.bewerbId===b.id&&!r.dg)dgs.push({datum:r.datum,start:r.erstellt,belegte:[r],fertig:komplett(b,r)});
+    if(r.bewerbId===b.id&&!r.dg)dgs.push({datum:r.datum,start:r.erstellt,belegte:[r],fertig:komplett(b,r,disqualifizierte)});
   }
   const planNachDurchgang=new Map(planListe(b).filter(p=>p.dg).map(p=>[p.dg,p]));
   const uhrzeitWien=new Intl.DateTimeFormat("de-AT",{timeZone:"Europe/Vienna",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -2369,7 +2518,7 @@ function excelDurchgaenge(b){
       const hell=((d.nr??index+1)%2)===1,C=hell?7:5,L=hell?6:4;
       const kopfzeile=datum=>[{v:d.nr??"",s:C},{v:fmtD(datum),s:C},{v:d.beginn,s:C},{v:d.fertig?"abgeschlossen":"läuft",s:C}];
       for(const original of d.belegte){
-        const r=wertungsErgebnis(b,original);
+        const r=wertungsErgebnis(b,original,disqualifizierte);
         const sc=S.schuetzen[r.sid];
         const serienwerte=ser.map((_,k)=>{const v=r.serien?.[k];return {v:v==null||v===""?"":Number(v),s:C}});
         const kopf=kopfzeile(r.datum);
@@ -2424,6 +2573,13 @@ function kalenderWahl(b,wert,ok){
     zeichne();$("#kalAbbr").onclick=closeModal;$("#kalHeute").onclick=()=>{closeModal();ok(today())}});
 }
 function planListe(b){return [...(b.plan||[])].sort((x,y)=>((x.datum||"")+(x.zeit||"")).localeCompare((y.datum||"")+(y.zeit||"")))}
+function aktuelleStartzeiten(b){
+  const gestartet=new Map(durchgaenge(b).map(d=>[d.id,d]));
+  return planListe(b).map(p=>{
+    const durchgang=gestartet.get(p.dg);
+    return {...p,durchgang,staende:durchgang?.rows??p.staende??[]};
+  });
+}
 const planTag=eintrag=>typeof eintrag?.datum==="string"?datumLesen(eintrag.datum):null;
 function planTagesfarbe(farben,tag){
   if(tag&&!farben.has(tag))farben.set(tag,"plantag-"+(farben.size%3+1));
@@ -2530,15 +2686,16 @@ function vRangeOfficer(b){
 }
 function wochentag(d){try{return ["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(d+"T12:00").getDay()]}catch(e){return ""}}
 function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
-  const plan=planListe(b),dgs=new Map(durchgaenge(b).map(d=>[d.id,d]));
+  const plan=aktuelleStartzeiten(b),kaliber=kaliberErlaubt(b);
+  const gemeldeteSchuetzen=tn.map(({s})=>s),gemeldeteIds=new Set(gemeldeteSchuetzen.map(s=>s.id));
   const tagesfarben=new Map();
-  const eingeteilt=new Set();plan.forEach(p=>(p.staende||[]).forEach(s=>s.sid&&eingeteilt.add(s.sid)));
+  const eingeteilt=new Set(plan.flatMap(p=>p.staende.map(s=>s.sid)).filter(Boolean));
   const offen=tn.filter(x=>!eingeteilt.has(x.s.id));
   return `<div class="card planaufstellung"><div class="planaufstellung-kopf"><h3 class="sp">Aufstellung</h3>
     ${plan.length?`<button class="b" id="planXlsx">${ICO.tabelle}Excel Export</button>`:""}<button class="b" id="planNeu">+ Startzeit hinzufügen</button></div>
     <p class="small muted plan-hinweis">Plane, wer wann auf welchem Stand schießt. Mit „▶ Durchgang starten“ wird daraus direkt ein Durchgang in der Trefferaufnahme – mit allen Namen schon eingetragen.</p>
   ${tn.length?`<p class="small plan-hinweis"><span class="plan-eingeteilt">Eingeteilt: <b>${tn.length-offen.length}</b> von ${tn.length} gemeldeten Teilnehmern${offen.length?"":" ✓"}</span>${offen.length?` · <span style="color:var(--warn)">noch nicht eingeteilt:</span> ${offen.map(x=>esc(sName(x.s))).join(", ")}`:""}</p>`:`<p class="small muted plan-hinweis">Melde zuerst unter <a href="#" data-tnsub="teilnehmer">„Teilnehmer“</a> Personen an.</p>`}
-  ${plan.map((p,pi)=>{const dg=dgs.get(p.dg),gestartet=!!dg;const belegt=(p.staende||[]).filter(s=>s.sid).length;
+  ${plan.map((p,pi)=>{const dg=p.durchgang,gestartet=!!dg,belegt=dg?.belegte.length??p.staende.filter(s=>s.sid).length;
     const tag=planTag(p);
     const neuerTag=tag&&!tagesfarben.has(tag);
     const tagesfarbe=planTagesfarbe(tagesfarben,tag);
@@ -2552,7 +2709,7 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
         <input type="text" class="planzeit" data-planzeit="${esc(p.id)}" value="${esc(p.zeit||"")}" placeholder="hh:mm" maxlength="5" autocomplete="off" aria-label="Uhrzeit für Startzeit ${pi+1}">
         <span class="pickwrap" title="Uhrzeit aus der Liste wählen"><span class="pickbtn">🕒 ▾</span><select class="pickover" data-planzeitwahl="${esc(p.id)}" aria-label="Uhrzeit aus der Liste wählen"><option value="">Uhrzeit wählen</option>${(()=>{const z=[];for(let m=9*60;m<=19*60;m+=15){const v=`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;z.push(`<option ${v===p.zeit?"selected":""}>${v}</option>`)}return z.join("")})()}</select></span>
       </div>
-      <div class="small muted planslot-belegung">${p.datum?wochentag(p.datum)+", ":""}${dg?.fertig&&dg.frei?freieStaendeHinweis(dg.frei):`${belegt} von ${(p.staende||[]).length} Ständen belegt`}</div>
+      <div class="small muted planslot-belegung">${p.datum?wochentag(p.datum)+", ":""}${dg?.fertig&&dg.frei?freieStaendeHinweis(dg.frei):`${belegt} von ${p.staende.length} Ständen belegt`}</div>
       <div class="planslot-aktionen">
         ${gestartet?`<button class="b g" data-planoeffnen="${esc(p.dg)}">${dg.fertig?"✓ Durchgang abgeschlossen – öffnen":"Durchgang läuft – öffnen"}</button>`:`<button class="b" data-planstart="${esc(p.id)}" ${belegt?"":"disabled"}>▶ Durchgang starten</button>`}
         <button class="b d sm" data-plandel="${esc(p.id)}" title="Startzeit löschen">🗑</button>
@@ -2563,17 +2720,19 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
     <colgroup><col class="plan-spalte-stand"><col class="plan-spalte-schuetze"><col class="plan-spalte-verein">
     <col class="plan-spalte-zahlung"><col class="plan-spalte-kaliber"><col><col class="plan-spalte-aktion"></colgroup>
     <thead><tr><th>Stand</th><th>Schütze</th><th scope="col" class="planverein">Verein</th><th scope="col">Zahlungsstatus</th><th>Kaliber</th><th>Notiz</th><th></th></tr></thead><tbody>
-    ${(p.staende||[]).map((s,si)=>{
-      const zahlung=zahlungen.zeilen.get(zahlungsKennung(planZahlungsAntritt(p.id,standKennung(s.stand)),s.sid));
+    ${p.staende.map((s,si)=>{
+      const personAmStand=S.schuetzen[s.sid];
+      const zahlung=zahlungen.zeilen.get(zahlungsKennung(planZahlungsAntritt(s.startzeitId||p.id,zahlungsStandKennung(s)),s.sid));
       const zahltext=zahlungsAntrittText(zahlung,zahlungen.startgeld);
       const statusKlasse=zahlung?.bezahlt?"pill plan-bezahlt":zahlung?.cent?"pill plan-teilbezahlt":
         zahltext==="Offen"?"pill plan-offen":"small muted";
       const zahlstatus=zahltext==="Offen"?`<button type="button" class="${statusKlasse} zahl-sprung" data-zahlung-oeffnen="${esc(zahlung.key)}"
         aria-label="Offen · Zahlung öffnen · ${esc([sName(S.schuetzen[s.sid]),fmtD(p.datum),p.zeit,"Stand "+s.stand].filter(Boolean).join(" · "))}">Offen</button>`:
         `<span class="${statusKlasse}">${zahltext}</span>`;
-      const auswahl=tn.map(({s:person})=>{
-        const id=person.id,schonEingeteilt=(p.staende||[]).some((z,zi)=>zi!==si&&z.sid===id);
-        const andereZeiten=plan.filter(q=>q.id!==p.id&&(q.staende||[]).some(z=>z.sid===id)).map(q=>q.zeit||"").filter(Boolean);
+      const personen=personAmStand&&!gemeldeteIds.has(personAmStand.id)?[...gemeldeteSchuetzen,personAmStand]:gemeldeteSchuetzen;
+      const auswahl=personen.map(person=>{
+        const id=person.id,schonEingeteilt=p.staende.some((z,zi)=>zi!==si&&z.sid===id);
+        const andereZeiten=plan.filter(q=>q.id!==p.id&&q.staende.some(z=>z.sid===id)).map(q=>q.zeit||"").filter(Boolean);
         const status=schonEingeteilt?"🔴 ":eingeteilt.has(id)&&s.sid!==id?"🟡 ":"🟢 ";
         const name=status+sName(person);
         const mitZeiten=zeiten=>name+(schonEingeteilt?" – schon in dieser Startzeit":zeiten.length?` (auch ${zeiten.join(", ")})`:"");
@@ -2581,13 +2740,14 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
       });
       const gewaehlt=auswahl.find(option=>option.id===s.sid);
       const gewaehlterText=gewaehlt?.text??"— frei —";
+      const gewaehltKaliber=s.kal||(!gestartet&&kaliber.length===1?kaliber[0]:"");
       return `<tr><td><b>${esc(s.stand)}</b></td><td><label class="plan-schuetze-feld">
       <span class="plan-schuetze-text" data-plan-schuetze-masstext="${esc(gewaehlt?.messText??gewaehlterText)}" aria-hidden="true">${esc(gewaehlterText)}</span>
       <select class="pickover" data-planwahl="${esc(p.id)}|${si}" aria-label="Schütze für Stand ${esc(s.stand)}" ${gestartet?"disabled":""}>
       <option value="">— frei —</option>${auswahl.map(option=>`<option value="${esc(option.id)}" ${s.sid===option.id?"selected":""} ${option.schonEingeteilt?"disabled":""}>${esc(option.text)}</option>`).join("")}</select></label></td>
-      <td class="planverein">${esc(S.schuetzen[s.sid]?.verein||"–")}</td>
+      <td class="planverein">${esc(personAmStand?.verein||"–")}</td>
       <td class="planzahlung">${zahlstatus}</td>
-      <td style="white-space:nowrap"><div style="display:flex;gap:3px">${kaliberErlaubt(b).map(k=>{const an=(s.kal||(kaliberErlaubt(b).length===1?kaliberErlaubt(b)[0]:""))===k;return `<label class="kalbox ${an?"on":""}"><input type="checkbox" data-plankal="${esc(p.id)}|${si}|${k}" ${an?"checked":""} ${gestartet?"disabled":""}> ${k}</label>`}).join("")}</div></td>
+      <td style="white-space:nowrap"><div style="display:flex;gap:3px">${kaliber.map(k=>{const an=gewaehltKaliber===k;return `<label class="kalbox ${an?"on":""}"><input type="checkbox" data-plankal="${esc(p.id)}|${si}|${k}" ${an?"checked":""} ${gestartet?"disabled":""}> ${k}</label>`}).join("")}</div></td>
       <td><input class="plannotiz" data-plannotiz="${esc(p.id)}|${si}" value="${esc(s.notiz||"")}" placeholder="z. B. Leihwaffe" maxlength="120" autocomplete="off" ${gestartet?"disabled":""}></td>
       <td>${gestartet?"":`<button class="b d sm planstand-loeschen" data-planstanddel="${esc(p.id)}|${si}" title="Stand entfernen" aria-label="Stand ${esc(s.stand)} entfernen">×</button>`}</td></tr>`}).join("")}
     </tbody></table></div>
@@ -2634,14 +2794,15 @@ function planExcel(b){
   const kopf=["Datum","Tag","Uhrzeit","Stand","Name","Klasse","Kaliber","Notiz","E-Mail"].map(v=>({v,s:3}));
   const blatt={name:"Aufstellung",rows,merges:["A3:I3"],heights:{0:54,1:24,2:20},cols:[13,7,10,8,30,20,9,26,34],quer:true};
   const kaliber=kaliberErlaubt(b),standardKaliber=kaliber.length===1?kaliber[0]:"";
-  excelStartzeitgruppen(blatt,kopf,planListe(b),"Startzeiten ohne Datum",(gruppe,tag,zeit)=>{
+  excelStartzeitgruppen(blatt,kopf,aktuelleStartzeiten(b),"Startzeiten ohne Datum",(gruppe,tag,zeit)=>{
     const datum=fmtD(tag),kurz=wochentag(tag)||"";
-    for(const [zeile,stand] of gruppe.flatMap(start=>start.staende||[]).entries()){
+    const staende=gruppe.flatMap(start=>start.staende.map(stand=>({stand,kaliber:stand.kal||(start.durchgang?"":standardKaliber)})));
+    for(const [zeile,{stand,kaliber}] of staende.entries()){
       const person=S.schuetzen[stand.sid],hell=zeile%2===0;
       const links=hell?6:4,mitte=hell?7:5;
       rows.push([{v:datum,s:mitte},{v:kurz,s:mitte},{v:zeit,s:mitte},{v:stand.stand,s:mitte},
         {v:person?sName(person):"— frei —",s:links},{v:person?KLASSEN[klasseVon(b,person.id)]||"":"",s:links},
-        {v:stand.kal||standardKaliber,s:mitte},{v:stand.notiz||"",s:links},{v:person?.email||"",s:links}]);
+        {v:kaliber,s:mitte},{v:stand.notiz||"",s:links},{v:person?.email||"",s:links}]);
     }
   });
   return xlsxDatei([blatt]);
@@ -2924,7 +3085,8 @@ function vBewerbForm(b){
   const spass=b.programm==="spass",gespeicherteWerte=spassTrefferwerte(ser[0]),altSpass=spass&&gespeicherteWerte===null;
   const punkte=altSpass?[]:gespeicherteWerte||SPASS_STANDARD;
   const namensoptionen=BEWERBSFUNKTIONEN.map(({standard})=>`<option value="${esc(standard)}">${esc(standard)}</option>`).join("");
-  return `<div class="card${n?" bewerb-neu":""}"><h3 style="margin-top:0">${n?"Neuer Bewerb":"Einstellungen"}</h3>
+  return `<div class="card${n?" bewerb-neu":""}">${n?'<h3 style="margin-top:0">Neuer Bewerb</h3>':
+  `<div class="flex bewerbsformular-kopf"><h3 class="sp">Einstellungen</h3><button type="button" class="b" id="fSaveOben">Speichern</button></div>`}
   <div class="row"><div class="bewerbsformular-breit"><label>Name des Bewerbs</label><input id="fName" value="${esc(b.name)}" placeholder="z. B. KSV Herbstbewerb 2026"></div>
   <div><label for="fStartgeld">Startgeld in Euro</label><input id="fStartgeld" type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 10,00" value="${startgeld===null?"":(startgeld/100).toFixed(2).replace(".",",")}"${n||startgeld!==null?" required":""}></div>
   <div><label>Status</label><select id="fStatus"><option value="offen" ${b.status!=="abgeschlossen"?"selected":""}>offen</option><option value="abgeschlossen" ${b.status==="abgeschlossen"?"selected":""}>abgeschlossen</option></select></div></div>
@@ -2957,8 +3119,8 @@ function vBewerbForm(b){
   <div class="bewerbsformular-abschnitt"><label>Kategorie (für Wertung und Excel – eine oder beide wählen)</label>
   <div class="flex">${[["GK","Großkaliber"],["KK","Kleinkaliber"]].map(([k,l])=>`<button type="button" class="katbtn ${(b.kaliber||[]).includes(k)?"on":""}" data-katbtn="${k}">${(b.kaliber||[]).includes(k)?"✓ ":""}${l}</button>`).join("")}</div></div>
   <div id="freiBox" style="${b.programm==="frei"||b.programm==="spass"?"":"display:none"}"><h3 id="freiTitel">${b.programm==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)"}</h3>
-    <div class="row"><div><label>Anzahl Serien</label><input type="number" id="fAnz" min="1" max="40" value="${ser.length||4}"${gesperrt}></div>
-    <div><label>Schuss je Serie</label><input type="number" id="fSchuss" min="1" value="${esc(ser[0]?.schuss||5)}"${gesperrt}></div>
+    <div class="row"><div><label for="fAnz">Anzahl Serien</label><input type="number" id="fAnz" min="1" max="40" step="1" value="${ser.length||4}"${gesperrt}></div>
+    <div><label for="fSchuss">Schuss je Serie</label><input type="number" id="fSchuss" min="1" step="1" value="${esc(ser[0]?.schuss||5)}"${gesperrt}></div>
     <div id="fMaxBox"${spass&&!altSpass?" hidden":""}><label>Größter Wert je Schuss</label><input type="number" id="fMaxRing" min="1" value="${esc(ser[0]?.maxRing||10)}"${gesperrt}></div>
     <div id="minBox"${altSpass?"":" hidden"}><label>Kleinster Wert je Schuss (Minuspunkte)</label><input type="number" id="fMinRing" max="0" value="${esc(ser[0]?.minRing??0)}"${gesperrt}></div>
     <div><label>Bezeichnung</label><input id="fLabel" value="${esc((b.programm==="frei"||b.programm==="spass")&&ser[0]?.label?ser[0].label.replace(/\s*\d+$/,""):"Serie")}"${gesperrt}></div></div></div>
@@ -3455,9 +3617,10 @@ function modal(html,onBind,{aussenSchliessen=true}={}){
   });
   onBind?.();
 }
-function closeModal(){$("#modalroot").innerHTML=""}
+function closeModal(){$("#modalroot").innerHTML="";dgZentrierungPlanen()}
 function sonderDialog(b,r,i,original){
   const serie=b.serien[i],einheit=sonderEinheit(b,i),ffwgk=ffwgkSonderwertung(b,r,i);
+  const mindesttreffer=ffwgkMindesttreffer(b,antrittKaliber(b,r.kal),serie);
   const serienlaenge=Math.max(1,Math.trunc(Number(serie.schuss)||5));
   const trefferwerte=spassTrefferwerte(serie),eingabelaenge=Math.max(160,40*serienlaenge);
   const beispiel=trefferwerte?[...trefferwerte.slice(0,2).map(spassPunkte),"F"].join(", "):
@@ -3540,7 +3703,7 @@ function sonderDialog(b,r,i,original){
     };
     const aktualisieren=()=>{
       const e=daten(),stoerung=art==="stoerung",reshoot=art==="reshoot",verhalten=art==="verhalten",dq=art==="dq",altAbzug=art==="abzug";
-      const nr=stoerungsNummer(b,r,i,e.vorfaelle),wertung=sonderVorschlag(e,nr,serie,einheit);
+      const nr=stoerungsNummer(b,r,i,e.vorfaelle),wertung=sonderVorschlag(e,nr,serie,einheit,mindesttreffer);
       const mitTreffern=!reshoot&&!dq&&!verhalten&&!altAbzug;
       const mitNachserie=reshoot||stoerung&&nr<3&&e.erfassung!=="gemeinsam";
       const dezimal=/\d\.\d/.test([mitTreffern?e.treffer:"",mitNachserie?e.nachserie:""].join(" "));
@@ -3578,6 +3741,7 @@ function sonderDialog(b,r,i,original){
         dezimal?`Bitte ganze ${einheit} eingeben.`:
         altAbzug?(quelle?statusText(quelle):"Wertung offen"):wertung?verhalten?`Maßnahme · ${wertung.text}`:wertung.dq?"Wertungsvorschlag · Disqualifiziert":
         `Wertungsvorschlag · ${num(wertung.wert)} ${einheit}${wertung.schuss?" · "+wertung.schuss.split(",").join(" · "):""}${wertung.abzug?` · ${num(wertung.abzug)} ${einheit} Abzug`:""}`:
+        mindesttreffer&&(mitTreffern||mitNachserie)?"Wertung offen · Schnellfeuer: 5 bis 10, X oder F (0) eingeben.":
         "Wertung offen · Eingaben vervollständigen oder als offen vormerken.";
       const konflikt=koepfe.length>1&&!quelle;
       el("swBestaetigen").disabled=altAbzug||!passend||konflikt||!e.von||!wertung||vorstufeFehlt||dezimal;
@@ -3615,7 +3779,7 @@ function sonderDialog(b,r,i,original){
       if(status!=="zurueckgenommen"&&globalThis.KSVTeam?.programmGleich(b,aktuell)===false){
         closeModal();toast("Das Serienprogramm hat sich geändert. Bitte öffne die Wertung erneut.");return;
       }
-      if(!neu||neu.sid!==r.sid||status!=="zurueckgenommen"&&(!passend||!anwendbar(aktuell,neu,e))){
+      if(!neu||neu.sid!==r.sid||status!=="zurueckgenommen"&&(neu.kal!==r.kal||!passend||!anwendbar(aktuell,neu,e))){
         closeModal();toast("Die Standzuordnung hat sich geändert. Bitte öffne die Wertung erneut.");return;
       }
       const ersetzt=koepfe.map(k=>k.id).sort();
@@ -3770,17 +3934,18 @@ async function kopieren(text,msg){try{await navigator.clipboard.writeText(text);
 
 /* ================= Ergebnisliste (Druck / Excel) ================= */
 const VEREIN={name:"KSV-Siemens Sportschützen",adresse:"Wielandweg 25, 1220 Wien",web:"https://ksvsiemens.at/sportschuetzen",logo:"data:image/jpeg;base64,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"};
-function trefferZaehlen(b,r,xAlsPunktwert=false){ // null, wenn Einzelschüsse fehlen
+function trefferZaehlen(b,r){ // null, wenn Einzelschüsse fehlen
   const n=(b.serien||[]).length,c={X:0,10:0,9:0,8:0,7:0,6:0,5:0,4:0,3:0,2:0,1:0,F:0};
+  const spass=b.programm==="spass";
   for(let i=0;i<n;i++){
     const gespeichert=(r.schuss||[])[i];
     const serie=b.serien[i];
-    const schuesse=b.programm==="spass"?gespeicherteSchuesse(r,i,Number(serie.schuss)||5):gespeichert&&gespeichert.split(",");
+    const schuesse=spass?gespeicherteSchuesse(r,i,Number(serie.schuss)||5):gespeichert&&gespeichert.split(",");
     if(!schuesse)return null;
     const max=Number(serie.maxRing)||10;
     for(const schuss of schuesse){
       const eingabe=schuss.trim().toLowerCase();
-      if(eingabe==="x"&&!xAlsPunktwert){c.X++;continue}
+      if(eingabe==="x"&&!spass){c.X++;continue}
       const wert=schussPunktwert(eingabe,max);
       const key=wert===0||isNaN(wert)?"F":String(wert);
       c[key]=(c[key]||0)+1;
@@ -3788,7 +3953,7 @@ function trefferZaehlen(b,r,xAlsPunktwert=false){ // null, wenn Einzelschüsse f
   }
   return c;
 }
-function listeDaten(b,kal,xAlsPunktwert=false){
+function listeDaten(b,kal){
   const ergebnisse=wertbareErgebnisse(b,kal),vektoren=wertungsVektoren(b,ergebnisse);
   const rows=rangiere(auswertung(b,kal,ergebnisse,vektoren));
   const maxDG=Math.max(1,...rows.map(r=>r.antritte));
@@ -3804,7 +3969,7 @@ function listeDaten(b,kal,xAlsPunktwert=false){
     r.anm=anm.join("; ");
   });
   const details=[];
-  rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e,xAlsPunktwert),total:e.total,xs:xSumme(e),tv:vektoren.get(e),notiz:[e.notiz,sonderNotiz(e)].filter(Boolean).join(" · ")})));
+  rows.forEach(r=>r.dgs.forEach((e,k)=>details.push({name:sName(r.s),kal:e.kal||"",dg:k+1,c:trefferZaehlen(b,e),total:e.total,xs:xSumme(e),tv:vektoren.get(e),notiz:[e.notiz,sonderNotiz(e)].filter(Boolean).join(" · ")})));
   details.sort((x,y)=>y.total-x.total||vektorCmp(x.tv,y.tv)||x.name.localeCompare(y.name,"de")); // gleiche Reihung wie die Ergebnisliste
   const daten=[...new Set(antrittListe(b).filter(r=>komplett(b,r)).map(r=>r.datum).filter(Boolean))].sort();
   const klassen=wertungKlassen(rows);
@@ -4664,7 +4829,7 @@ function listeBlaetter(b,unterschriften=new Map(),{pdf=false}={}){ // Blätter d
   const mitX=b.programm!=="spass";
   const spassPdf=pdf&&b.programm==="spass";
   const autor=sichtbarerFunktionsname(b,"leiter");
-  const blocks=kals.map(k=>({k,L:listeDaten(b,mitKal?k:undefined,spassPdf)}));
+  const blocks=kals.map(k=>({k,L:listeDaten(b,mitKal?k:undefined)}));
   const L0=listeDaten(b);
   const maxDG=Math.max(1,...blocks.map(x=>x.L.maxDG));
   const katName=k=>mitKal?KAL[k]+(b.kategorie?" – "+b.kategorie:""):(b.kategorie||(PROGRAMME[b.programm]?.name||"Ergebnisliste"));
@@ -4957,11 +5122,11 @@ function bind(){
     const leseSerie=(feld,ergebnis=S.ergebnisse[UI.editErg])=>{
       const i=Number(feld.dataset.i),serie=b.serien[i];
       const vorher=ergebnis?.serien?.[i],xs=ergebnis?.xs?.[i],schuss=ergebnis?.schuss?.[i]||"";
-      if(vorher!=null&&vorher!==""&&feld.value.trim()===serText(vorher,xs)&&
-        (Array.isArray(serie.trefferwerte)&&!schuss||Number.isFinite(Number(vorher))&&!Number.isInteger(Number(vorher)))){
+      const parsed=parseSerie(feld.value,serie,ffwgkMindesttreffer(b,antrittKaliber(b,ergebnis?.kal),serie));
+      if(!parsed.ok&&vorher!=null&&vorher!==""&&Number.isFinite(Number(vorher))&&feld.value.trim()===serText(vorher,xs)){
         return {ok:true,v:Number(vorher),x:Number(xs)||0,schuss};
       }
-      return parseSerie(feld.value,serie);
+      return parsed;
     };
     const recalc=()=>{let t=0,xx=0;const r=S.ergebnisse[UI.editErg],w=r&&wertungsErgebnis(b,r);sers.forEach(i=>{
       const nr=Number(i.dataset.i);
@@ -4973,17 +5138,25 @@ function bind(){
     recalc();
     on("eAbbr","click",()=>{UI.editErg=null;render()});
     onAll("[data-erfmode]","click",e=>{UI.erfMode=e.dataset.erfmode;render()});
-    const focusDg=()=>{const f=[...document.querySelectorAll(".shot")].find(i=>i.value==="")||document.querySelector(".shot");if(f){f.focus();f.scrollIntoView({block:"center"})}};
+    const serienkarte=$(".dg-serienkarte");
+    const nachSerienaktion=event=>{
+      const feld=event.target.closest?.("button,input,select");
+      if(!feld)return;
+      const stand=feld.closest("[data-dg-ergebnis]");
+      if(stand&&event.type!=="change")UI.dgStand=stand.dataset.dgErgebnis;
+      dgZentrierungPlanen();
+    };
+    if(serienkarte)["click","input","change","focusin"].forEach(typ=>serienkarte.addEventListener(typ,nachSerienaktion,true));
     onAll("[data-dgloesch]","click",e=>{const d=durchgaenge(b).find(x=>x.id===e.dataset.dgloesch);if(!d)return;
       const namen=d.rows.map(r=>`Stand ${esc(r.stand||"?")}: ${r.sid&&S.schuetzen[r.sid]?esc(sName(S.schuetzen[r.sid])):"<i>ohne Namen</i>"}${komplett(b,r)?" – "+num(summe(r))+" Ringe":""}`).join("<br>");
       bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Achtung: Du bist dabei, einen Durchgang zu löschen!</b><br><br><b>${dgTitel(b,d.nr)}</b> · ${fmtD(d.datum)}<br><span class="small">${namen}</span><br><br>${d.rows.length===1?"Das Ergebnis dieses Durchgangs wird":`Alle ${d.rows.length} Ergebnisse dieses Durchgangs werden`} endgültig gelöscht und aus der Wertung entfernt. Die nachfolgenden Durchgänge werden neu durchnummeriert. Das kann nicht rückgängig gemacht werden.`,
         ()=>{const ob=batch;batch=true;d.rows.forEach(r=>del("ergebnisse",r.id));batch=ob;saveLocal();if(UI.dg===d.id)UI.dg=null;render(true);toast(`Durchgang ${d.nr} gelöscht.`)},"Ja, Durchgang löschen")});
-    onAll("[data-dgopen]","click",e=>{UI.dg=e.dataset.dgopen;UI.dgSerie=null;render();focusDg()});
+    onAll("[data-dgopen]","click",e=>{UI.dg=e.dataset.dgopen;UI.dgSerie=null;render()});
     on("dgBack","click",()=>{UI.dg=null;UI.dgSerie=null;render()});
     onAll("[data-dgserie]","click",e=>{
       const serie=Number(e.dataset.dgserie);
       if(serie===UI.dgAktiv)return;
-      const wechseln=()=>{UI.dgSerie=serie;render();focusDg()};
+      const wechseln=()=>{UI.dgSerie=serie;render()};
       if($(".shot[data-dirty='1']"))bestaetigen("In dieser Serie stehen noch ungespeicherte Schüsse. Möchtest du sie verwerfen und die Serie wechseln?",wechseln,"Verwerfen und wechseln");
       else wechseln()
     });
@@ -5008,10 +5181,10 @@ function bind(){
         const ka=kaliberErlaubt(b);
         put("ergebnisse",{id:dgid+"-"+i,bewerbId:b.id,sid:"",stand:st,dg:dgid,datum,serien:Array(n).fill(null),total:0,notiz:"",erstellt:now,...(ka.length===1?{kal:ka[0]}:{})})});
       if(cur.letzteStaende!==txt)put("bewerbe",{...cur,letzteStaende:txt});
-      UI.dg=dgid;UI.dgSerie=0;render();focusDg();
+      UI.dg=dgid;UI.dgSerie=0;render();
     });
     const shots=[...document.querySelectorAll(".shot")];
-    const aktiveTrefferwerte=spassTrefferwerte(b.serien[UI.dgAktiv]);
+    const aktiveSerie=b.serien[UI.dgAktiv]||{},aktiveTrefferwerte=spassTrefferwerte(aktiveSerie);
     const trefferPraefix=wert=>aktiveTrefferwerte?.some(n=>{
       const zahl=String(n),eingabe=wert.replace(/^\+/,"").replace(/−/g,"-");
       return eingabe!==zahl&&zahl.startsWith(eingabe)&&(!wert.startsWith("+")||n>0);
@@ -5023,11 +5196,16 @@ function bind(){
         return n===null?{warn:`„${i.value}“ ist für diesen Bewerb kein Trefferwert.`}:{v:n,x:0};
       }
       if(v===""||(v==="-"&&mnr<0))return {leer:true};if(v==="x")return {v:mr,x:1};if(v==="f")return {v:0,x:0,f:1};
-      if(/^-?\d+\.\d+$/.test(v)){
-        const alt=vorher??S.ergebnisse[i.dataset.rid]?.schuss?.[UI.dgAktiv]?.split(",")[Number(i.dataset.k)]?.trim();
-        if(v===alt)return {v:Number(v),x:0};
+      const r=S.ergebnisse[i.dataset.rid];
+      const alt=vorher??r?.schuss?.[UI.dgAktiv]?.split(",")[Number(i.dataset.k)]?.trim();
+      if(/^-?\d+\.\d+$/.test(v)&&v===alt)return {v:Number(v),x:0};
+      if(/^-?\d+$/.test(v)){
+        const n=+v,mindesttreffer=ffwgkMindesttreffer(b,antrittKaliber(b,r?.kal),se);
+        if(n>mr)return {warn:`${n} ist mehr als ${mr}`};
+        if(n<mnr)return {warn:mnr<0?`${n} ist kleiner als ${mnr}`:"Minuspunkte sind nur im Spaß-Programm erlaubt"};
+        if(n>0&&n<mindesttreffer&&v!==alt)return {warn:"Schnellfeuer: 5 bis 10, X oder F (0) eingeben.",praefix:n===1};
+        return {v:n,x:0};
       }
-      if(/^-?\d+$/.test(v)){const n=+v;if(n>mr)return {warn:`${n} ist mehr als ${mr}`};if(n<mnr)return {warn:mnr<0?`${n} ist kleiner als ${mnr}`:`Minuspunkte sind nur im Spaß-Programm erlaubt`};return {v:n,x:0}}
       if(/\d[.,]\d/.test(v))return {warn:"Bitte einen ganzen Trefferwert eingeben."};
       return {warn:`„${i.value}“ ist kein gültiger Wert`}};
     const rowState=rid=>{const ins=shots.filter(i=>i.dataset.rid===rid);let v=0,x=0,f=0,warn=[];
@@ -5052,7 +5230,7 @@ function bind(){
       i.addEventListener("change",dgUpdate);
       i.addEventListener("input",()=>{dgUpdate();const v=i.value.trim().toLowerCase();
         const praefix=trefferPraefix(v),s=shotInfo(i);
-        if(s.warn){if(!praefix)toast("⚠ "+s.warn);return}
+        if(s.warn){if(!praefix&&!s.praefix)toast("⚠ "+s.warn);return}
         if(v==="f"&&i.value!=="F")i.value="F";
         if(v==="x"&&i.value!=="X")i.value="X";
         if(aktiveTrefferwerte){if(!s.leer&&!praefix)weiterInZeile(i);return}
@@ -5068,32 +5246,43 @@ function bind(){
       const v=t.value.trim();t.value=v.startsWith("-")?v.slice(1):(/^(x|f)$/i.test(v)?"-":"-"+v);t.dataset.dirty="1";dgUpdate();t.focus();
       if(/^-[2-9]$|^-10$/.test(t.value))weiterInZeile(t)})});
     on("padOpt","change",e=>{try{localStorage.setItem("ksv_pad",e.target.checked?"1":"0")}catch(x){}render(true);setTimeout(()=>{const f=document.getElementById(UI.lastShot)||shots.find(i=>i.value==="");f&&f.focus({preventScroll:true})},50)});
-    const padZiel=()=>document.getElementById(UI.lastShot)&&shots.includes(document.getElementById(UI.lastShot))?document.getElementById(UI.lastShot):(shots.find(i=>i.value==="")||shots[0]);
-    const markiere=()=>{shots.forEach(s=>s.classList.toggle("padfokus",s.id===UI.lastShot))};
+    const padTasten=[...document.querySelectorAll("[data-pad]")];
+    const padZahlen=padTasten.filter(bt=>/^\d+$/.test(bt.dataset.pad)),minusTaste=padTasten.find(bt=>bt.dataset.pad==="-");
+    if(!minusTaste)UI.padMinus=false;
+    const padZiel=()=>shots.find(i=>i.id===UI.lastShot)||shots.find(i=>i.value==="")||shots[0];
+    const markiere=()=>{
+      const ziel=padZiel();
+      shots.forEach(s=>s.classList.toggle("padfokus",s===ziel));
+      if(!ziel||aktiveTrefferwerte)return;
+      const {von,bis}=padRingbereich(b,aktiveSerie,S.ergebnisse[ziel.dataset.rid]?.kal,UI.padMinus);
+      padZahlen.forEach(bt=>{
+        const zahl=Number(bt.dataset.pad),text=UI.padMinus?`−${zahl}`:bt.dataset.pad;
+        bt.hidden=zahl<von||zahl>bis;
+        if(bt.textContent!==text)bt.textContent=text;
+      });
+      minusTaste?.setAttribute("aria-pressed",String(!!UI.padMinus));
+    };
     shots.forEach(i=>i.addEventListener("focus",markiere));
-    document.querySelectorAll("[data-pad]").forEach(bt=>{bt.addEventListener("mousedown",e=>e.preventDefault());bt.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")e.preventDefault()});
-      bt.addEventListener("click",()=>{const v=bt.dataset.pad,t=padZiel();if(!t)return;const row=shots.filter(s=>s.dataset.rid===t.dataset.rid),ix=shots.indexOf(t);
+    padTasten.forEach(bt=>{bt.addEventListener("mousedown",e=>e.preventDefault());bt.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")e.preventDefault()});
+      bt.addEventListener("click",()=>{const v=bt.dataset.pad,t=padZiel();if(!t||bt.hidden)return;const row=shots.filter(s=>s.dataset.rid===t.dataset.rid),ix=shots.indexOf(t);
         const fokus=el=>{
           if(!el)return;
           UI.lastShot=el.id;el.focus({preventScroll:true});markiere();
-          const r=el.getBoundingClientRect(),pad=document.getElementById("zblock");
-          const unten=pad?.getBoundingClientRect().top??innerHeight;
-          const oben=$(".subtabs")?.getBoundingClientRect().bottom??80;
-          if(r.bottom>unten-10||r.top<oben+8)el.scrollIntoView({block:"center"});
         };
         if(v==="back"){const k=row.indexOf(t);let z=t;if(t.value===""&&k>0)z=row[k-1];z.value="";z.dataset.dirty="1";dgUpdate();fokus(z);return} // Löschen nur innerhalb dieses Standes
         if(v==="prev"){fokus(shots[ix-1]||t);return}
         if(v==="next"){fokus(shots[ix+1]||t);return}
         if(v==="row"){const rids=[...new Set(shots.map(s=>s.dataset.rid))],ri=rids.indexOf(t.dataset.rid),nr=rids[ri+1];if(nr){const nrow=shots.filter(s=>s.dataset.rid===nr);fokus(nrow.find(s=>s.value==="")||nrow[0])}else toast("Das war der letzte Stand – jetzt „Serie speichern“.");return}
-        if(v==="-"){UI.padMinus=!UI.padMinus;bt.setAttribute("aria-pressed",UI.padMinus?"true":"false");return}
-        let w=v;if(!aktiveTrefferwerte&&/^\d+$/.test(v)&&UI.padMinus&&v!=="0"){w="-"+v;UI.padMinus=false;const m=document.querySelector('[data-pad="-"]');m&&m.setAttribute("aria-pressed","false")}
+        if(v==="-"){UI.padMinus=!UI.padMinus;markiere();return}
+        let w=v;if(minusTaste&&UI.padMinus&&/^\d+$/.test(v)){w="-"+v;UI.padMinus=false}
         t.value=w;t.dataset.dirty="1";dgUpdate();
         const s=shotInfo(t);if(s.warn){toast("⚠ "+s.warn);fokus(t);return}
         const k=row.indexOf(t);fokus(row[k+1]||t)});
     });
-    if(padAn()&&shots.length&&document.getElementById("zblock")){markiere();document.body.classList.add("mitpad")}
+    if(padAn()&&document.getElementById("zblock")){markiere();document.body.classList.add("mitpad")}
     if(shots.length)dgUpdate();
-    on("dgSave","click",async()=>{
+    const serieSpeichern=async()=>{
+      if($("#app").inert)return;
       if(dgUpdate()){toast("⚠ Ungültige Trefferwerte – bitte korrigieren.");const f=shots.find(i=>i.classList.contains("bad"));f&&f.focus();return}
       const si=UI.dgAktiv,n=b.serien.length,dgid=UI.dg;
       const rids=[...new Set(shots.map(i=>i.dataset.rid))];
@@ -5133,8 +5322,10 @@ function bind(){
       if(dg?.fertig){toast(`Durchgang ${dg.nr} abgeschlossen.${dg.frei?" "+freieStaendeHinweis(dg.frei):""}`);UI.dg=null;UI.dgSerie=null;render();window.scrollTo(0,0);return}
       toast(`${b.serien[si].label} gespeichert.${offen?` ${offen} belegte${offen===1?"r Stand ist":" Stände sind"} noch offen.`:""}`);
       UI.dgSerie=si<n-1?si+1:null;
-      render();focusDg();
-    });
+      render();
+    };
+    on("dgSaveOben","click",serieSpeichern);
+    on("dgSave","click",serieSpeichern);
     on("dgAdd","click",()=>{const st=$("#dgAddStand").value.trim();if(!st)return;const dg=durchgaenge(b).find(d=>d.id===UI.dg);if(!dg)return;
       if(dg.rows.some(r=>String(r.stand)===st)){toast("Stand "+st+" ist schon im Durchgang.");return}
       put("ergebnisse",{id:uid(),bewerbId:b.id,sid:"",stand:st,dg:dg.id,datum:dg.datum,serien:Array(b.serien.length).fill(null),total:0,notiz:"",erstellt:dg.start||new Date().toISOString()})});
@@ -5203,25 +5394,38 @@ function bind(){
     });
     onAll("[data-kalfilter]","click",e=>{UI.kal=e.dataset.kalfilter;render()});
     onAll("[data-namechg]","click",e=>{const r=S.ergebnisse[e.dataset.namechg];if(!r)return;
-      bestaetigen(`Stand ${esc(r.stand||"?")} ist <b>${esc(sName(S.schuetzen[r.sid]))}</b> zugeordnet. Möchtest du den Namen wirklich ändern?`,()=>{UI.nameEdit=r.id;render(true);const s=document.querySelector(`[data-assign="${r.id}"]`);s&&s.focus()},"Ja, Namen ändern","");});
+      const oeffnen=()=>{UI.nameEdit=r.id;render(true);document.querySelector(`[data-assign="${r.id}"]`)?.focus()};
+      if(standInSerienansicht(r))oeffnen();
+      else bestaetigen(`Stand ${esc(r.stand||"?")} ist <b>${esc(sName(S.schuetzen[r.sid]))}</b> zugeordnet. Möchtest du den Namen wirklich ändern?`,oeffnen,"Ja, Namen ändern","");});
     onAll("[data-weiterezu]","click",()=>{UI.weitere=null;render(true)});
     onAll("[data-namecancel]","click",()=>{UI.nameEdit=null;render(true)});
-    onAll("[data-assign]","change",e=>{const v=e.value;if(!v)return;const rid=e.dataset.assign,r=S.ergebnisse[rid];
+    onAll("[data-assign]","change",e=>{const v=e.value,rid=e.dataset.assign,r=S.ergebnisse[rid];if(!v||!r)return;
       const doppelt=sid=>{const st=belegtImDurchgang(r)[sid];if(st===undefined)return false;
         modal(`<h3 style="margin-top:0;color:var(--warn)">⚠ Teilnehmer bereits in diesem Durchgang</h3><p><b>${esc(sName(S.schuetzen[sid]))}</b> ist in diesem Durchgang schon <b>Stand ${esc(st)}</b> zugeordnet.</p><p>Ein Teilnehmer darf pro Durchgang nur auf einem Stand schießen. Bitte einen anderen Namen wählen oder die Zuordnung bei Stand ${esc(st)} zuerst ändern.</p><div class="right"><button class="b" id="dopOk">OK</button></div>`,()=>{$("#dopOk").onclick=closeModal});
         e.value="";return true};
       const fertig=sid=>{
-        if(doppelt(sid)||!antrittErlaubt(S.bewerbe[b.id],sid,r)){e.value="";return}
-        UI.nameEdit=null;UI.weitere=null;zuordnen(b.id,rid,sid)
+        e.value="";
+        if(sid!==r.sid&&hatSonderwertung(r)){
+          toast(sid?"Bitte nimm die Sonderwertung vor dem Wechsel der Person zurück.":"Bitte nimm die Sonderwertung vor dem Entfernen der Person zurück.");return;
+        }
+        const trefferLoeschen=!!r.sid&&sid!==r.sid&&standInSerienansicht(r);
+        const speichern=()=>{
+          if(S.ergebnisse[rid]!==r||trefferLoeschen&&!standInSerienansicht(r)){
+            toast("Die Zuordnung hat sich geändert. Bitte öffne sie erneut.");return;
+          }
+          if(sid&&(!S.schuetzen[sid]||doppelt(sid)||!antrittErlaubt(S.bewerbe[b.id],sid,r)))return;
+          UI.nameEdit=null;UI.weitere=null;zuordnen(b.id,rid,sid,trefferLoeschen);
+        };
+        if(!trefferLoeschen){speichern();return}
+        const person=esc(sName(S.schuetzen[r.sid])),stand=esc(r.stand||"?");
+        const neuePerson=sid?` <b>${esc(sName(S.schuetzen[sid]))}</b> wird neu zugeteilt.`:"";
+        bestaetigen(`<b>${person}</b> wird von <b>Stand ${stand}</b> entfernt.${neuePerson} Alle gespeicherten und noch nicht gespeicherten Treffer an diesem Stand werden aus sämtlichen Serien dieses Durchgangs gelöscht.`,
+          speichern,sid?"Wechseln und Treffer löschen":"Zuordnung und Treffer löschen");
       };
       if(v==="__weitere"){e.value="";UI.weitere=rid;render(true);const s=document.querySelectorAll(`[data-assign="${rid}"]`)[1];if(s){s.focus();try{s.showPicker&&s.showPicker()}catch(x){}}return}
       if(v==="__neu"){e.value="";schuetzeDialog(null,o=>fertig(o.id));return}
-      if(v==="__weg"){
-        if(hatSonderwertung(r)){e.value="";toast("Bitte nimm die Sonderwertung vor dem Entfernen der Person zurück.");return}
-        UI.nameEdit=null;const {antrittStatus,...ergebnis}=r;put("ergebnisse",{...ergebnis,sid:""});toast(`Zuordnung von Stand ${r.stand||"?"} entfernt.`);return;
-      }
-      if(r&&r.sid===v){UI.nameEdit=null;render(true);return}
-      fertig(v)});
+      if(r.sid===v){UI.nameEdit=null;render(true);return}
+      fertig(v==="__weg"?"":v)});
     onAll("[data-delerg]","click",e=>{const r=S.ergebnisse[e.dataset.delerg];bestaetigen(`Ergebnis ${num(r.total)} von ${r.sid?esc(sName(S.schuetzen[r.sid])):"Stand "+esc(r.stand||"?")} (${fmtD(r.datum)}) löschen?`,()=>del("ergebnisse",r.id))});
     if(UI.tab==="einstellungen")bindForm(b);
     if(UI.tab==="stoppuhr")bindStoppuhr();
@@ -5422,7 +5626,8 @@ function bindForm(b){
     feld.dispatchEvent(new Event("input",{bubbles:true}));
     auswahl.value="";
   });
-  const speichern=$("#fSave"),hochladen=$("#fAusBtn"),entfernen=$("#fAusDel");
+  const speichern=$("#fSave"),speichernOben=$("#fSaveOben"),hochladen=$("#fAusBtn"),entfernen=$("#fAusDel");
+  const ausAktionen=[speichern,speichernOben,hochladen,entfernen].filter(Boolean);
   const beginn=$("#fStart"),ende=$("#fEnde"),startgeld=$("#fStartgeld");
   const plusFeld=$("#fSpassPlus"),minusFeld=$("#fSpassMinus");
   const altSpass=b?.programm==="spass"&&spassTrefferwerte(b.serien?.[0])===null;
@@ -5449,7 +5654,7 @@ function bindForm(b){
     if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){toast("Bitte eine PDF-Datei auswählen.");return}
     e.target.dataset.dirty="1";
     laedt=true;
-    speichern.disabled=hochladen.disabled=entfernen.disabled=true;
+    ausAktionen.forEach(button=>button.disabled=true);
     $("#fAusInfo").textContent="Datei wird eingelesen …";
     try{
       const a={name:f.name,zeilen:[],hochgeladen:today()};
@@ -5469,7 +5674,7 @@ function bindForm(b){
     finally{
       delete e.target.dataset.dirty;
       laedt=false;
-      speichern.disabled=hochladen.disabled=entfernen.disabled=false;
+      ausAktionen.forEach(button=>button.disabled=false);
     }});
   on("fAusDel","click",()=>bestaetigen("Die hochgeladene Ausschreibung entfernen?",()=>{
     if(laedt||!speichern.isConnected)return;
@@ -5487,7 +5692,7 @@ function bindForm(b){
     bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Bewerb löschen?</b><br><br><b>${esc(b.name)}</b> · ${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}<br><span class="small">${tn} Teilnehmer · ${dgs} Durchg${dgs===1?"ang":"änge"} · ${n.length} Ergebnis${n.length===1?"":"se"}</span><br><br>Alle Ergebnisse und Durchgänge dieses Bewerbs werden mitgelöscht. Die Personen in der Schützenliste bleiben erhalten.`,()=>{
       bestaetigen(`<b style="color:var(--warn);font-size:17px">⚠ Zweite Sicherheitsabfrage</b><br><br>Soll der Bewerb <b>„${esc(b.name)}“</b> mit ${n.length} Ergebnis${n.length===1?"":"sen"} wirklich endgültig gelöscht werden?<br><br>Das kann nicht rückgängig gemacht werden.`,()=>{
         const ob=batch;batch=true;n.forEach(r=>del("ergebnisse",r.id));UI.bewerbId=null;del("bewerbe",b.id);batch=ob;saveLocal();render();toast(`Bewerb „${b.name}“ gelöscht.`)},"Ja, Bewerb endgültig löschen")},"Weiter …")});
-  on("fSave","click",()=>{
+  const formularSpeichern=()=>{
     if(laedt)return;
     const name=$("#fName").value.trim();if(!name){toast("Bitte einen Namen eingeben.");$("#fName").focus();return}
     if(!document.querySelector(".katbtn.on")){toast("Bitte Großkaliber und/oder Kleinkaliber auswählen.");document.querySelector(".katbtn").scrollIntoView({block:"center"});return}
@@ -5504,7 +5709,11 @@ function bindForm(b){
     let serien;
     if(fixiert)serien=aktuell.serien;
     else if(prog==="frei"||prog==="spass"){
-      const n=Math.min(40,Math.max(1,Number($("#fAnz").value)||1)),sch=Math.max(1,Number($("#fSchuss").value)||5);
+      const anzahlFeld=$("#fAnz"),schussFeld=$("#fSchuss");
+      const n=Number(anzahlFeld.value||1),sch=Number(schussFeld.value||5);
+      anzahlFeld.setCustomValidity(Number.isSafeInteger(n)&&n>=1&&n<=40?"":"Bitte eine ganze Serienanzahl von 1 bis 40 eingeben.");
+      schussFeld.setCustomValidity(Number.isSafeInteger(sch)&&sch>=1?"":"Bitte eine ganze Schusszahl ab 1 eingeben.");
+      if(!anzahlFeld.reportValidity()||!schussFeld.reportValidity())return;
       const lb=$("#fLabel").value.trim()||"Serie";
       let definition={schuss:sch,maxRing:Math.max(1,Number($("#fMaxRing").value)||10)};
       if(prog==="spass"){
@@ -5515,8 +5724,8 @@ function bindForm(b){
           minusFeld.setCustomValidity(minus===null?"Bitte nur negative ganze Zahlen mit Komma getrennt eingeben.":"");
           if(!plusFeld.reportValidity()||!minusFeld.reportValidity())return;
           const maxRing=plus[0]??0,minRing=minus.at(-1)??0;
-          if(!Number.isSafeInteger(n)||!Number.isSafeInteger(sch)||!Number.isSafeInteger(Math.max(maxRing,-minRing)*sch*n*10)){
-            toast("Bitte ganze Serien- und Schusszahlen oder kleinere Trefferwerte eingeben.");return;
+          if(!Number.isSafeInteger(Math.max(maxRing,-minRing)*sch*n*10)){
+            toast("Bitte kleinere Trefferwerte oder weniger Schüsse eingeben.");return;
           }
           definition={schuss:sch,maxRing,minRing,trefferwerte:[...plus,...minus]};
         }
@@ -5543,12 +5752,14 @@ function bindForm(b){
     if(b||Object.keys(ergebnisFunktionen).length)o.ergebnisFunktionen=ergebnisFunktionen;
     if(startgeldWert!==null)o.startgeldCent=startgeldWert;
     put("bewerbe",o);UI.bewerbId=o.id;UI.tab=b?"einstellungen":"teilnehmer";if(!b)UI.tnSub="teilnehmer";render();toast(b?"Gespeichert.":"Bewerb angelegt – jetzt Teilnehmer melden.");
-  });
+  };
+  on("fSaveOben","click",formularSpeichern);
+  on("fSave","click",formularSpeichern);
 }
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v158";
+const APP_VERSION="team-v170";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

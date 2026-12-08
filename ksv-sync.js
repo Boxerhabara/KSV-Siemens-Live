@@ -15,6 +15,26 @@ globalThis.KSVTeam = (() => {
     return fields.length === Object.keys(b).length && fields.every(k => Object.hasOwn(b, k) && equal(a[k], b[k]));
   };
   const get = (object, key) => object && Object.hasOwn(object, key) ? object[key] : undefined;
+  const mannschaftsKlassen = ["F", "SW1", "SW2", "SW3", "M", "SM1", "SM2", "SM3"];
+  const mannschaftsId = id => typeof id === "string" && /^[\w~-]+$/.test(id) &&
+    !["__proto__", "constructor", "prototype"].includes(id);
+  function mannschaftsEintraege(mannschaften, personId = id => id) {
+    if (mannschaften === undefined) return [];
+    if (!isObject(mannschaften)) throw new Error("Ungültige Mannschaftsmeldungen im Backup.");
+    return Object.entries(mannschaften).map(([id, team]) => {
+      if (!isObject(team) || !mannschaftsId(id) || team.id !== id || !mannschaftsKlassen.includes(team.klasse) ||
+          ["name", "organisation"].some(key => typeof team[key] !== "string" || !team[key].trim()) ||
+          (team.gemischt !== undefined && typeof team.gemischt !== "boolean") ||
+          !Array.isArray(team.mitglieder) || team.mitglieder.length < 3 || team.mitglieder.length > 4 ||
+          !team.mitglieder.every(mannschaftsId)) throw new Error("Ungültige Mannschaftsmeldung im Backup.");
+      if (new Set(team.mitglieder).size !== team.mitglieder.length) {
+        throw new Error("Eine Mannschaft im Backup enthält dieselbe Person mehrfach.");
+      }
+      const mitglieder = team.mitglieder.map(sid => personId(sid) || sid);
+      // Bei mehrdeutiger Zuordnung bleibt die ursprüngliche Meldung zur Prüfung erhalten.
+      return [id, { ...team, mitglieder: new Set(mitglieder).size === mitglieder.length ? mitglieder : team.mitglieder }];
+    });
+  }
   const zahlungsKennung = (antritt, sid) => antritt + "~" + sid;
   function zahlungsEintraege(zahlungen, personId = id => id) {
     if (zahlungen === undefined) return [];
@@ -158,24 +178,53 @@ globalThis.KSVTeam = (() => {
 
   const programmFelder = ["programm", "serien", "zehntel"];
   const programmGleich = (a, b) => programmFelder.every(key => equal(get(a, key), get(b, key)));
+  const dezimalzahl = wert => typeof wert === "number" || (typeof wert === "string" && /^-?\d+(\.\d+)?$/.test(wert));
+  const runden = wert => Math.round(wert * 10) / 10;
+
+  function ergebnisSerienfehler(ergebnis, bewerb, kaliber = ergebnis.kal) {
+    const gk = antrittKaliber(bewerb, kaliber) === "GK";
+    return (bewerb.serien || []).findIndex((definition, index) => {
+      const wert = ergebnis.serien?.[index], innenzehner = ergebnis.xs?.[index], schuesse = ergebnis.schuss?.[index];
+      if (wert == null || wert === "") return !!schuesse || Number(innenzehner || 0) !== 0;
+      const anzahl = Number(definition?.schuss) || 5;
+      const trefferwerte = Array.isArray(definition?.trefferwerte) ? definition.trefferwerte : null;
+      const minimum = Math.min(0, Number(definition?.minRing) || 0);
+      const maximum = Number(definition?.maxRing) || (trefferwerte ? 0 : 10);
+      const schnellfeuer = gk && (["3030voll", "3030halb"].includes(bewerb.programm) ||
+        (bewerb.programm === "2020" && /^20\s*s(?:\s+\d+)?$/i.test(String(definition?.label || "").trim())));
+      const x = Number(innenzehner ?? 0);
+      const rest = Number(wert) - x * maximum, restAnzahl = anzahl - x;
+      if (!dezimalzahl(wert) || !Number.isFinite(rest) || !Number.isInteger(x) || x < 0 || x > anzahl ||
+          (trefferwerte && x > 0) || rest < minimum * restAnzahl || rest > maximum * restAnzahl) return true;
+      // Ältere Ergebnisse dürfen nur die Seriensumme enthalten.
+      if (schuesse == null || schuesse === "") {
+        return schnellfeuer && rest > 0 && rest < Math.ceil(rest / maximum) * 5;
+      }
+      if (typeof schuesse !== "string") return true;
+      const teile = schuesse.split(",").map(token => token.trim().toLowerCase().replace(/−/g, "-"));
+      if (teile.length !== anzahl) return true;
+      let summe = 0, gezaehlteX = 0;
+      for (const token of teile) {
+        if (token === "f") continue;
+        if (token === "x" && !trefferwerte) { summe += maximum; gezaehlteX++; continue; }
+        const zahl = Number(token);
+        const gueltig = trefferwerte
+          ? /^[+-]?\d+$/.test(token) && (zahl === 0 || trefferwerte.includes(zahl))
+          : dezimalzahl(token) && zahl >= minimum && zahl <= maximum && (!schnellfeuer || zahl === 0 || zahl >= 5);
+        if (!gueltig) return true;
+        summe += zahl;
+      }
+      return runden(summe) !== Number(wert) || (innenzehner != null && gezaehlteX !== x);
+    });
+  }
+
   function ergebnisPasstProgramm(ergebnis, bewerb) {
-    if (!Array.isArray(bewerb?.serien)) return false;
-    return Array.isArray(ergebnis.serien) && ergebnis.serien.length <= bewerb.serien.length &&
-      ergebnis.serien.every((wert, index) => {
-        if (wert == null || wert === "") return true;
-        const definition = bewerb.serien[index], schuss = Number(definition?.schuss) || 5;
-        const trefferwerte = definition?.trefferwerte;
-        const min = Math.min(0, Number(definition?.minRing) || 0) * schuss;
-        const max = (Number(definition?.maxRing) || (Array.isArray(trefferwerte) ? 0 : 10)) * schuss;
-        const summeGueltig = (typeof wert === "number" || (typeof wert === "string" && /^-?\d+(\.\d+)?$/.test(wert))) &&
-          Number(wert) >= min && Number(wert) <= max;
-        const einzelschuesse = ergebnis.schuss?.[index];
-        if (!summeGueltig || !Array.isArray(trefferwerte) || !einzelschuesse) return summeGueltig;
-        if (typeof einzelschuesse !== "string") return false;
-        const teile = einzelschuesse.split(",").map(token => token.trim().toLowerCase().replace(/−/g, "-"));
-        return teile.length === schuss && teile.every(token => token === "f" ||
-          (/^[+-]?\d+$/.test(token) && (+token === 0 || trefferwerte.includes(+token))));
-      });
+    if (!Array.isArray(bewerb?.serien) || !Array.isArray(ergebnis.serien) ||
+        ["serien", "schuss", "xs"].some(feld => ergebnis[feld] != null &&
+          (!Array.isArray(ergebnis[feld]) || ergebnis[feld].length > bewerb.serien.length)) ||
+        ergebnisSerienfehler(ergebnis, bewerb) >= 0) return false;
+    return ergebnis.total == null || (dezimalzahl(ergebnis.total) &&
+      Number(ergebnis.total) === runden(ergebnis.serien.reduce((summe, wert) => summe + (Number(wert) || 0), 0)));
   }
   function mitProgramm(bewerb, quelle) {
     const angepasst = { ...bewerb };
@@ -249,7 +298,8 @@ globalThis.KSVTeam = (() => {
         }
       }
       const zahlungsartKonflikt = path.length === 2 && path[0] === "zahlungen" && ((a?.lucky === true) !== (b?.lucky === true));
-      if (!zahlungsartKonflikt && (old === undefined || isObject(old)) && isObject(a) && isObject(b)) {
+      const mannschaftKonflikt = path.length === 2 && path[0] === "mannschaften";
+      if (!zahlungsartKonflikt && !mannschaftKonflikt && (old === undefined || isObject(old)) && isObject(a) && isObject(b)) {
         return Object.fromEntries(keys(b, a).map(key => {
           const value = key === "geaendert" && path.length === 0
             ? [a[key], b[key]].filter(Boolean).sort().at(-1)
@@ -447,6 +497,7 @@ globalThis.KSVTeam = (() => {
       return name && event.start ? JSON.stringify([name, event.start]) : "";
     };
     let skipped = 0;
+    let ungueltigeErgebnisse = 0;
     const additions = { schuetzen: 0, bewerbe: 0, teilnehmer: 0, ergebnisse: 0 };
     const conflicts = [];
     const updates = [];
@@ -530,8 +581,15 @@ globalThis.KSVTeam = (() => {
         throw new Error("Ungültige Bewerbsdaten in der Backup-Datei.");
       }
       const current = get(state.bewerbe, id);
-      const { teilnehmer, zahlungen, ...fields } = item;
+      const { teilnehmer, zahlungen, mannschaften, ...fields } = item;
       let next = { ...current, ...fields, id };
+      const mannschaftsWahlen = new Map(Object.entries(current?.mannschaften || {}).map(([key, team]) => [key, () => team]));
+      for (const [key, team] of mannschaftsEintraege(mannschaften, findPerson)) {
+        const bisher = get(current?.mannschaften, key);
+        if (!bisher) additions.mannschaften = (additions.mannschaften || 0) + 1;
+        const titel = ["Mannschaft", team.name, item.name].join(" · ");
+        mannschaftsWahlen.set(key, bisher ? choose(titel, bisher, team) : () => team);
+      }
       const zahlungsWahlen = new Map(Object.entries(current?.zahlungen || {}).map(([key, wert]) => [key, () => wert]));
       for (const [key, wert] of zahlungsEintraege(zahlungen, findPerson)) {
         const bisher = get(current?.zahlungen, key);
@@ -578,7 +636,8 @@ globalThis.KSVTeam = (() => {
       const select = current ? choose("Bewerb · " + item.name, current, { ...next, erstellt: current.erstellt ?? item.erstellt }) : () => next;
       queue("bewerbe", current, choices => ({
         ...select(choices), teilnehmer: [...participantChoices.values()].map(resolve => resolve(choices)),
-        ...(zahlungsWahlen.size ? { zahlungen: Object.fromEntries([...zahlungsWahlen].map(([key, resolve]) => [key, resolve(choices)])) } : {})
+        ...(zahlungsWahlen.size ? { zahlungen: Object.fromEntries([...zahlungsWahlen].map(([key, resolve]) => [key, resolve(choices)])) } : {}),
+        ...(mannschaftsWahlen.size ? { mannschaften: Object.fromEntries([...mannschaftsWahlen].map(([key, resolve]) => [key, resolve(choices)])) } : {})
       }));
     }
 
@@ -594,14 +653,19 @@ globalThis.KSVTeam = (() => {
         continue;
       }
       const next = { ...current, ...item, bewerbId, sid };
+      for (const feld of ["xs", "schuss", "total"]) {
+        if (!Object.hasOwn(item, feld)) delete next[feld];
+      }
       const event = get(state.bewerbe, bewerbId) ?? ownEvents.get(bewerbId);
-      if (event.serien && !ergebnisPasstProgramm(next, ownEvents.get(bewerbId) ?? event)) { skipped++; continue; }
+      if (event.serien && !ergebnisPasstProgramm(next, ownEvents.get(bewerbId) ?? event)) {
+        skipped++; ungueltigeErgebnisse++; continue;
+      }
       const title = ["Ergebnis", event.name, sid && personTitle(sid), item.datum, item.stand && "Stand " + item.stand].filter(Boolean).join(" · ");
       queue("ergebnisse", current, current ? choose(title, current, { ...next, erstellt: current.erstellt ?? item.erstellt }) : () => next);
     }
 
     return {
-      additions, conflicts, skipped, protectedPrograms: protectedPrograms.size,
+      additions, conflicts, skipped, ungueltigeErgebnisse, protectedPrograms: protectedPrograms.size,
       changes(choices) {
         if (conflicts.some((_, i) => choices[i] !== "aktuell" && choices[i] !== "backup")) {
           throw new Error("Bitte zuerst alle unterschiedlichen Einträge prüfen.");
@@ -1009,5 +1073,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v170", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege };
+  return { version: "team-v173", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
 })();

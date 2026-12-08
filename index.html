@@ -503,6 +503,24 @@ body.mitpad #toast{bottom:calc(var(--pad-abstand,170px) - 10px);z-index:20}
 .subtabs,.ueberblick-kennzahlen{position:sticky;top:calc(var(--kopfhoehe,64px) + var(--bewerbskopfhoehe,0px));z-index:3;padding:6px 0;background:var(--bg)}
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;padding:4px 0}
 .subtab{display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;padding:5px 12px;min-height:38px;border:2px solid var(--acc);border-radius:999px;background:none;color:var(--acc);cursor:pointer}.subtab .tabico{margin:0}.subtab.on{background:var(--acc);color:#fff}
+.ffwgk-mannschaftskopf h3,.ffwgk-klassentest h3{margin:0}
+.ffwgk-mannschaften h4{margin:12px 0 2px;color:var(--muted)}
+.ffwgk-mannschaftszeile{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) auto;align-items:center;gap:4px 12px;padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.ffwgk-mannschaftszeile p,.ffwgk-mannschaftsrang p{margin:2px 0 0}
+.ffwgk-mannschaften .warn,#ffwgkMannschaftFehler{color:var(--warn)}
+.ffwgk-mannschaftszeile button{justify-self:end}
+.ffwgk-mannschaftsrang td:first-child{width:3.5em}
+.ffwgk-mannschaftsrang summary{color:var(--acc);cursor:pointer}
+.ffwgk-mannschaftsrang ul{list-style:none;padding:0;margin:3px 0;width:min(100%,290px)}
+.ffwgk-mannschaftsrang li{display:flex;justify-content:space-between;gap:4px 8px;white-space:normal}
+.ffwgk-mannschaftsrang li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ffwgk-formular-haken{display:flex;align-items:center;gap:6px;margin:6px 0}
+.ffwgk-formular-felder{margin:7px 0}
+@media(max-width:620px){
+  .ffwgk-mannschaftszeile{grid-template-columns:minmax(0,1fr) auto}
+  .ffwgk-mannschaftszeile>div:nth-child(2){grid-row:2;grid-column:1/-1}
+  .ffwgk-mannschaftszeile button{grid-row:1;grid-column:2}
+}
 @media(max-width:740px){
   body:has(.dgtab) .bewerbstitel>.small{display:none}
   body:has(.dgtab) :is(#bewerbsreiter,.subtabs){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
@@ -630,7 +648,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v170"></script>
+<script src="ksv-sync.js?v=team-v173"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -646,6 +664,7 @@ const ICO=(()=>{const w=d=>`<svg class="tabico" viewBox="0 0 24 24" fill="none" 
   pokal:w('<path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3.5 3.5 0 0 0 7.6 10M17 5h2.5v1.5A3.5 3.5 0 0 1 16.4 10"/><path d="M12 14v4M8 21h8M9.5 18h5"/>'),
   ziel:w('<circle cx="12" cy="12" r="8"/><line x1="12" y1="1.5" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="22.5" y2="12"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
   schuetze:w('<circle cx="7.5" cy="6.5" r="3.5"/><path d="M2.5 21v-2.5A5.5 5.5 0 0 1 8 13"/><path d="M14 11.2h7.5v2.6h-4.3l-.8 3.2h-2.4z" fill="currentColor" stroke-width="1.2"/>'),
+  mannschaft:w('<circle cx="9" cy="7" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 4a3 3 0 0 1 0 6m4 10v-1a6 6 0 0 0-3-5.2"/>'),
   liste:w('<line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>'),
   abgeschlosseneDurchgaenge:w('<path d="M3 6l2 2 3-4M3 12l2 2 3-4M3 18l2 2 3-4M11 6h10M11 12h10M11 18h10"/>'),
   stoerung:w('<path d="M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v4m0 4h.01"/>'),
@@ -940,7 +959,10 @@ function pruefeDatei(data){
       throw new Error("Ungültige Einträge im Backup: "+k+".");
     }
   }
-  for(const bewerb of Object.values(data.bewerbe||{}))globalThis.KSVTeam?.zahlungsEintraege?.(bewerb.zahlungen);
+  for(const bewerb of Object.values(data.bewerbe||{})){
+    globalThis.KSVTeam?.zahlungsEintraege?.(bewerb.zahlungen);
+    globalThis.KSVTeam?.mannschaftsEintraege?.(bewerb.mannschaften);
+  }
 }
 function pruefeLokalesBackup(data){
   pruefeDatei(data);
@@ -963,8 +985,12 @@ function pruefeLokalesBackup(data){
   for(const r of ergebnisse.values()){
     if(!bewerbe.has(r.bewerbId)||(r.sid&&!personen.has(r.sid))||!Array.isArray(r.serien))
       throw new Error("Ein Ergebnis im Backup ist keinem gültigen Bewerb oder Schützen zugeordnet.");
-    if(globalThis.KSVTeam&&!KSVTeam.ergebnisPasstProgramm(r,bewerbe.get(r.bewerbId)))
-      throw new Error("Ein Ergebnis im Backup passt nicht zum Serienprogramm.");
+    if(globalThis.KSVTeam&&!KSVTeam.ergebnisPasstProgramm(r,bewerbe.get(r.bewerbId))){
+      const b=bewerbe.get(r.bewerbId),serie=KSVTeam.ergebnisSerienfehler(r,b);
+      throw new Error(`Ergebnis im Backup prüfen: ${b.name}${r.stand?" · Stand "+r.stand:""} · ${serie>=0
+        ?"Serie "+(serie+1)+" enthält widersprüchliche oder ungültige Treffer."
+        :"Gesamtsumme oder Anzahl der Serien stimmt nicht mit den gespeicherten Serien überein."}`);
+    }
   }
 }
 let backupLaeuft=false;
@@ -1044,14 +1070,21 @@ function abgleich(data){
       const tn=(b.teilnehmer||[]).map(x=>({...x,sid:mid(x.sid)}));
       const loc=S.bewerbe[b.id];
       const zImport=Object.fromEntries(globalThis.KSVTeam?.zahlungsEintraege?.(b.zahlungen,mid)??Object.entries(b.zahlungen||{}));
-      if(!loc){put("bewerbe",{...b,teilnehmer:tnVereint([],tn),...(b.zahlungen?{zahlungen:zImport}:{})},true);st.neu++;return}
+      const mImport=Object.fromEntries(globalThis.KSVTeam?.mannschaftsEintraege?.(b.mannschaften,mid)??Object.entries(b.mannschaften||{}));
+      if(!loc){put("bewerbe",{...b,teilnehmer:tnVereint([],tn),...(b.zahlungen?{zahlungen:zImport}:{}),
+        ...(b.mannschaften?{mannschaften:mImport}:{})},true);st.neu++;return}
       const neuer=zeitVon(b)>zeitVon(loc);
       const basis=neuer?(programmeGeschuetzt.has(b.id)?{...b,serien:loc.serien,programm:loc.programm,zehntel:loc.zehntel}:{...b}):{...loc};
+      for(const feld of ["ffwgkMannschaftswertung","ffwgkOrganisation","ffwgkWertungsrahmen"]){
+        if(!Object.hasOwn(basis,feld)&&Object.hasOwn(loc,feld))basis[feld]=loc[feld];
+      }
       basis.teilnehmer=neuer?tnVereint(loc.teilnehmer,tn):tnVereint(tn,loc.teilnehmer);
       const tnNeu=basis.teilnehmer.length!==(loc.teilnehmer||[]).length;
       if(loc.zahlungen||b.zahlungen)basis.zahlungen=neuer?{...loc.zahlungen,...zImport}:{...zImport,...loc.zahlungen};
+      if(loc.mannschaften||b.mannschaften)basis.mannschaften=neuer?{...loc.mannschaften,...mImport}:{...mImport,...loc.mannschaften};
       const neueZahlungen=Object.keys(zImport).some(key=>!Object.hasOwn(loc.zahlungen||{},key));
-      if(neuer||tnNeu||neueZahlungen){put("bewerbe",basis,true);st.akt++}
+      const neueMannschaften=Object.keys(mImport).some(key=>!Object.hasOwn(loc.mannschaften||{},key));
+      if(neuer||tnNeu||neueZahlungen||neueMannschaften){put("bewerbe",basis,true);st.akt++}
     });
     // 4. Ergebnisse (jede Zeile eines Durchgangs einzeln: neuerer Stand gewinnt)
     Object.values(data.ergebnisse||{}).forEach(r=>{
@@ -1082,18 +1115,30 @@ function altersKlasse(s,b){
 }
 function maennerKlasse(s,b){return altersKlasse({...s,geschlecht:"m"},b)}
 function teilnahme(b,sid){return (b.teilnehmer||[]).find(t=>t.sid===sid)}
-function klasseVon(b,sid){
+function ffwgkInterGemeldete(b,gemeldete){
+  if(!b.kaliber?.includes("KK"))return gemeldete.length;
+  const ergebnisse=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id);
+  const gestartet=new Set(ergebnisse.map(r=>r.dg).filter(Boolean));
+  const einteilungen=[...ergebnisse,...(b.plan||[]).filter(p=>!gestartet.has(p.dg)).flatMap(p=>p.staende||[])];
+  const gk=new Set(),kk=new Set();
+  for(const {sid,kal} of einteilungen){
+    if(kal==="GK")gk.add(sid);
+    if(kal==="KK")kk.add(sid);
+  }
+  return gemeldete.filter(t=>gk.has(t.sid)||!kk.has(t.sid)).length;
+}
+function klasseVon(b,sid,kal){
   const t=teilnahme(b,sid);const s=S.schuetzen[sid];if(!s)return "M";
   if(t&&t.gast)return "G";
-  if(t&&t.klasse)return t.klasse;
   if(s.geschlecht==="x"){
-    if(b.interFallback!==false){
-      const nInter=(b.teilnehmer||[]).filter(x=>{const y=S.schuetzen[x.sid];return y&&y.geschlecht==="x"&&!x.gast}).length;
-      if(nInter<5)return maennerKlasse(s,b);
-    }
+    const gemeldete=(b.teilnehmer||[]).filter(x=>!x.gast&&(!x.klasse||x.klasse==="I")&&S.schuetzen[x.sid]?.geschlecht==="x");
+    const ffwgkGK=istFFWGKProgramm(b)&&(kal==="GK"||(kal===undefined&&b.kaliber?.includes("GK")));
+    if(ffwgkGK&&(!t?.klasse||t.klasse==="I")&&ffwgkInterGemeldete(b,gemeldete)<5)return maennerKlasse(s,b);
+    if(t?.klasse)return t.klasse;
+    if(!ffwgkGK&&b.interFallback!==false&&gemeldete.length<5)return maennerKlasse(s,b);
     return "I";
   }
-  return altersKlasse(s,b);
+  return t?.klasse||altersKlasse(s,b);
 }
 const SPASS_STANDARD=[20,15,10,5,-5,-10];
 function spassTrefferwerte(serie){
@@ -1154,6 +1199,8 @@ function minSerie(se){return (Number(se.schuss)||5)*Math.min(0,Number(se.minRing
 function maxSerie(se){return (Number(se.schuss)||5)*(Number(se.maxRing)||(Array.isArray(se.trefferwerte)?0:10))}
 function maxGesamt(b){return (b.serien||[]).reduce((a,s)=>a+maxSerie(s),0)}
 const istFFWGKProgramm=b=>["3030voll","3030halb","2020"].includes(b.programm);
+const ffwgkMannschaftMoeglich=b=>istFFWGKProgramm(b)&&b.kaliber?.includes("GK");
+const ffwgkMannschaftAktiv=b=>!!b&&b.ffwgkMannschaftswertung===true&&ffwgkMannschaftMoeglich(b);
 const ist20SekundenSerie=serie=>/^20\s*s(?:\s+\d+)?$/i.test(String(serie?.label||"").trim());
 function ffwgkScheibe(b,serie){
   if(!istFFWGKProgramm(b))return "";
@@ -1322,9 +1369,11 @@ function auswertung(b,kal,erg=wertbareErgebnisse(b,kal),vektoren=wertungsVektore
     const list=per[sid];
     const [best]=list.sort((x,y)=>y.total-x.total||vektorCmp(vektoren.get(x),vektoren.get(y))||
       (x.datum||"").localeCompare(y.datum||"")||(x.erstellt||"").localeCompare(y.erstellt||""));
-    const s=S.schuetzen[sid];
+    const s=S.schuetzen[sid],antrittsKaliber=antrittKaliber(b,best.kal),klasse=klasseVon(b,sid,antrittsKaliber);
+    const geschlecht=istFFWGKProgramm(b)&&antrittsKaliber==="GK"&&s?.geschlecht==="x"&&
+      ["M","SM1","SM2","SM3","SM4"].includes(klasse)?"m":s?.geschlecht||"m";
     rows.push({sid,s,wert:best.total,tb:best.serien,serienXs:best.xs||[],xs:xSumme(best),tv:vektoren.get(best),
-      antritte:list.length,klasse:klasseVon(b,sid),geschlecht:s?s.geschlecht:"m",gast:!!(teilnahme(b,sid)||{}).gast,kal:best.kal||""});
+      antritte:list.length,klasse,geschlecht,gast:!!(teilnahme(b,sid)||{}).gast,kal:best.kal||""});
   });
   rows.sort((x,y)=>y.wert-x.wert||vektorCmp(x.tv,y.tv)||sName(x.s).localeCompare(sName(y.s)));
   return rows;
@@ -1691,25 +1740,37 @@ function vWertung(b){
   const disqualifizierte=disqualifizierteImBewerb(b);
   const ausstehend=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id).map(r=>wertungsErgebnis(b,r,disqualifizierte))
     .filter(r=>!r.disqualifiziert&&(r.wertungOffen||!serienVollstaendig(b,r)));
-  const offeneWertungen=ausstehend.filter(r=>r.wertungOffen).length,laufend=ausstehend.length-offeneWertungen;
+  const trefferFehler=ausstehend.filter(r=>r.trefferFehler>=0).length;
+  const offeneWertungen=ausstehend.filter(r=>r.wertungOffen).length-trefferFehler;
+  const laufend=ausstehend.length-offeneWertungen-trefferFehler;
   const offenHinweis=(offeneWertungen?`<div class="info">${offeneWertungen} Antritt${offeneWertungen===1?"":"e"} mit offener Wertungsentscheidung.</div>`:"")+
+    (trefferFehler?`<div class="notice">${trefferFehler} Antritt${trefferFehler===1?"":"e"} mit ungültigen oder widersprüchlichen Treffern. Bitte im Durchgang prüfen.</div>`:"")+
     (laufend?`<div class="info">${laufend} Ergebnis${laufend===1?"":"se"} noch nicht vollständig (Durchgang läuft) – zählt erst nach der letzten Serie.</div>`:"")+
     (offen?`<div class="notice">${offen} Ergebnis${offen===1?"":"se"} noch ohne Namen – zählt erst nach der Zuordnung. <button class="b g sm" data-tab="antritte">Jetzt zuordnen</button></div>`:"");
   const pdfButton=`<button type="button" class="b" id="pdfListe">${ICO.dokument}Ergebnisliste in PDF</button>`;
-  if(!all.length)return offenHinweis+kalChips+`<div class="right" style="margin:0 0 12px">${pdfButton}</div><div class="card info">Noch keine gewerteten Ergebnisse. Starte einen Durchgang unter „Aufstellung“.</div>`+abschlussHTML(b);
+  const teams=ffwgkMannschaftAktiv(b)&&UI.kal==="GK";
+  const ohneErgebnisse='<div class="card info">Noch keine gewerteten Ergebnisse. Starte einen Durchgang unter „Aufstellung“.</div>';
+  if(!all.length&&!teams){
+    if(UI.filter==="mannschaften")UI.filter="gesamt";
+    return offenHinweis+kalChips+`<div class="right" style="margin:0 0 12px">${pdfButton}</div>`+ohneErgebnisse+abschlussHTML(b);
+  }
   const klassen=wertungKlassen(all),klassenVorh=klassen.map(({k})=>k);
   const filters=[["gesamt","Gesamt"],["w","Damen"],["m","Herren"],...(all.some(r=>r.geschlecht==="x")?[["x","Inter"]]:[]),...klassenVorh.map(k=>["k:"+k,KLASSEN[k]]),["klassen","Alle Klassen"],["vereine","Vereinsranking"]];
+  if(teams)filters.push(["mannschaften",ICO.mannschaft+"Mannschaftswertung"]);
   if(!filters.some(f=>f[0]===UI.filter))UI.filter="gesamt";
+  const filterChips=`<div class="chips sp">${filters.map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}</div>`;
+  const dateiButtons=`<div class="ranglisten-dateien"><button type="button" class="b" id="xlsxListe">${ICO.tabelle}Excel Export</button>${pdfButton}</div>`;
+  if(UI.filter==="mannschaften")return offenHinweis+kalChips+`<div class="flex">${filterChips}${dateiButtons}</div>`+vMannschaftsWertung(b,all)+abschlussHTML(b);
+  if(!all.length)return offenHinweis+kalChips+filterChips+`<div class="right" style="margin:0 0 12px">${pdfButton}</div>`+ohneErgebnisse+abschlussHTML(b);
   const vereinsranking=UI.filter==="vereine",vereine=vereinsranking?wertungVereine(all):[];
   const sammelUrkunden=!vereinsranking||vereine.length>0;
   const sammelgruppe=vereinsranking?"Verein":"Klasse";
   let html=offenHinweis+kalChips+`<div class="flex">
-    <div class="chips sp">${filters.map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}</div>
+    ${filterChips}
     <div class="flex ranglisten-aktionen">
       ${sammelUrkunden?`<button type="button" class="b g" id="urkundenTop5"${mitKal?` data-kaliber="${esc(UI.kal)}" title="Für alle ${vereinsranking?"Vereine":"Klassen"} im gewählten Kaliber"`:""}>${ICO.urkunde}Urkunden Top 5 je ${sammelgruppe}</button>`:""}
       ${sammelUrkunden&&(UI.filter==="gesamt"||vereinsranking)?`<button type="button" class="b g" id="urkundenGesamtZip"${mitKal?` data-kaliber="${esc(UI.kal)}"`:""}>${ICO.urkunde}Alle Urkunden</button>`:""}
-      <div class="ranglisten-dateien"><button type="button" class="b" id="xlsxListe">${ICO.tabelle}Excel Export</button>
-      ${pdfButton}</div>
+      ${dateiButtons}
     </div></div>`;
   const tbl=(rows,titel,hinweis)=>{
     return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">${mitKal?esc(UI.kal||"–")+" · ":""}${esc(titel)}</h3><span class="small muted">${rows.length} Starter</span></div>${hinweis||""}
@@ -1726,8 +1787,12 @@ function vWertung(b){
       <td class="ser-small">${r.tb.map((v,i)=>serAnzeige(v,r.serienXs[i])).join(" · ")}</td></tr>`).join("")}
     </tbody></table></div></div>`};
   const wertbar=rows=>{
-    const n=rows.filter(r=>!r.gast).length, v=new Set(rows.filter(r=>!r.gast).map(r=>(r.s?.verein||"").trim().toLowerCase())).size;
-    return (b.minHinweis!==false&&(n<5||v<2))?`<div class="notice">Laut FFWGK 2.1.1 nicht wertbar für Meistertitel: mind. 5 Startende aus mind. 2 Vereinen nötig (aktuell ${n} Startende, ${v} Verein${v===1?"":"e"}).</div>`:""};
+    if(UI.kal!=="GK"||!istFFWGKProgramm(b)||!teams&&b.minHinweis===false)return "";
+    const starter=rows.filter(r=>!r.gast),gemeldet=ffwgkTeilnehmer(b);
+    const organisationen=new Set(starter.map(r=>gemeldet.get(r.sid)?.key).filter(Boolean));
+    const orgs=ffwgkLandesebene(b)?"Landesverbände":"Vereine";
+    return starter.length<5||organisationen.size<2?`<div class="notice">FFWGK 2.1.1 · ${starter.length}/5 gewertete Startende · ${organisationen.size}/2 ${orgs}</div>`:"";
+  };
   const f=UI.filter;
   if(f==="gesamt")html+=tbl(rangiere(all),"Gesamtwertung");
   else if(f==="w"||f==="m"||f==="x")html+=tbl(rangiere(all.filter(r=>r.geschlecht===f&&!r.gast)),f==="w"?"Damen – alle Klassen":f==="m"?"Herren – alle Klassen":"Inter");
@@ -1736,6 +1801,189 @@ function vWertung(b){
   else klassen.filter(({k})=>f==="klassen"||f==="k:"+k).forEach(({k,rows})=>{html+=tbl(rows,KLASSEN[k],k==="G"?"":wertbar(rows))});
   html+=`<p class="small muted">${b.programm==="spass"?"Reihung bei Punktegleichstand":"Reihung bei Ringgleichheit"} – ${reihungTexte(b).map(esc).join("<br>")}</p>`;
   return html+abschlussHTML(b);
+}
+
+const FFWGK_TEAMKLASSEN=globalThis.KSVTeam?.mannschaftsKlassen??["F","SW1","SW2","SW3","M","SM1","SM2","SM3"];
+const FFWGK_ALTERSKLASSEN={w:["F","SW1","SW2","SW3","SW4"],m:["M","SM1","SM2","SM3","SM4"]};
+const FFWGK_LANDESVERBAENDE=["Burgenland","Kärnten","Niederösterreich","Oberösterreich","Salzburg","Steiermark","Tirol","Vorarlberg","Wien"];
+const ffwgkOrganisationName=wert=>String(wert??"").normalize("NFC").trim().replace(/\s+/g," ");
+const ffwgkOrganisationKey=wert=>ffwgkOrganisationName(wert).toLocaleLowerCase("de-AT");
+const ffwgkLandesebene=b=>b?.ffwgkOrganisation==="landesverband";
+const ffwgkOrganisationsBezeichnung=b=>ffwgkLandesebene(b)?"Landesverband":"Verein";
+function ffwgkHoehereKlasse(geschlecht,ursprung,ziel){
+  const gruppen=Object.hasOwn(FFWGK_ALTERSKLASSEN,geschlecht)?FFWGK_ALTERSKLASSEN[geschlecht]:[];
+  const zielIndex=gruppen.indexOf(ziel);
+  return zielIndex>=0&&gruppen.indexOf(ursprung)>zielIndex;
+}
+
+function ffwgkTeilnehmer(b){
+  return new Map((b.teilnehmer||[]).flatMap(t=>{
+    const person=S.schuetzen[t.sid];
+    if(!person||t.gast)return [];
+    const organisation=ffwgkOrganisationName(ffwgkLandesebene(b)?t.ffwgkLandesverband:person.verein);
+    const klasse=klasseVon(b,t.sid,"GK"),altersklasse=altersKlasse(person,b);
+    const geschlecht=person.geschlecht||"m";
+    const klassenwahlGueltig=geschlecht==="x"?klasse===maennerKlasse(person,b):
+      klasse===altersklasse||ffwgkHoehereKlasse(geschlecht,altersklasse,klasse);
+    return [[t.sid,{sid:t.sid,klasse,klassenwahlGueltig,name:sName(person),geschlecht,organisation,key:ffwgkOrganisationKey(organisation)}]];
+  }));
+}
+
+function ffwgkTeamklassePasst(team,person,teilnehmer){
+  if(!person.klassenwahlGueltig)return false;
+  if(person.klasse===team.klasse)return true;
+  return team.gemischt&&ffwgkHoehereKlasse(person.geschlecht,person.klasse,team.klasse)&&
+    [...teilnehmer.values()].filter(p=>p.key===person.key&&p.klasse===person.klasse&&p.klassenwahlGueltig).length<3;
+}
+
+function ffwgkTeamMeldungPruefen(team,teilnehmer,andereTeams){
+  if(!team.name.trim()||!team.organisation||!FFWGK_TEAMKLASSEN.includes(team.klasse))return "Bitte Name, Organisation und Startklasse wählen.";
+  if(team.mitglieder.length<3||team.mitglieder.length>4||new Set(team.mitglieder).size!==team.mitglieder.length){
+    return "Bitte drei oder vier verschiedene Personen wählen.";
+  }
+  const organisation=ffwgkOrganisationKey(team.organisation);
+  for(const sid of team.mitglieder){
+    const person=teilnehmer.get(sid),name=person?.name||sName(S.schuetzen[sid]);
+    if(!person)return `${name} braucht eine gültige Anmeldung.`;
+    if(person.key!==organisation)return `${name} ist einer anderen Organisation zugeordnet.`;
+    if(!ffwgkTeamklassePasst(team,person,teilnehmer))return `Bitte die Startklasse von ${name} prüfen.`;
+    if(andereTeams.some(m=>m.id!==team.id&&m.mitglieder.includes(sid)))return `${name} ist bereits für eine Mannschaft gemeldet.`;
+  }
+  return "";
+}
+
+function ffwgkMannschaftDaten(b,einzelwertung=auswertung(b,"GK")){
+  const teilnehmer=ffwgkTeilnehmer(b),meldungen=Object.values(b.mannschaften||{});
+  const einzel=new Map(einzelwertung.map((ergebnis,index)=>[ergebnis.sid,{ergebnis,index}]));
+  const gkAntritte=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&r.sid&&antrittKaliber(b,r.kal)==="GK");
+  const gestartet=new Set(gkAntritte.filter(r=>(r.serien||[]).some(v=>v!=null&&v!=="")||
+    (r.schuss||[]).some(Boolean)||hatSonderwertung(r)).map(r=>r.sid));
+  const teams=meldungen.map(team=>{
+    const meldungsfehler=ffwgkTeamMeldungPruefen(team,teilnehmer,meldungen);
+    const nachWertung=team.mitglieder.map(sid=>einzel.get(sid)).filter(Boolean).sort((a,b)=>a.index-b.index);
+    const beste=nachWertung.slice(0,3).map(({ergebnis})=>ergebnis);
+    const wert=beste.length===3?Math.round(beste.reduce((summe,r)=>summe+r.wert,0)*10)/10:null;
+    const tv=wert===null?[]:serPaare(b).map((_,i)=>Math.round(beste.reduce((summe,r)=>summe+(r.tv[i]||0),0)*10)/10);
+    const teilnahmeErfuellt=b.ffwgkWertungsrahmen!=="meisterschaft"||team.mitglieder.every(sid=>gestartet.has(sid));
+    const vollstaendig=!meldungsfehler&&wert!==null&&teilnahmeErfuellt;
+    return {...team,meldungsfehler,gewertet:nachWertung.length,einzel,beste:new Set(beste.map(r=>r.sid)),wert,tv,vollstaendig};
+  });
+  return {teilnehmer,gestartet,teams};
+}
+
+function ffwgkKlassenPruefung(b,daten,abschliessen=false){
+  const tatsaechlich=abschliessen||b.status==="abgeschlossen";
+  const gk=tatsaechlich?daten.gestartet:kaliberErlaubt(b).length===1?null:new Set([
+    ...daten.gestartet,
+    ...daten.teams.flatMap(team=>team.mitglieder),
+    ...aktuelleStartzeiten(b).flatMap(p=>p.staende.filter(s=>s.kal==="GK").map(s=>s.sid))
+  ]);
+  const orgAnzahl=werte=>new Set(werte.map(ffwgkOrganisationKey).filter(Boolean)).size;
+  return KLASSEN_ORD.filter(k=>k!=="G").map(k=>{
+    const personen=[...daten.teilnehmer.values()].filter(p=>p.klasse===k&&(!gk||gk.has(p.sid)));
+    const teams=daten.teams.filter(m=>m.klasse===k);
+    const anrechenbar=teams.filter(m=>tatsaechlich?m.vollstaendig:!m.meldungsfehler);
+    const personenOrgs=orgAnzahl(personen.map(p=>p.organisation)),teamOrgs=orgAnzahl(anrechenbar.map(m=>m.organisation));
+    return {k,personen:personen.length,personenOrgs,einzelErfuellt:personen.length>=5&&personenOrgs>=2,
+      teams:teams.length,gueltigeTeams:anrechenbar.length,teamOrgs,teamErfuellt:anrechenbar.length>=3&&teamOrgs>=3};
+  }).filter(k=>k.personen||k.teams);
+}
+
+function vFfwgkKlassenPruefung(b,daten){
+  const klassen=ffwgkKlassenPruefung(b,daten),fertig=b.status==="abgeschlossen";
+  const basis=fertig?"Tatsächliche GK-Starts":kaliberErlaubt(b).length===1?"GK-Meldestand":"GK-Einteilungen und Mannschaftsmeldungen";
+  if(!klassen.length)return `<section class="card ffwgk-klassentest"><h3>FFWGK-Wertungsprüfung</h3>
+    <p class="small muted">${basis} · FFWGK 2.1.1–2.1.2</p><p class="muted">Für die Klassenprüfung fehlen noch GK-Meldungen oder GK-Starts.</p></section>`;
+  const orgs=ffwgkLandesebene(b)?"Landesverbände":"Vereine";
+  const zuPruefen=klassen.some(k=>k.personen&&!k.einzelErfuellt);
+  return `<section class="card ffwgk-klassentest"><h3>FFWGK-Wertungsprüfung</h3>
+    <p class="small muted">${basis} · FFWGK 2.1.1–2.1.2</p>
+    <div class="tw"><table><thead><tr><th>Klasse</th><th>Einzelwertung</th><th>Mannschaftswertung</th></tr></thead><tbody>
+      ${klassen.map(({k,personen,personenOrgs,einzelErfuellt,gueltigeTeams,teamOrgs,teamErfuellt})=>`<tr><th scope="row">${KLASSEN[k]}</th>
+      <td><span class="pill ${einzelErfuellt?"ok":"w"}">${personen}/5 ${fertig?"Startende":"Gemeldete"} · ${personenOrgs}/2 ${orgs}</span></td>
+      <td>${FFWGK_TEAMKLASSEN.includes(k)?`<span class="pill ${teamErfuellt?"ok":"w"}">${gueltigeTeams}/3 Teams · ${teamOrgs}/3 ${orgs}</span>`:"–"}</td></tr>`).join("")}
+    </tbody></table></div>
+    ${klassen.some(k=>k.k==="I"&&k.personen<5)?'<p class="small muted">Inter · Zuordnung zur entsprechenden Männer-Altersklasse gemäß FFWGK 2.1.1 prüfen.</p>':""}
+    ${zuPruefen?'<p class="small muted">Bei Unterzahl die Klasseneinteilung anhand der Ausschreibung prüfen. <button class="b g sm" type="button" data-tnsub="teilnehmer">Startklassen prüfen</button></p>':""}
+  </section>`;
+}
+
+function vMannschaftsMeldungen(b){
+  const daten=ffwgkMannschaftDaten(b);
+  return `<div class="card ffwgk-mannschaften"><div class="flex ffwgk-mannschaftskopf"><h3 class="sp">Gemeldete Mannschaften</h3>
+    <button class="b" type="button" id="ffwgkMannschaftNeu">+ Mannschaft melden</button></div>
+    ${daten.teams.length?FFWGK_TEAMKLASSEN.map(klasse=>{
+      const teams=daten.teams.filter(m=>m.klasse===klasse);
+      return teams.length?`<section><h4>${KLASSEN[klasse]}</h4>${teams.map(m=>`<div class="ffwgk-mannschaftszeile">
+        <div><b>${esc(m.name)}</b><div class="small muted">${esc(m.organisation)}</div></div>
+        <div>${m.mitglieder.map(sid=>esc(sName(S.schuetzen[sid]))).join(", ")} <span class="small muted">· ${m.mitglieder.length} gemeldet</span>
+        ${m.meldungsfehler?`<p class="small warn">${esc(m.meldungsfehler)}</p>`:""}</div>
+        <button class="b g sm" type="button" data-ffwgk-mannschaft-bearbeiten="${esc(m.id)}">Ändern</button></div>`).join("")}</section>`:"";
+    }).join(""):'<p class="muted">Drei oder vier gemeldete Teilnehmer einer Organisation können eine Mannschaft bilden.</p>'}
+  </div>`+vFfwgkKlassenPruefung(b,daten);
+}
+
+function ffwgkMannschaftsRanglisten(b,einzel){
+  const daten=ffwgkMannschaftDaten(b,einzel);
+  if(!daten.teams.length)return [];
+  const disqualifizierte=disqualifizierteImBewerb(b);
+  const orgs=ffwgkLandesebene(b)?"Landesverbände":"Vereine";
+  const fertig=b.status==="abgeschlossen";
+  return FFWGK_TEAMKLASSEN.flatMap(klasse=>{
+    const teams=daten.teams.filter(t=>t.klasse===klasse);
+    if(!teams.length)return [];
+    const wertbar=teams.filter(t=>t.vollstaendig);
+    const orgAnzahl=new Set(wertbar.map(t=>ffwgkOrganisationKey(t.organisation))).size;
+    const erfuellt=wertbar.length>=3&&orgAnzahl>=3;
+    const rangliste=rangiere(wertbar.sort((a,b)=>b.wert-a.wert||vektorCmp(a.tv,b.tv)||a.name.localeCompare(b.name,"de-AT")));
+    const andere=teams.filter(t=>!t.vollstaendig);
+    const status=erfuellt?(fertig?"Mindestzahl erfüllt":"Vorläufig · Mindestzahl erfüllt"):fertig?"Unter Mindestzahl":"Mindestzahl offen";
+    const mindeststand=`${wertbar.length}/3 gewertete Mannschaften · ${orgAnzahl}/3 ${orgs}`;
+    return [{klasse,erfuellt,status,mindeststand,teams:[...rangliste,...andere].map(t=>({
+      name:t.name,organisation:t.organisation,rang:erfuellt?(t.rang??null):null,wert:t.meldungsfehler?null:t.wert,
+      meldungsfehler:t.meldungsfehler,
+      hinweis:t.meldungsfehler||(t.vollstaendig?"":`${t.gewertet} von ${t.mitglieder.length} mit Ergebnis · Teilnahme oder Wertung offen`),
+      mitglieder:t.mitglieder.map(sid=>{
+        const wert=t.einzel.get(sid)?.ergebnis.wert??null;
+        const status=disqualifizierte.has(sid)?"Disqualifiziert":wert===null?"offen":
+          t.wert!==null&&!t.meldungsfehler&&!t.beste.has(sid)?"Streichresultat":"";
+        return {name:sName(S.schuetzen[sid]),wert,status};
+      })
+    }))}];
+  });
+}
+
+const FFWGK_TEAM_REIHUNG="Ringgleichheit · Serienpaare der drei besten Mannschaftsergebnisse gemäß FFWGK 8.2.2.";
+
+function vMannschaftsWertung(b,einzel){
+  const ranglisten=ffwgkMannschaftsRanglisten(b,einzel);
+  if(!ranglisten.length)return '<div class="card info">Mannschaften kannst du unter „Aufstellung → Mannschaften“ melden.</div>';
+  return ranglisten.map(({klasse,erfuellt,status,mindeststand,teams})=>
+    `<section class="card ffwgk-mannschaften"><div class="flex ffwgk-mannschaftskopf"><h3 class="sp">GK · Mannschaftswertung · ${KLASSEN[klasse]}</h3>
+      <span class="pill ${erfuellt?"ok":"w"}">${status}</span></div>
+      <p class="small muted">${mindeststand}</p>
+      <div class="tw"><table class="rangliste-tabelle ffwgk-mannschaftsrang"><thead><tr><th>Rang</th><th>Mannschaft</th><th class="n">Ringe</th></tr></thead>
+      <tbody>${teams.map(t=>`<tr><td>${t.rang??"–"}</td>
+        <td><b>${esc(t.name)}</b><div class="small muted">${esc(t.organisation)}</div>
+          <details><summary>Einzelergebnisse</summary><ul>${t.mitglieder.map(m=>
+            `<li><span>${esc(m.name)}${m.status==="Streichresultat"?" · "+m.status:""}</span><span>${m.wert===null?m.status:num(m.wert)}</span></li>`).join("")}</ul></details>
+          ${t.hinweis?`<p class="small ${t.meldungsfehler?"warn":"muted"}">${esc(t.hinweis)}</p>`:""}</td>
+        <td class="n"><b>${num(t.wert)}</b></td></tr>`).join("")}</tbody></table></div>
+    </section>`).join("")+`<p class="small muted">${FFWGK_TEAM_REIHUNG}</p>`;
+}
+
+function ffwgkAbschlussHinweis(b){
+  if(!ffwgkMannschaftAktiv(b))return "";
+  const daten=ffwgkMannschaftDaten(b),klassen=ffwgkKlassenPruefung(b,daten,true);
+  const einzel=klassen.filter(k=>k.personen&&!k.einzelErfuellt).map(k=>KLASSEN[k.k]);
+  const teams=klassen.filter(k=>k.teams&&!k.teamErfuellt).map(k=>KLASSEN[k.k]);
+  const offen=daten.teams.filter(t=>!t.vollstaendig).length;
+  const hinweise=[
+    einzel.length?`Einzelwertung unter Mindestzahl · ${einzel.join(", ")}`:"",
+    teams.length?`Mannschaftswertung unter Mindestzahl · ${teams.join(", ")}`:"",
+    offen?`${offen} ${offen===1?"Mannschaftsmeldung":"Mannschaftsmeldungen"} mit offener Teilnahme oder Wertung`:""
+  ].filter(Boolean);
+  return hinweise.length?`<div class="notice small"><b>FFWGK-Wertungsprüfung</b><ul>${hinweise.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></div>`:"";
 }
 
 function vErfassung(b){
@@ -1819,7 +2067,8 @@ function sonderwertungSichtbar(b,r,i){
 }
 function stoerungsNummer(b,r,serie,vorfaelle){
   if(!vorfaelle.length)return 0;
-  const andere=Object.values(S.ergebnisse).filter(x=>x.bewerbId===b.id&&x.sid===r.sid);
+  const kal=antrittKaliber(b,r.kal);
+  const andere=Object.values(S.ergebnisse).filter(x=>x.bewerbId===b.id&&x.sid===r.sid&&antrittKaliber(b,x.kal)===kal);
   const meldungen=andere.flatMap(x=>[...sonderKoepfe(x)].flatMap(([i,entscheidungen])=>
     x.id===r.id&&i===serie?[]:entscheidungen.flatMap(e=>
       e.sid===r.sid&&e.art==="stoerung"&&e.status!=="zurueckgenommen"?e.vorfaelle||[]:[])));
@@ -1890,11 +2139,13 @@ function sonderVorschlag(e,nr,serie={},einheit="Ringe",mindesttreffer=0){
         treffer=auffuellen(A,schuss);
       }
       break;
-    case "spaet":
+    case "spaet": {
       if(!A.length||A.length>schuss)return null;
-      treffer=[...A.sort(nachTreffer).slice(0,-1),"F"];
-      treffer=auffuellen(treffer,schuss);
+      const bester=A.reduce((index,t,i)=>nachTreffer(t,A[index])>=0?i:index,0);
+      A[bester]="F";
+      treffer=auffuellen(A,schuss);
       break;
+    }
     case "abzug":
       if(A.length===schuss)treffer=A;
       else if(!A.length&&Number.isFinite(vorher.wert)){wert=vorher.wert;xs=vorher.xs||0;treffer=[]}
@@ -1912,9 +2163,14 @@ function sonderVorschlag(e,nr,serie={},einheit="Ringe",mindesttreffer=0){
   if(!Number.isInteger(abzug)||abzug<0||e.art==="abzug"&&!abzug||abzug>0&&(abzug>wert||!e.grund?.trim()))return null;
   return {wert:Math.round((wert-abzug)*10)/10,xs,schuss:treffer.join(","),abzug};
 }
+const ergebnisSerienfehler=(b,r,kal)=>globalThis.KSVTeam?.ergebnisSerienfehler(r,b,kal)??-1;
 function antrittswertung(b,r){
-  if(!r.wertungsprotokoll)return r;
-  const serien=[...(r.serien||[])],xs=[...(r.xs||[])],schuss=[...(r.schuss||[])],sonderstatus={},verhalten={};
+  if(!r.wertungsprotokoll){
+    const total=summe(r),trefferFehler=ergebnisSerienfehler(b,r);
+    if(trefferFehler>=0)return {...r,total,trefferFehler,wertungOffen:true};
+    return r.total===total?r:{...r,total};
+  }
+  const serien=[...(r.serien||[])],xs=[...(r.xs||[])],schuss=[...(r.schuss||[])],sonderstatus={},verhalten={},abzuege={};
   let disqualifiziert=false;
   for(const [i,koepfe] of sonderKoepfe(r)){
     if(koepfe.length===1&&koepfe[0].status==="zurueckgenommen")continue;
@@ -1928,8 +2184,15 @@ function antrittswertung(b,r){
     }else{
       sonderstatus[i]="bestaetigt";
       serien[i]=wertung.wert;xs[i]=wertung.xs;schuss[i]=wertung.schuss;
+      // Alte Spätschussprotokolle enthalten die Treffer vor dem Umsortieren.
+      if(e.art==="spaet"&&antrittKaliber(b,r.kal)==="KK"){
+        const chronologisch=sonderVorschlag(e,0,b.serien[i],sonderEinheit(b,i));
+        if(chronologisch&&chronologisch.wert===wertung.wert&&chronologisch.xs===wertung.xs)schuss[i]=chronologisch.schuss;
+      }
+      if(wertung.abzug)abzuege[i]=wertung.abzug;
     }
   }
+  const trefferFehler=ergebnisSerienfehler(b,{...r,xs,schuss,serien:serien.map((wert,i)=>abzuege[i]?wert+abzuege[i]:wert)});
   for(const [i,koepfe] of sonderKoepfe(r,true)){
     const e=koepfe[0];
     if(koepfe.length===1&&e.status==="zurueckgenommen")continue;
@@ -1945,8 +2208,8 @@ function antrittswertung(b,r){
     if(massnahme.dq)disqualifiziert=true;
     if(massnahme.abzug&&serien[i]!=null&&serien[i]!=="")serien[i]-=massnahme.abzug;
   }
-  return {...r,serien,xs,schuss,total:summe({serien}),sonderstatus,verhalten,disqualifiziert,
-    wertungOffen:Object.values(sonderstatus).includes("offen")||Object.values(verhalten).some(s=>s.offen)};
+  return {...r,serien,xs,schuss,total:summe({serien}),sonderstatus,verhalten,disqualifiziert,trefferFehler,
+    wertungOffen:trefferFehler>=0||Object.values(sonderstatus).includes("offen")||Object.values(verhalten).some(s=>s.offen)};
 }
 function disqualifizierteImBewerb(b,sid){
   const disqualifizierte=new Set();
@@ -1971,7 +2234,7 @@ function komplett(b,r,disqualifizierte){
   return wertung.disqualifiziert||(!wertung.wertungOffen&&serienVollstaendig(b,wertung));
 }
 function sonderStatusText(wertung){
-  return wertung.disqualifiziert?"Disqualifiziert":wertung.wertungOffen?"Wertung offen":"";
+  return wertung.disqualifiziert?"Disqualifiziert":wertung.trefferFehler>=0?`Treffer in Serie ${wertung.trefferFehler+1} prüfen`:wertung.wertungOffen?"Wertung offen":"";
 }
 function hatSonderwertung(r){
   return [sonderKoepfe(r),sonderKoepfe(r,true)].some(gruppe=>
@@ -2013,6 +2276,8 @@ function durchgangAnzahl(b,nurFertig=false){
 function naechsteSerie(b,belegte,disqualifizierte){
   const n=(b.serien||[]).length;if(!belegte.length)return 0;
   const wertungen=belegte.map(r=>wertungsErgebnis(b,r,disqualifizierte)).filter(r=>!r.disqualifiziert);
+  const fehler=wertungen.map(r=>r.trefferFehler).filter(i=>i>=0);
+  if(fehler.length)return Math.min(...fehler);
   for(let i=0;i<n;i++)if(wertungen.some(r=>!r.sonderstatus?.[i]&&(r.serien?.[i]==null||r.serien[i]==="")))return i;
   for(let i=0;i<n;i++)if(wertungen.some(r=>r.sonderstatus?.[i]==="offen"||r.verhalten?.[i]?.offen))return i;
   return n-1;
@@ -2073,16 +2338,17 @@ function vDurchgang(b){
   const trefferwerte=spassTrefferwerte(serie);
   const schussLaenge=trefferwerte?trefferwerte.reduce((laenge,n)=>Math.max(laenge,spassPunkte(n).length),3):3;
   const mitSonderwertung=dg.rows.some(r=>sonderwertungSichtbar(b,r,si));
+  const wertungen=new Map(dg.rows.map(r=>[r.id,wertungsErgebnis(b,r,disqualifizierte)]));
   const speichernText=`Serie ${si+1} speichern${si<n-1?" → weiter":""}`;
   return `<div class="card dg-serienkarte">
   <div class="flex"><button class="b g" id="dgBack" style="font-size:18px;padding:12px 24px;font-weight:600;border-width:2px">← Übersicht</button><h3 class="sp" style="margin:0">${dgTitel(b,dg.nr)} <span class="muted small" style="font-weight:400">· ${fmtD(dg.datum)}</span></h3>${dg.fertig?'<span class="pill">Abgeschlossen ✓</span>':'<span class="pill w">läuft</span>'}</div>
   ${dg.fertig&&dg.frei?`<p class="small muted">${freieStaendeHinweis(dg.frei)}</p>`:""}
   <label style="margin-top:12px">Serie wählen</label>
-  <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>{const w=wertungsErgebnis(b,r,disqualifizierte);return w.disqualifiziert||w.serien?.[i]!=null&&w.serien[i]!==""});return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
+  <div class="chips">${b.serien.map((s,i)=>{const done=dg.belegte.length&&dg.belegte.every(r=>{const w=wertungen.get(r.id);return w.disqualifiziert||w.trefferFehler!==i&&w.serien?.[i]!=null&&w.serien[i]!==""});return `<button class="chip ${i===si?"on":""}" data-dgserie="${i}">${done?"✓ ":""}${esc(s.label)}</button>`}).join("")}</div>
   <div class="flex" style="margin:6px 0 4px"><div class="flex sp"><div class="total" style="font-size:24px">Serie ${si+1} von ${n}: ${esc(serie.label)}</div><span class="muted small">${schuss} Schuss · ${trefferwerte?`Trefferwerte: ${trefferwerte.map(spassPunkte).concat("F (0)").join(", ")}`:minRing<0?`je Schuss ${num(minRing)} bis ${num(maxRing)} Punkte`:`je Schuss max. ${num(maxRing)} Ringe`}</span></div>
   <button type="button" class="b dg-save" id="dgSaveOben">${speichernText}</button></div>
   <div class="tw" id="dgSerienTabelle" data-keepscroll><table class="dgtab"><thead><tr><th>Stand</th><th>Name</th><th scope="col" class="namensaktion-spalte">Name ändern</th><th scope="col" class="dg-verein">Verein</th><th>Kaliber</th><th>Schüsse ${esc(b.serien[si].label)}</th><th class="n">Summe</th>${mitSonderwertung?'<th scope="col">Wertung</th>':""}<th></th></tr></thead><tbody>
-  ${dg.rows.map(r=>{const w=wertungsErgebnis(b,r,disqualifizierte),status=w.sonderstatus?.[si];
+  ${dg.rows.map(r=>{const w=wertungen.get(r.id),status=w.sonderstatus?.[si];
     const gesperrt=!!status||w.disqualifiziert;
     return `<tr data-dg-ergebnis="${esc(r.id)}"${r.sid&&S.schuetzen[r.sid]?"":' class="dg-ohne-schuetzen"'}><td class="dg-stand">${esc(r.stand||"–")}</td>
     ${namensZellen(b,r,true)}
@@ -2093,7 +2359,8 @@ function vDurchgang(b){
       ${trefferwerte?"":`<button class="b g" data-rowx="${esc(r.id)}" data-val="X" tabindex="-1" title="X (Innenzehner = 10) in das aktuelle bzw. nächste freie Feld">X</button>`}
       <button class="b d" data-rowx="${esc(r.id)}" data-val="F" tabindex="-1" title="F (Fehlschuss = 0) in das aktuelle bzw. nächste freie Feld">F</button>
       </div>
-      ${r.serien[si]!=null&&r.serien[si]!==""&&!(r.schuss||[])[si]?`<div class="small muted">gespeichert: ${serAnzeige(r.serien[si],(r.xs||[])[si])} (ohne Einzelschüsse)</div>`:""}`}</td>
+      ${r.serien[si]!=null&&r.serien[si]!==""&&!(r.schuss||[])[si]?`<div class="small muted">gespeichert: ${serAnzeige(r.serien[si],(r.xs||[])[si])} (ohne Einzelschüsse)</div>`:""}`}
+      ${!w.disqualifiziert&&w.trefferFehler===si?'<div class="small warn">Bitte die Treffer dieser Serie prüfen und erneut speichern.</div>':""}</td>
     <td class="n dg-summe"><b id="dgsum_${esc(r.id)}">${standFrei(r)||w.disqualifiziert?"–":num(summe(w))}</b><span class="dg-x" id="dgx_${esc(r.id)}">${!w.disqualifiziert&&xSumme(w)?xSumme(w)+"x":""}</span></td>
     ${mitSonderwertung?`<td>${sonderwertungSichtbar(b,r,si)?`<button class="b g sm sonder-knopf" type="button" data-sonderwertung="${esc(r.id)}" data-serie="${si}">${ICO.stoerung}Störung</button>${status?`<span class="sonder-status small">${status==="offen"?"Wertung offen":status==="dq"?"Disqualifiziert":"Bestätigt"}</span>`:""}${w.verhalten?.[si]?`<span class="sonder-status small">${esc(w.verhalten[si].text)}</span>`:""}`:""}</td>`:""}
     <td class="n">${!r.wertungsprotokoll&&r.serien.every(v=>v==null||v==="")?`<button class="b d sm" data-dgdel="${esc(r.id)}" title="Stand aus dem Durchgang entfernen">×</button>`:""}</td></tr>`}).join("")}
@@ -2523,7 +2790,7 @@ function excelDurchgaenge(b){
         const serienwerte=ser.map((_,k)=>{const v=r.serien?.[k];return {v:v==null||v===""?"":Number(v),s:C}});
         const kopf=kopfzeile(r.datum);
         if(r.antrittStatus||sonderStatusText(r))kopf[3].v=sonderStatusText(r)||antrittStatusText(r);
-        rows.push([...kopf,{v:r.stand||"",s:C},{v:sc?sName(sc):"(ohne Namen)",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id)]||"":"",s:L},{v:r.kal||"",s:C},
+        rows.push([...kopf,{v:r.stand||"",s:C},{v:sc?sName(sc):"(ohne Namen)",s:L},{v:sc?KLASSEN[klasseVon(b,sc.id,antrittKaliber(b,r.kal))]||"":"",s:L},{v:r.kal||"",s:C},
           ...serienwerte,{v:r.disqualifiziert?"":summe(r),s:C},{v:r.disqualifiziert?"":xSumme(r)||"",s:C},{v:[r.notiz,sonderNotiz(r)].filter(Boolean).join(" · "),s:L}]);
       }
       if(d.frei){
@@ -2801,7 +3068,7 @@ function planExcel(b){
       const person=S.schuetzen[stand.sid],hell=zeile%2===0;
       const links=hell?6:4,mitte=hell?7:5;
       rows.push([{v:datum,s:mitte},{v:kurz,s:mitte},{v:zeit,s:mitte},{v:stand.stand,s:mitte},
-        {v:person?sName(person):"— frei —",s:links},{v:person?KLASSEN[klasseVon(b,person.id)]||"":"",s:links},
+        {v:person?sName(person):"— frei —",s:links},{v:person?KLASSEN[klasseVon(b,person.id,antrittKaliber(b,kaliber))]||"":"",s:links},
         {v:kaliber,s:mitte},{v:stand.notiz||"",s:links},{v:person?.email||"",s:links}]);
     }
   });
@@ -2888,12 +3155,15 @@ function bindZeitplan(b){
 const tnAuswahlSortStandard={k:"name",d:1};
 function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   const tn=(b.teilnehmer||[]).map(t=>({t,s:S.schuetzen[t.sid]})).filter(x=>x.s).sort((x,y)=>sName(x.s).localeCompare(sName(y.s)));
-  const sub=["teilnehmer","zahlungen","erfassung"].includes(UI.tnSub)?UI.tnSub:"aufstellung";
+  const teams=ffwgkMannschaftAktiv(b),landesverband=teams&&ffwgkLandesebene(b);
+  if(UI.tnSub==="mannschaften"&&!teams)UI.tnSub="aufstellung";
+  const sub=["teilnehmer","zahlungen","erfassung","mannschaften"].includes(UI.tnSub)?UI.tnSub:"aufstellung";
   const zahlungsSuche=sub==="zahlungen"?`<label class="zahl-suche">Teilnehmer suchen<input type="search" id="zahlungenSuche" placeholder="Vor- oder Nachname" autocomplete="off" aria-controls="zahlungenAnsicht" value="${esc(UI.zahlungsSuche)}"></label>`:"";
-  const subnav=`<div class="subtabs"><button class="subtab ${sub==="aufstellung"?"on":""}" data-tnsub="aufstellung">${ICO.ziel}Aufstellung</button><button class="subtab ${sub==="teilnehmer"?"on":""}" data-tnsub="teilnehmer">${ICO.schuetze}Teilnehmer (${tn.length})</button><button class="subtab ${sub==="zahlungen"?"on":""}" data-tnsub="zahlungen">${ICO.geld}Zahlungen</button><button class="subtab ${sub==="erfassung"?"on":""}" data-tnsub="erfassung">${ICO.abgeschlosseneDurchgaenge}Laufende/Abgeschlossene Durchgänge</button>${zahlungsSuche}</div>`;
+  const subnav=`<div class="subtabs"><button class="subtab ${sub==="aufstellung"?"on":""}" data-tnsub="aufstellung">${ICO.ziel}Aufstellung</button><button class="subtab ${sub==="teilnehmer"?"on":""}" data-tnsub="teilnehmer">${ICO.schuetze}Teilnehmer (${tn.length})</button><button class="subtab ${sub==="zahlungen"?"on":""}" data-tnsub="zahlungen">${ICO.geld}Zahlungen</button><button class="subtab ${sub==="erfassung"?"on":""}" data-tnsub="erfassung">${ICO.abgeschlosseneDurchgaenge}Laufende/Abgeschlossene Durchgänge</button>${teams?`<button class="subtab ${sub==="mannschaften"?"on":""}" data-tnsub="mannschaften">${ICO.mannschaft}Mannschaften</button>`:""}${zahlungsSuche}</div>`;
   if(sub==="aufstellung")return subnav+vZeitplan(b,tn,zahlungen);
   if(sub==="zahlungen")return subnav+vZahlungen(b,zahlungen);
   if(sub==="erfassung")return subnav+vErfassung(b);
+  if(sub==="mannschaften")return subnav+vMannschaftsMeldungen(b);
   const q=UI.suche.trim().toLowerCase(),sortierung=UI.tnAuswahlSort||tnAuswahlSortStandard;
   const vergleich=new Intl.Collator("de",{numeric:true,sensitivity:"base"});
   const pick=Object.values(S.schuetzen)
@@ -2936,15 +3206,16 @@ function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   }).join("")}</tbody></table></div>`:`<p class="small muted">${Object.keys(S.schuetzen).length?"Keine Personen gefunden.":"Die Schützenliste ist noch leer."}</p>`})()}
   </div>
   <div class="card"><div class="flex"><h3 class="sp" style="margin:0">Gemeldet (${tn.length})</h3></div><div style="height:8px"></div>
-  ${tn.length?`<div class="tw tn-gemeldet-liste"><table class="tngem tn-listentabelle"><thead><tr><th class="tn-spalte-name">Name</th><th class="tn-spalte-verein">Verein</th><th class="tn-spalte-jg" aria-label="Jahrgang">JG</th><th class="tn-spalte-klasse">Klasse</th><th class="tn-spalte-startklasse">Startet in Klasse</th><th class="tn-gast">Gast</th><th>Zahlungsstatus</th><th class="tnmeld">Gemeldet</th><th class="tn-entfernen"></th></tr></thead><tbody>
+  ${tn.length?`<div class="tw tn-gemeldet-liste"><table class="tngem tn-listentabelle"><thead><tr><th class="tn-spalte-name">Name</th><th class="tn-spalte-verein">Verein</th><th class="tn-spalte-jg" aria-label="Jahrgang">JG</th><th class="tn-spalte-klasse">Klasse</th><th class="tn-spalte-startklasse">Startet in Klasse</th>${landesverband?"<th>Landesverband</th>":""}<th class="tn-gast">Gast</th><th>Zahlungsstatus</th><th class="tnmeld">Gemeldet</th><th class="tn-entfernen"></th></tr></thead><tbody>
   ${tn.map(({t,s})=>`<tr><td class="tn-spalte-name"><b>${esc(sName(s))}</b></td><td class="tn-spalte-verein">${esc(s.verein||"")}</td><td class="tn-spalte-jg">${esc(s.geburtsjahr||"")}</td>
   <td><span class="pill">${KLASSEN[klasseVon(b,s.id)]}</span></td>
   <td><select data-klasse="${esc(s.id)}" aria-label="Startklasse für ${esc(sName(s))}"><option value="">automatisch</option>${KLASSEN_ORD.filter(k=>k!=="G").map(k=>`<option value="${k}" ${t.klasse===k?"selected":""}>${KLASSEN[k]}</option>`).join("")}</select></td>
+  ${landesverband?`<td><select data-ffwgk-landesverband="${esc(s.id)}" aria-label="Landesverband für ${esc(sName(s))}"><option value="">Auswählen …</option>${FFWGK_LANDESVERBAENDE.map(v=>`<option ${t.ffwgkLandesverband===v?"selected":""}>${v}</option>`).join("")}</select></td>`:""}
   <td class="tn-gast"><label><input type="checkbox" data-gast="${esc(s.id)}" aria-label="${esc(sName(s))} als Gast" ${t.gast?"checked":""}></label></td>
   <td><span class="small zahl-status">${esc(zahlungsText(zahlungen,t))}</span></td>
   <td class="small tnmeld">${fmtD(t.gemeldet)}</td>
   <td class="tn-entfernen"><button type="button" class="b d sm" data-deltn="${esc(s.id)}" aria-label="${esc(sName(s))} entfernen">Entfernen</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Noch niemand gemeldet.</p>`}
-  <p class="small muted">„Startet in Klasse“: z. B. Senioren 2 auf eigenen Wunsch in Senioren 1 (FFWGK 2.1.7). Gäste werden in einer eigenen Klasse geführt (2.1.6).</p></div>`;
+  <p class="small muted">Unter „Startet in Klasse“ können Senioren auf eigenen Wunsch eine höhere Klasse wählen, etwa „Männer“ für Senioren 1 (FFWGK 2.1.7). Gäste werden in einer eigenen Klasse geführt (2.1.6).</p></div>`;
 }
 
 const BEWERBSFUNKTIONEN=[
@@ -3118,6 +3389,15 @@ function vBewerbForm(b){
   ${fixiert?'<p class="small muted">Das Serienprogramm ist gesperrt, weil bereits Durchgänge vorhanden sind.</p>':""}
   <div class="bewerbsformular-abschnitt"><label>Kategorie (für Wertung und Excel – eine oder beide wählen)</label>
   <div class="flex">${[["GK","Großkaliber"],["KK","Kleinkaliber"]].map(([k,l])=>`<button type="button" class="katbtn ${(b.kaliber||[]).includes(k)?"on":""}" data-katbtn="${k}">${(b.kaliber||[]).includes(k)?"✓ ":""}${l}</button>`).join("")}</div></div>
+  <section class="bewerbsformular-abschnitt" id="fFfwgkBox" aria-label="FFWGK-Mannschaftswertung"${ffwgkMannschaftMoeglich(b)?"":" hidden"}>
+    <label class="ffwgk-formular-haken"><input type="checkbox" id="fFfwgkTeams" data-keepchecked${b.ffwgkMannschaftswertung?" checked":""}> FFWGK-Mannschaftswertung aktivieren</label>
+    <div class="row ffwgk-formular-felder" id="fFfwgkOrganisationBox"${b.ffwgkMannschaftswertung?"":" hidden"}>
+      <div><label for="fFfwgkOrganisation">Organisation für die Wertungsprüfung</label>
+      <select id="fFfwgkOrganisation"><option value="verein">Vereine</option><option value="landesverband"${ffwgkLandesebene(b)?" selected":""}>Landesverbände</option></select></div>
+      <div><label for="fFfwgkRahmen">Wertungsrahmen</label><select id="fFfwgkRahmen"><option value="cup">Vereinsbewerb / Cup</option>
+      <option value="meisterschaft"${b.ffwgkWertungsrahmen==="meisterschaft"?" selected":""}>Meisterschaft</option></select></div>
+    </div>
+  </section>
   <div id="freiBox" style="${b.programm==="frei"||b.programm==="spass"?"":"display:none"}"><h3 id="freiTitel">${b.programm==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)"}</h3>
     <div class="row"><div><label for="fAnz">Anzahl Serien</label><input type="number" id="fAnz" min="1" max="40" step="1" value="${ser.length||4}"${gesperrt}></div>
     <div><label for="fSchuss">Schuss je Serie</label><input type="number" id="fSchuss" min="1" step="1" value="${esc(ser[0]?.schuss||5)}"${gesperrt}></div>
@@ -3482,6 +3762,8 @@ function teamBackupReview(data,fileName,synced){
   let selected=0;
   const labels={name:"Name",vorname:"Vorname",nachname:"Nachname",geburtsjahr:"Geburtsjahr",verein:"Verein",wbkNr:"WBK-Nr.",
     notiz:"Notiz",geschlecht:"Geschlecht",klasse:"Klasse",gast:"Gast",bezahlt:"Altes Bezahlt-Häkchen",bezahltGeprueft:"Altes Häkchen geprüft",cent:"Gezahlter Betrag",status:"Status",
+    mannschaften:"Mannschaften",mitglieder:"Mitglieder",organisation:"Organisation",gemischt:"Gemischte Altersklassen",ffwgkMannschaftswertung:"FFWGK-Mannschaftswertung",
+    ffwgkOrganisation:"FFWGK-Organisationsebene",ffwgkLandesverband:"Landesverband",ffwgkWertungsrahmen:"FFWGK-Wertungsrahmen",
     start:"Beginn",ende:"Ende",programm:"Programm",plan:"Aufstellung",bewerbId:"Bewerb",sid:"Person",
     datum:"Datum",stand:"Stand",total:"Gesamt",serien:"Serien",ausschreibungText:"Ausschreibung",lucky:"Lucky (Gratis-Antritt)"};
   const diffText=fields=>Object.entries(fields).map(([field,value])=>{
@@ -3496,9 +3778,10 @@ function teamBackupReview(data,fileName,synced){
     const decided=items.filter((_,index)=>choices[index]).length;
     modal(`<h3 style="margin-top:0">Backup einspielen</h3>
       <p class="small">${esc(fileName)}</p>
-      <p>Neu in der Datenbank: <b>${n.bewerbe} Bewerbe · ${n.schuetzen} Personen · ${n.teilnehmer} Meldungen · ${n.ergebnisse} Ergebnisse${n.zahlungen?` · ${n.zahlungen} ${n.zahlungen===1?"Zahlung":"Zahlungen"}`:""}</b></p>
+      <p>Neu in der Datenbank: <b>${n.bewerbe} Bewerbe · ${n.schuetzen} Personen · ${n.teilnehmer} Meldungen · ${n.ergebnisse} Ergebnisse${n.zahlungen?` · ${n.zahlungen} ${n.zahlungen===1?"Zahlung":"Zahlungen"}`:""}${n.mannschaften?` · ${n.mannschaften} ${n.mannschaften===1?"Mannschaft":"Mannschaften"}`:""}</b></p>
       ${synced?"":'<p class="small muted">Die Vorschau verwendet den zuletzt geladenen Stand. Der nächste Abgleich prüft Änderungen von anderen Geräten.</p>'}
-      ${plan.skipped?`<p class="small muted">Übersprungen wegen Löschung, fehlender Zuordnung oder abweichendem Serienprogramm: ${plan.skipped}</p>`:""}
+      ${plan.skipped>plan.ungueltigeErgebnisse?`<p class="small muted">Übersprungen wegen Löschung, fehlender Zuordnung oder abweichendem Serienprogramm: ${plan.skipped-plan.ungueltigeErgebnisse}</p>`:""}
+      ${plan.ungueltigeErgebnisse?`<p class="notice small">Übersprungene Ergebnisse mit ungültigen Treffern oder widersprüchlichen Summen: ${plan.ungueltigeErgebnisse}.</p>`:""}
       ${plan.protectedPrograms?`<p class="small muted">Bei ${plan.protectedPrograms} Bewerb(en) gilt wegen vorhandener Ergebnisse weiterhin das bestehende Serienprogramm.</p>`:""}
       ${item?`<p><b>${decided} von ${items.length} Unterschieden entschieden</b></p>
         <label for="backupDifference">Eintrag prüfen</label><select id="backupDifference">${items.map((entry,i)=>
@@ -3618,6 +3901,83 @@ function modal(html,onBind,{aussenSchliessen=true}={}){
   onBind?.();
 }
 function closeModal(){$("#modalroot").innerHTML="";dgZentrierungPlanen()}
+function ffwgkMannschaftDialog(b,id){
+  if(!ffwgkMannschaftAktiv(b))return;
+  const vorher=id?b.mannschaften?.[id]:null;
+  if(id&&!vorher)return;
+  const gemeldet=ffwgkTeilnehmer(b);
+  const organisationen=new Map([...gemeldet.values()].filter(p=>p.key).map(p=>[p.key,p.organisation]));
+  if(vorher)organisationen.set(ffwgkOrganisationKey(vorher.organisation),vorher.organisation);
+  const inAnderemTeam=new Set(Object.values(b.mannschaften||{}).filter(m=>m.id!==id).flatMap(m=>m.mitglieder));
+  const organisation=vorher?ffwgkOrganisationKey(vorher.organisation):organisationen.size===1?[...organisationen.keys()][0]:"";
+  modal(`<h3>${vorher?"Mannschaft ändern":"Mannschaft melden"}</h3>
+    <form id="ffwgkMannschaftForm">
+    <label for="ffwgkTeamName">Name der Mannschaft</label><input id="ffwgkTeamName" value="${esc(vorher?.name||"")}" required maxlength="100">
+    <div class="row ffwgk-formular-felder">
+      <div><label for="ffwgkTeamOrganisation">${ffwgkOrganisationsBezeichnung(b)}</label>
+      <select id="ffwgkTeamOrganisation" required><option value="">Auswählen …</option>${[...organisationen].sort((a,c)=>a[1].localeCompare(c[1],"de-AT")).map(([key,name])=>
+        `<option value="${esc(key)}"${organisation===key?" selected":""}>${esc(name)}</option>`).join("")}</select></div>
+      <div><label for="ffwgkTeamKlasse">Startklasse der Mannschaft</label>
+      <select id="ffwgkTeamKlasse" required><option value="">Auswählen …</option>${FFWGK_TEAMKLASSEN.map(klasse=>
+        `<option value="${klasse}"${vorher?.klasse===klasse?" selected":""}>${KLASSEN[klasse]}</option>`).join("")}</select></div>
+    </div>
+    <label class="ffwgk-formular-haken"><input type="checkbox" id="ffwgkTeamGemischt"${vorher?.gemischt?" checked":""}> Gemischte Altersklassen nach FFWGK 2.2.2 zulassen</label>
+    <div id="ffwgkTeamPersonen" class="row ffwgk-formular-felder"></div>
+    <p id="ffwgkMannschaftFehler" class="small warn" role="alert"></p>
+    <div class="flex">
+      ${vorher?'<button class="b d sm" id="ffwgkMannschaftLoeschen" type="button">Meldung entfernen</button>':""}
+      <span class="sp"></span><button class="b g" id="ffwgkMannschaftAbbrechen" type="button">Abbrechen</button><button class="b" type="submit">Meldung speichern</button>
+    </div></form>`,()=>{
+    const org=$("#ffwgkTeamOrganisation"),klasse=$("#ffwgkTeamKlasse"),gemischt=$("#ffwgkTeamGemischt"),fehler=$("#ffwgkMannschaftFehler");
+    const formulardaten=()=>({klasse:klasse.value,gemischt:gemischt.checked});
+    const felder=()=>[...document.querySelectorAll("[data-ffwgk-team-person]")];
+    const zeichnen=auswahl=>{
+      const team=formulardaten();
+      const kandidaten=[...gemeldet.values()].filter(p=>p.key===org.value&&!inAnderemTeam.has(p.sid)&&ffwgkTeamklassePasst(team,p,gemeldet))
+        .sort((a,c)=>a.name.localeCompare(c.name,"de-AT"));
+      $("#ffwgkTeamPersonen").innerHTML=Array.from({length:4},(_,i)=>{
+        const sid=auswahl[i]||"",erhalten=sid&&!kandidaten.some(p=>p.sid===sid);
+        const feld=`ffwgkTeamPerson${i}`;
+        return `<div><label for="${feld}">Mitglied ${i+1}${i===3?" (optional)":""}</label>
+          <select id="${feld}" data-ffwgk-team-person ${i<3?"required":""}><option value="">Auswählen …</option>
+          ${erhalten?`<option value="${esc(sid)}" selected>${esc(sName(S.schuetzen[sid]))} · Zuordnung prüfen</option>`:""}
+          ${kandidaten.map(p=>`<option value="${esc(p.sid)}"${sid===p.sid?" selected":""}>${esc(p.name)} · ${KLASSEN[p.klasse]}</option>`).join("")}</select></div>`;
+      }).join("");
+      fehler.textContent=org.value&&klasse.value&&kandidaten.length<3?"Für diese Organisation und Klasse sind weniger als drei passende Teilnehmer verfügbar.":"";
+    };
+    zeichnen(vorher?.mitglieder||[]);
+    for(const feld of [org,klasse,gemischt])feld.onchange=()=>zeichnen(felder().map(e=>e.value));
+    $("#ffwgkTeamPersonen").onchange=()=>{fehler.textContent=""};
+    $("#ffwgkMannschaftAbbrechen").onclick=closeModal;
+    $("#ffwgkTeamName").focus();
+    const aktuellerStand=()=>{
+      const aktuell=S.bewerbe[b.id];
+      if(!ffwgkMannschaftAktiv(aktuell)||(id&&aktuell.mannschaften?.[id]!==vorher)){
+        closeModal();toast("Die Mannschaftsmeldung hat sich geändert. Bitte öffne sie erneut.");return;
+      }
+      return aktuell;
+    };
+    if(vorher)$("#ffwgkMannschaftLoeschen").onclick=()=>bestaetigen(`Meldung für <b>${esc(vorher.name)}</b> entfernen?`,()=>{
+      const aktuell=aktuellerStand();if(!aktuell)return;
+      const mannschaften={...aktuell.mannschaften};
+      delete mannschaften[id];
+      put("bewerbe",{...aktuell,mannschaften});
+      toast("Mannschaftsmeldung entfernt.");
+    },"Ja, Meldung entfernen");
+    $("#ffwgkMannschaftForm").onsubmit=event=>{
+      event.preventDefault();
+      const aktuell=aktuellerStand();if(!aktuell)return;
+      const team={id:id||uid(),name:$("#ffwgkTeamName").value.trim(),organisation:organisationen.get(org.value)||"",
+        ...formulardaten(),mitglieder:felder().map(e=>e.value).filter(Boolean)};
+      const hinweis=ffwgkTeamMeldungPruefen(team,ffwgkTeilnehmer(aktuell),Object.values(aktuell.mannschaften||{}));
+      if(hinweis){fehler.textContent=hinweis;return}
+      closeModal();
+      put("bewerbe",{...aktuell,mannschaften:{...aktuell.mannschaften,[team.id]:team}});
+      toast("Mannschaftsmeldung gespeichert.");
+    };
+  },{aussenSchliessen:false});
+}
+
 function sonderDialog(b,r,i,original){
   const serie=b.serien[i],einheit=sonderEinheit(b,i),ffwgk=ffwgkSonderwertung(b,r,i);
   const mindesttreffer=ffwgkMindesttreffer(b,antrittKaliber(b,r.kal),serie);
@@ -3732,7 +4092,8 @@ function sonderDialog(b,r,i,original){
       regelnAnzeigen("swSonderregel",SONDERREGELN[art]?[SONDERREGELN[art]]:[]);
       regelnAnzeigen("swReshootregel",(reshoot&&RESHOOT_REGELN[e.grund])||[]);
       el("swNachserieTitel").textContent=reshoot?`Treffer der Ersatzserie (${serienlaenge} Werte)`:"Treffer der nachgeschossenen Serie";
-      el("swTrefferTitel").textContent=stoerung?(nr>=3?"Treffer auf der Scheibe":e.erfassung==="gemeinsam"?"Treffer beider Serien zusammen":"Treffer vor der Störung"):"Trefferwerte";
+      el("swTrefferTitel").textContent=stoerung?(nr>=3?"Treffer auf der Scheibe":e.erfassung==="gemeinsam"?"Treffer beider Serien zusammen":"Treffer vor der Störung"):
+        e.art==="spaet"&&antrittKaliber(b,r.kal)==="KK"?"Treffer in Schussreihenfolge":"Trefferwerte";
       document.querySelectorAll("[data-swart]").forEach(button=>{
         const aktiv=button.dataset.swart===(stoerung||reshoot||verhalten?art:"sonder");
         button.classList.toggle("on",aktiv);button.setAttribute("aria-pressed",String(aktiv));
@@ -3938,9 +4299,8 @@ function trefferZaehlen(b,r){ // null, wenn Einzelschüsse fehlen
   const n=(b.serien||[]).length,c={X:0,10:0,9:0,8:0,7:0,6:0,5:0,4:0,3:0,2:0,1:0,F:0};
   const spass=b.programm==="spass";
   for(let i=0;i<n;i++){
-    const gespeichert=(r.schuss||[])[i];
     const serie=b.serien[i];
-    const schuesse=spass?gespeicherteSchuesse(r,i,Number(serie.schuss)||5):gespeichert&&gespeichert.split(",");
+    const schuesse=gespeicherteSchuesse(r,i,Number(serie.schuss)||5);
     if(!schuesse)return null;
     const max=Number(serie.maxRing)||10;
     for(const schuss of schuesse){
@@ -4239,7 +4599,7 @@ const XLSX_STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><style
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F9ED5"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC8EDFB"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="17">
+<cellXfs count="19">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
@@ -4255,7 +4615,9 @@ const XLSX_STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><style
 <xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
-<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>
+<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Standard" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 function sheetXML(sh){ // sh={rows:[[{v,s}|null]], cols:[breiten], merges:["A1:F1"], heights:{rowIdx:h}}
   const rows=sh.rows.map((r,ri)=>{const cells=(r||[]).map((c,ci)=>{if(c==null)return "";const ref=colName(ci)+(ri+1),s=c.s||0;
     if(c.v===""||c.v==null)return `<c r="${ref}" s="${s}"/>`;
@@ -4498,19 +4860,20 @@ function pdfDokument(b,blaetter,seitenVorher=0){
   return new Blob(teile,{type:"application/pdf"});
 }
 async function pdfListe(b,unterschriften){
-  const {shA,sh1,sh3}=listeBlaetter(b,unterschriften,{pdf:true}),aus=ausschreibungVon(b);
+  const {shA,sh1,sh3,shM}=listeBlaetter(b,unterschriften,{pdf:true}),aus=ausschreibungVon(b);
+  const ergebnisBlaetter=[sh1,shM,sh3].filter(Boolean);
   const original=aus?.originalPdf;
   if(original){
     const {PDFDocument}=await ladePdfLib(),bytes=dataUrlBytes(original);
     const quelle=await PDFDocument.load(bytes,{updateMetadata:false});
-    const ergebnis=pdfDokument(b,[sh1,sh3],quelle.getPageCount());
+    const ergebnis=pdfDokument(b,ergebnisBlaetter,quelle.getPageCount());
     const pdf=await PDFDocument.load(await ergebnis.arrayBuffer(),{updateMetadata:false});
     const seiten=await pdf.copyPages(quelle,quelle.getPageIndices());
     seiten.forEach((seite,index)=>pdf.insertPage(index,seite));
     return new Blob([await pdf.save({updateFieldAppearances:false})],{type:"application/pdf"})
   }
-  if(aus?.nachbau?.length)return pdfDokument(b,[{nachbau:aus.nachbau},sh1,sh3]);
-  return pdfDokument(b,[shA,sh1,sh3].filter(Boolean))
+  if(aus?.nachbau?.length)return pdfDokument(b,[{nachbau:aus.nachbau},...ergebnisBlaetter]);
+  return pdfDokument(b,[shA,...ergebnisBlaetter].filter(Boolean))
 }
 
 function stoerungsprotokollGruppen(b){
@@ -4824,6 +5187,37 @@ async function urkundenAnbieten(button,b,eintraege,datei,alsZip=false){
   finally{button.disabled=false}
 }
 
+function mannschaftsBlatt(b,einzel,pdf){
+  if(!ffwgkMannschaftAktiv(b))return null;
+  const cols=[7,29,23,14,46],rows=[],merges=[],heights={0:27};
+  const ganzeZeile=(v,s,optionen)=>{
+    rows.push(Object.assign([{v,s}],optionen));
+    merges.push(`A${rows.length}:E${rows.length}`);
+  };
+  ganzeZeile("Mannschaftswertung - "+b.name,1,{neueSeite:true});
+  ganzeZeile("Großkaliber (GK) · Drei Einzelergebnisse je Mannschaft zählen.",2);
+  const ranglisten=ffwgkMannschaftsRanglisten(b,einzel);
+  if(!ranglisten.length)ganzeZeile("Keine Mannschaften gemeldet.",2);
+  for(const {klasse,status,mindeststand,teams} of ranglisten){
+    rows.push([]);
+    ganzeZeile(`${KLASSEN[klasse]} · ${status} · ${mindeststand}`,12);
+    heights[rows.length-1]=26;
+    rows.push(["Rang","Mannschaft",ffwgkOrganisationsBezeichnung(b),"Teamringe","Einzelergebnisse"].map((v,i)=>({v,s:i===0||i===3?12:3})));
+    teams.forEach((team,i)=>{
+      const hell=i%2===0,textStil=pdf?(hell?6:4):(hell?18:17),zahlStil=hell?7:5;
+      const mitglieder=team.mitglieder.map(m=>`${m.name} · ${m.wert===null?m.status:num(m.wert)+" Ringe"}${m.status==="Streichresultat"?" · "+m.status:""}`);
+      if(team.hinweis)mitglieder.push(team.hinweis);
+      const zeile=[{v:team.rang??"–",s:zahlStil},{v:team.name,s:textStil},{v:team.organisation,s:textStil},
+        {v:team.wert??"–",s:zahlStil},{v:mitglieder.join("\n"),s:textStil}];
+      const linien=(t,breite)=>t.split("\n").reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/(breite-3))),0);
+      heights[rows.length]=Math.min(409,5+15*Math.max(linien(team.name,cols[1]),linien(team.organisation,cols[2]),linien(zeile[4].v,cols[4])));
+      rows.push(zeile);
+    });
+  }
+  if(ranglisten.length){rows.push([]);ganzeZeile(FFWGK_TEAM_REIHUNG,2);heights[rows.length-1]=30}
+  return {name:"Mannschaftswertung",rows,merges,heights,cols,autor:sichtbarerFunktionsname(b,"leiter"),quer:true};
+}
+
 function listeBlaetter(b,unterschriften=new Map(),{pdf=false}={}){ // Blätter der Ergebnisliste (ohne Logo-Verschiebung) – für Excel und PDF
   const kals=kaliberListe(b),mitKal=!(kals.length===1&&kals[0]==="");
   const mitX=b.programm!=="spass";
@@ -4935,16 +5329,19 @@ function listeBlaetter(b,unterschriften=new Map(),{pdf=false}={}){ // Blätter d
     R4.push([{v:i+1,s:C},{v:sName(x.s),s:Lf},{v:x.s.verein||"",s:Lf},{v:Number(x.s.geburtsjahr)||"",s:C},{v:KLASSEN[klasseVon(b,x.s.id)]||"",s:Lf},{v:x.t.gast?"Ja":"",s:C},{v:n,s:C},{v:dgListe(x.s.id).join(" · "),s:Lf},{v:zahlungsText(zahlungen,x.t),s:Lf},{v:x.t.gemeldet?fmtD(x.t.gemeldet):"",s:C}])});
   const sh4={name:"Teilnehmer",rows:R4,merges:["A2:J2"],heights:{0:24,1:20},cols:[5,28,24,7,18,6,11,58,30,13],quer:true};
   const aus=b.ausschreibungText,shA=aus&&aus.zeilen&&aus.zeilen.some(z=>z.t)?ausschreibungsBlatt(b,aus):null;
-  return {shA,sh1,sh2,sh3,sh4};
+  const shM=mannschaftsBlatt(b,blocks.find(block=>block.k==="GK")?.L.rows,pdf);
+  if(pdf&&shM)sh3.rows[0].neueSeite=true;
+  return {shA,sh1,sh2,sh3,sh4,shM};
 }
 function excelListe(b,unterschriften){
-  const {shA,sh1,sh2,sh3,sh4}=listeBlaetter(b,unterschriften);
-  [shA,sh1,sh2,sh3,sh4].filter(Boolean).forEach(sh=>{ // 4 Zeilen Platz für Logo + Vereinsname
+  const {shA,sh1,sh2,sh3,sh4,shM}=listeBlaetter(b,unterschriften);
+  const blaetter=[shA,sh1,sh3,sh2,sh4,shM].filter(Boolean);
+  blaetter.forEach(sh=>{ // 4 Zeilen Platz für Logo + Vereinsname
     sh.rows=[[],[],[],[],...sh.rows];
     sh.merges=[...(sh.merges||[]).map(m=>m.replace(/([A-Z]+)(\d+)/g,(_,c,n)=>c+(Number(n)+4)))];
     if(sh.bilder)sh.bilder.forEach(bild=>bild.row+=4);
     if(sh.heights){const nh={};Object.entries(sh.heights).forEach(([k,v])=>nh[Number(k)+4]=v);sh.heights=nh}});
-  return xlsxDatei([shA,sh1,sh3,sh2,sh4].filter(Boolean)); // Ausschreibung, Ergebnisliste, Trefferauswertung (+ waffenrechtl. Hinweis), Klassen, Teilnehmer
+  return xlsxDatei(blaetter);
 }
 async function ergebnislisteExportieren(b,pdf){
   try{
@@ -5051,14 +5448,22 @@ function bind(){
     bindZeitplan(b);
     on("pdfListe","click",()=>ergebnislisteExportieren(S.bewerbe[b.id],true));
     on("bewerbAbschluss","click",()=>{const cur=S.bewerbe[b.id],zu=cur.status==="abgeschlossen";
-      bestaetigen(zu?`„${esc(cur.name)}“ wieder öffnen? Er erscheint dann wieder bei den laufenden Bewerben.`:`„${esc(cur.name)}“ abschließen? Er erscheint dann in der Bewerbsübersicht unter „Abgeschlossen“. Bearbeiten ist weiterhin möglich.`,
-        ()=>{put("bewerbe",{...cur,status:zu?"offen":"abgeschlossen"});toast(zu?"Bewerb wieder geöffnet.":"Bewerb abgeschlossen.")},zu?"Ja, öffnen":"Ja, abschließen"," ")});
+      bestaetigen(zu?`„${esc(cur.name)}“ wieder öffnen? Er erscheint dann wieder bei den laufenden Bewerben.`:`„${esc(cur.name)}“ abschließen? Er erscheint dann in der Bewerbsübersicht unter „Abgeschlossen“. Bearbeiten ist weiterhin möglich.${ffwgkAbschlussHinweis(cur)}`,
+        ()=>{const aktuell=S.bewerbe[b.id];if(!aktuell||aktuell.status!==cur.status)return;
+          put("bewerbe",{...aktuell,status:zu?"offen":"abgeschlossen"});toast(zu?"Bewerb wieder geöffnet.":"Bewerb abgeschlossen.")},zu?"Ja, öffnen":"Ja, abschließen"," ")});
     on("zahlOffen","click",()=>zahlungenOeffnen());
     onAll("[data-zahlung-oeffnen]","click",e=>zahlungenOeffnen(e.dataset.zahlungOeffnen));
     if(UI.tab==="teilnehmer"&&UI.tnSub==="zahlungen")bindZahlungsSuche();
     on("zurAufstellung","click",()=>{UI.tab="teilnehmer";UI.tnSub="aufstellung";render();window.scrollTo(0,0)});
     onAll("[data-tnsub]","click",e=>{UI.tnSub=e.dataset.tnsub;UI.editErg=null;render();window.scrollTo(0,0)});
     onAll("[data-klasse]","change",e=>put("bewerbe",{...b,teilnehmer:b.teilnehmer.map(t=>t.sid===e.dataset.klasse?{...t,klasse:e.value}:t)}));
+    on("ffwgkMannschaftNeu","click",()=>ffwgkMannschaftDialog(S.bewerbe[b.id]));
+    onAll("[data-ffwgk-mannschaft-bearbeiten]","click",e=>ffwgkMannschaftDialog(S.bewerbe[b.id],e.dataset.ffwgkMannschaftBearbeiten));
+    onAll("[data-ffwgk-landesverband]","change",e=>{
+      const aktuell=S.bewerbe[b.id];
+      if(!ffwgkMannschaftAktiv(aktuell)||!ffwgkLandesebene(aktuell)||e.value&&!FFWGK_LANDESVERBAENDE.includes(e.value))return;
+      put("bewerbe",{...aktuell,teilnehmer:aktuell.teilnehmer.map(t=>t.sid===e.dataset.ffwgkLandesverband?{...t,ffwgkLandesverband:e.value}:t)});
+    });
     onAll("[data-antritt-bezahlt]","change",e=>{
       const cent=startgeldCent(S.bewerbe[b.id]),key=e.dataset.antrittBezahlt;
       delete e.dataset.dirty;
@@ -5198,12 +5603,13 @@ function bind(){
       if(v===""||(v==="-"&&mnr<0))return {leer:true};if(v==="x")return {v:mr,x:1};if(v==="f")return {v:0,x:0,f:1};
       const r=S.ergebnisse[i.dataset.rid];
       const alt=vorher??r?.schuss?.[UI.dgAktiv]?.split(",")[Number(i.dataset.k)]?.trim();
-      if(/^-?\d+\.\d+$/.test(v)&&v===alt)return {v:Number(v),x:0};
+      const mindesttreffer=ffwgkMindesttreffer(b,antrittKaliber(b,r?.kal),se);
+      if(/^-?\d+\.\d+$/.test(v)&&v===alt&&(!mindesttreffer||Number(v)===0||Number(v)>=mindesttreffer))return {v:Number(v),x:0};
       if(/^-?\d+$/.test(v)){
-        const n=+v,mindesttreffer=ffwgkMindesttreffer(b,antrittKaliber(b,r?.kal),se);
+        const n=+v;
         if(n>mr)return {warn:`${n} ist mehr als ${mr}`};
         if(n<mnr)return {warn:mnr<0?`${n} ist kleiner als ${mnr}`:"Minuspunkte sind nur im Spaß-Programm erlaubt"};
-        if(n>0&&n<mindesttreffer&&v!==alt)return {warn:"Schnellfeuer: 5 bis 10, X oder F (0) eingeben.",praefix:n===1};
+        if(n>0&&n<mindesttreffer)return {warn:"Schnellfeuer: 5 bis 10, X oder F (0) eingeben.",praefix:n===1};
         return {v:n,x:0};
       }
       if(/\d[.,]\d/.test(v))return {warn:"Bitte einen ganzen Trefferwert eingeben."};
@@ -5362,6 +5768,8 @@ function bind(){
       if(sid!==ed?.sid)delete o.antrittStatus;
       o.schuss=ps.map((p,k)=>p.schuss||(ed&&ed.serien[k]===p.v&&(ed.xs?.[k]||0)===p.x?ed.schuss?.[k]||"":""));
       Object.assign(o,{sid,serien:vals,xs,total,stand,datum,notiz:$("#eNotiz").value.trim()});
+      const trefferFehler=ergebnisSerienfehler(b,o);
+      if(trefferFehler>=0){toast(`Bitte die Treffer in Serie ${trefferFehler+1} prüfen und als Einzelwerte eingeben.`);sers[trefferFehler]?.focus();return}
       clearDirty();
       const vorher=batch;batch=true;
       try{
@@ -5390,6 +5798,12 @@ function bind(){
       const kal=e.checked?e.dataset.kal:"";if((r.kal||"")===kal)return;
       if(hatSonderwertung(r)){e.checked=r.kal===e.dataset.kal;toast("Bitte nimm die Sonderwertung vor dem Kaliberwechsel zurück.");return}
       if(!antrittErlaubt(S.bewerbe[b.id],r.sid,r,kal)){e.checked=r.kal===e.dataset.kal;return}
+      const fehler=ergebnisSerienfehler(S.bewerbe[b.id],r,kal);
+      if(fehler>=0){
+        e.checked=r.kal===e.dataset.kal;
+        toast(`Kaliberwechsel gesperrt: Die gespeicherten Treffer in Serie ${fehler+1} passen nicht. Bitte zuerst die Serie korrigieren.`);
+        return;
+      }
       put("ergebnisse",{...r,kal});
     });
     onAll("[data-kalfilter]","click",e=>{UI.kal=e.dataset.kalfilter;render()});
@@ -5629,6 +6043,13 @@ function bindForm(b){
   const speichern=$("#fSave"),speichernOben=$("#fSaveOben"),hochladen=$("#fAusBtn"),entfernen=$("#fAusDel");
   const ausAktionen=[speichern,speichernOben,hochladen,entfernen].filter(Boolean);
   const beginn=$("#fStart"),ende=$("#fEnde"),startgeld=$("#fStartgeld");
+  const gewaehlteKaliber=()=>[...document.querySelectorAll(".katbtn.on")].map(e=>e.dataset.katbtn);
+  const mannschaftOptionen=()=>{
+    const moeglich=ffwgkMannschaftMoeglich({programm:$("#fProg").value,kaliber:gewaehlteKaliber()});
+    $("#fFfwgkBox").hidden=!moeglich;
+    $("#fFfwgkOrganisationBox").hidden=!moeglich||!$("#fFfwgkTeams").checked;
+  };
+  on("fFfwgkTeams","change",mannschaftOptionen);
   const plusFeld=$("#fSpassPlus"),minusFeld=$("#fSpassMinus");
   const altSpass=b?.programm==="spass"&&spassTrefferwerte(b.serien?.[0])===null;
   const spassWerte=()=>[spassWerteLesen(plusFeld.value,1),spassWerteLesen(minusFeld.value,-1)];
@@ -5646,6 +6067,7 @@ function bindForm(b){
   };
   ausAnzeige(ausschreibung);
   spassVorschau();
+  mannschaftOptionen();
   on("fStart","input",()=>ende.setCustomValidity(""));
   on("fEnde","input",()=>ende.setCustomValidity(""));
   on("fStartgeld","input",()=>startgeld.setCustomValidity(""));
@@ -5681,10 +6103,10 @@ function bindForm(b){
     ausschreibung=null;ausAnzeige(null);
     if(b&&S.bewerbe[b.id]){const o={...S.bewerbe[b.id],ausschreibungText:null};delete o.ausschreibungPdf;put("bewerbe",o);toast("Ausschreibung entfernt.")}
   },"Ja, entfernen"));
-  document.querySelectorAll("[data-katbtn]").forEach(bt=>bt.addEventListener("click",()=>{bt.dataset.dirty="1";bt.classList.toggle("on");const l=bt.dataset.katbtn==="GK"?"Großkaliber":"Kleinkaliber";bt.textContent=(bt.classList.contains("on")?"✓ ":"")+l}));
+  document.querySelectorAll("[data-katbtn]").forEach(bt=>bt.addEventListener("click",()=>{bt.dataset.dirty="1";bt.classList.toggle("on");const l=bt.dataset.katbtn==="GK"?"Großkaliber":"Kleinkaliber";bt.textContent=(bt.classList.contains("on")?"✓ ":"")+l;mannschaftOptionen()}));
   on("fProg","change",e=>{const v=e.target.value;$("#freiBox").style.display=v==="frei"||v==="spass"?"":"none";
     $("#fSpassBox").hidden=v!=="spass";
-    $("#freiTitel").textContent=v==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)";spassVorschau()});
+    $("#freiTitel").textContent=v==="spass"?"Serien (Spaß-Programm)":"Serien (freies Programm)";spassVorschau();mannschaftOptionen()});
   for(const id of ["fSpassPlus","fSpassMinus"])on(id,"input",e=>{e.target.setCustomValidity("");spassVorschau()});
   on("fAbbr","click",()=>{UI.bewerbId=null;render()});
   on("fDel","click",()=>{const n=Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id);
@@ -5736,12 +6158,17 @@ function bindForm(b){
       serien=Array.from({length:n},(_,i)=>({label:lb+" "+(i+1),...definition}));
     }
     else serien=PROGRAMME[prog].serien;
-    const kaliber=[...document.querySelectorAll(".katbtn.on")].map(x=>x.dataset.katbtn);
+    const kaliber=gewaehlteKaliber();
     const o={...(b?S.bewerbe[b.id]:{id:uid(),teilnehmer:[],erstellt:new Date().toISOString(),ausschreibungText:ausschreibung||null}),name,programm:prog,serien,
       kaliber,start,ende:schluss,jahr:"",status:$("#fStatus").value,zehntel:fixiert?!!aktuell.zehntel:false,
       modus:"best",maxAntritte:MAX_ANTRITTE*kaliber.length,
       kategorie:b?.kategorie||"",team:b?.team||"",beschreibung:b?.beschreibung||"",waffg:b?b.waffg:false,
       interFallback:b?b.interFallback:false,s4:b?b.s4:false,minHinweis:b?b.minHinweis:false};
+    if(ffwgkMannschaftMoeglich(o)||Object.hasOwn(o,"ffwgkMannschaftswertung")){
+      o.ffwgkMannschaftswertung=ffwgkMannschaftMoeglich(o)&&!!$("#fFfwgkTeams").checked;
+      o.ffwgkOrganisation=$("#fFfwgkOrganisation").value==="landesverband"?"landesverband":"verein";
+      o.ffwgkWertungsrahmen=$("#fFfwgkRahmen").value==="meisterschaft"?"meisterschaft":"cup";
+    }
     const ergebnisFunktionen={...aktuell?.ergebnisFunktionen};
     for(const {feld,id} of BEWERBSFUNKTIONEN){
       o[feld]=($("#"+id)?.value||"").trim();
@@ -5759,7 +6186,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v170";
+const APP_VERSION="team-v173";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

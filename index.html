@@ -49,6 +49,23 @@ main{max-width:1150px;margin:0 auto;padding:16px}
 .regelwerk-karte p{margin:3px 0 0}
 .regelwerk-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--acc);border-radius:8px;color:var(--ink);text-decoration:none}
 .regelwerk-link:hover{background:var(--accsoft)}
+.regelwerk-dialog{width:min(980px,calc(100% - 24px));height:calc(100% - 24px);max-width:none;max-height:none;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink)}
+.regelwerk-dialog[open]{display:flex;flex-direction:column;gap:8px}
+.regelwerk-dialog::backdrop{background:rgba(0,0,0,.52)}
+.regelwerk-dialog h2{flex:1;margin:0}
+.regelwerk-dialog .regelwerk-link{margin-inline-end:auto}
+.regelwerk-dialog input[type=search]{width:100%;font-size:16px}
+.regelwerk-dialog p[role=status]{margin:4px 0 0}
+.regelwerk-treffer{max-height:23vh;overflow:auto;list-style:none;padding:0;margin:0}
+.regelwerk-treffer button{display:block;width:100%;min-height:44px;padding:6px 8px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:0;border-bottom:1px solid var(--line);cursor:pointer}
+.regelwerk-treffer button:hover,.regelwerk-treffer button:focus-visible{background:var(--accsoft)}
+.regelwerk-seitenwahl{justify-content:center}
+.regelwerk-seitenwahl button{min-width:44px;min-height:38px}
+.regelwerk-seite{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);background:var(--bg)}
+.regelwerk-seite p{margin:12px}
+.regelwerk-seitenbild{position:relative}
+.regelwerk-seite canvas{display:block;width:100%;height:auto;margin:auto;background:#fff}
+.regelwerk-markierung{position:absolute;inset-inline:0;height:2.75%;min-height:10px;border-inline-start:4px solid #d7910e;background:rgba(252,199,62,.25);pointer-events:none}
 h2{font-size:20px;margin:0 0 10px} h3{font-size:16px;margin:16px 0 8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .row>*{flex:1 1 160px}
@@ -125,9 +142,11 @@ details.standmehr>summary::-webkit-details-marker{display:none}
 .sonder-status{display:block;color:var(--warn);white-space:nowrap;margin-top:3px}
 .sonder-dialog .row{gap:8px 10px;margin-top:8px}
 .sonder-dialog [hidden]{display:none}
-.sonder-dialog .chips{margin:8px 0}
-.sonder-dialog .chip .sonder-regel{display:block;font-size:12px;font-weight:400;line-height:1.2}
-.sonder-dialog select + .sonder-regel:not([hidden]){display:block;margin-top:3px}
+.sonder-dialog .chips{margin:8px 0;align-items:flex-start}
+.sonder-dialog .sonder-wertungsart:not([hidden]){display:flex;flex-direction:column;text-align:center}
+.sonder-dialog .sonder-regel{font-size:12px}
+.sonder-dialog .sonder-regel a{display:inline-flex;align-items:center;min-height:24px;color:inherit;text-underline-offset:2px}
+.sonder-dialog select + .sonder-regel:not([hidden]){display:block}
 .sonder-dialog details{margin-top:10px}
 .sonder-dialog li{margin-top:5px;overflow-wrap:anywhere}
 @media(pointer:coarse){.dgtab button.sonder-knopf{min-height:44px}}
@@ -556,11 +575,12 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
   .zahlhinweis .b span,.zahlhinweis .b::before{display:none}
   .zahlhinweis .b::after{content:"";position:absolute;right:4px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
 }
-.ueberblick-kennzahlen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.ueberblick-kennzahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.zahl-kennzahlen{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ueberblick-kennzahlen .card{margin:0;padding:10px 12px}
 .ueberblick-kennzahlen dt{font-size:14px}
 .ueberblick-kennzahlen dd{margin:0;color:var(--acc);font-size:clamp(22px,3.8vw,28px);line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums}
-@media (max-width:600px){.ueberblick-kennzahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ueberblick-kennzahlen .card{padding:8px 10px}.ueberblick-kennzahlen .card:last-child{grid-column:1/-1}}
+@media (max-width:600px){.ueberblick-kennzahlen{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ueberblick-kennzahlen .card{padding:8px 10px}.zahl-kennzahlen .card:last-child{grid-column:1/-1}}
  .sync-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
  .sync-value{white-space:pre-wrap;overflow-wrap:anywhere;max-height:12em;overflow:auto;background:var(--bg);padding:8px;border-radius:6px;margin:4px 0 10px}
   .team-login-hinweis{width:calc(100% - 32px);max-width:1118px;margin:12px auto 0}
@@ -590,7 +610,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v146"></script>
+<script src="ksv-sync.js?v=team-v154"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1604,19 +1624,29 @@ const SONDERARTEN={
   stoerung:"Störung",reshoot:"RE-SHOOT",verhalten:"Verhalten Schütze",mehr:"Mehrschüsse",kreuz:"Kreuzschüsse",spaet:"Spätschuss",
   abzug:"Ringabzug",korrektur:"Trefferkorrektur",dq:"Disqualifikation"
 };
+const SONDERREGELN={mehr:"8.1.4",kreuz:"8.1.5",spaet:"8.1.8",korrektur:"8.1",dq:"11.3 (Beispiel)"};
 const VERHALTEN_MASSNAHMEN=[
   {text:"Verwarnung"}, {text:"5 Ringe Abzug",abzug:5}, {text:"Disqualifikation",dq:true}
 ];
+const VERHALTEN_ALLGEMEIN=new Map([
+  ["verwarnung",VERHALTEN_MASSNAHMEN[0]], ["disqualifikation",VERHALTEN_MASSNAHMEN[2]]
+]);
 const RESHOOT_REGELN={
-  "Ausfall der Standeinrichtung":"7.4.8 a)",
-  "Fehler des Range Officers":"7.4.8 b)",
-  "Bewerbsunterbrechung":"7.4.8 c) · 7.3.11"
+  "Ausfall der Standeinrichtung":["7.4.8 a)"],
+  "Fehler des Range Officers":["7.4.8 b)"],
+  "Bewerbsunterbrechung":["7.4.8 c)","7.3.11"]
 };
 const RESHOOT_GRUENDE=Object.keys(RESHOOT_REGELN);
+function protokollEintragMoeglich(b,r,i){
+  return !!(b.serien?.[i]&&r.sid&&S.schuetzen[r.sid]);
+}
 function sonderwertungMoeglich(b,r,i){
-  return ["3030voll","3030halb","2020"].includes(b.programm)&&Number(b.serien?.[i]?.schuss)===5&&
-    Number(b.serien[i].maxRing??10)===10&&
-    r.kal==="GK"&&!!(r.sid&&S.schuetzen[r.sid]);
+  return protokollEintragMoeglich(b,r,i)&&["3030voll","3030halb","2020"].includes(b.programm)&&
+    Number(b.serien[i].schuss)===5&&Number(b.serien[i].maxRing??10)===10&&r.kal==="GK";
+}
+function wertungseintragAnwendbar(b,r,i,e){
+  const allgemein=e.art==="verhalten"&&(!e.verstoss||VERHALTEN_ALLGEMEIN.has(e.verstoss));
+  return allgemein?protokollEintragMoeglich(b,r,i):sonderwertungMoeglich(b,r,i);
 }
 function sonderKoepfe(r,verhalten=false){
   const protokoll=Object.values(r.wertungsprotokoll||{}).filter(e=>(e.art==="verhalten")===verhalten);
@@ -1661,7 +1691,7 @@ function verhaltensVorstufen(b,r,stufe,quelle){
   return {verwarnung:ringabzug?warnungZuAbzug(ringabzug):bevorzugteVerwarnung,ringabzug};
 }
 function sonderwertungSichtbar(b,r,i){
-  return sonderwertungMoeglich(b,r,i)||[sonderKoepfe(r),sonderKoepfe(r,true)]
+  return protokollEintragMoeglich(b,r,i)||[sonderKoepfe(r),sonderKoepfe(r,true)]
     .some(koepfe=>koepfe.get(i)?.some(e=>e.status!=="zurueckgenommen"));
 }
 function stoerungsNummer(b,r,serie,vorfaelle){
@@ -1674,12 +1704,18 @@ function stoerungsNummer(b,r,serie,vorfaelle){
     .sort((a,b)=>a.zeit.localeCompare(b.zeit)||a.id.localeCompare(b.id));
   return folge.findIndex(e=>e.id===vorfaelle.at(-1).id)+1;
 }
+function wertungsprotokolle(b){
+  return Object.values(S.ergebnisse).filter(r=>r.bewerbId===b.id&&r.wertungsprotokoll)
+    .map(r=>({r,historie:Object.entries(r.wertungsprotokoll).filter(([,eintrag])=>eintrag)}))
+    .filter(({historie})=>historie.length);
+}
 function sonderTreffer(text){
   const werte=text.trim().toUpperCase().split(/[\s,;+]+/).filter(Boolean);
   return werte.length<=20&&werte.every(x=>/^(?:[0-9]|10|X|F)$/.test(x))?werte:null;
 }
 function sonderVorschlag(e,nr){
-  if(e.art==="verhalten")return e.grund?.trim()?VERHALTEN_MASSNAHMEN[Number(e.verstoss)-1]||null:null;
+  if(e.art==="verhalten")return e.grund?.trim()
+    ?VERHALTEN_ALLGEMEIN.get(e.verstoss)||VERHALTEN_MASSNAHMEN[Number(e.verstoss)-1]||null:null;
   const punkte=t=>schussPunktwert(t.toLowerCase(),10),nachTreffer=(a,b)=>punkte(a)-punkte(b)||(a==="X")-(b==="X");
   const auffuellen=(t,n)=>[...t,...Array(Math.max(0,n-t.length)).fill("F")];
   const A=sonderTreffer(e.treffer||""),N=sonderTreffer(e.nachserie||"");
@@ -1766,7 +1802,7 @@ function wertungsErgebnis(b,r){
     const vorstufen=e.verwarnung||e.ringabzug?verhaltensVorstufen(b,r,Number(e.verstoss),e):{};
     const vorstufeFehlt=e.verwarnung&&!gleicherNachweis(e.verwarnung,vorstufen.verwarnung)||
       e.ringabzug&&!gleicherNachweis(e.ringabzug,vorstufen.ringabzug);
-    if(koepfe.length>1||!sonderwertungMoeglich(b,r,i)||e.sid!==r.sid||e.status!=="bestaetigt"||!massnahme||vorstufeFehlt){
+    if(koepfe.length>1||!wertungseintragAnwendbar(b,r,i,e)||e.sid!==r.sid||e.status!=="bestaetigt"||!massnahme||vorstufeFehlt){
       verhalten[i]={text:vorstufeFehlt?"Vorherige Maßnahme prüfen":"Verhaltensentscheidung offen",offen:true};
       continue;
     }
@@ -2277,17 +2313,20 @@ function vAntritte(b,zahlungen=zahlungsDaten(b)){
   const list=antrittListe(b,true),antritte=list.filter(r=>!r.antrittStatus).length;
   const meldungen=(b.teilnehmer||[]).filter(t=>S.schuetzen[t.sid]);
   const gemeldet=new Set(meldungen.map(t=>t.sid)).size;
+  const stoerungen=wertungsprotokolle(b).reduce((summe,{historie})=>summe+historie.length,0);
   const kennzahlen=`<dl class="ueberblick-kennzahlen">
   <div class="card"><dt>Teilnehmer</dt><dd>${gemeldet}</dd></div>
   <div class="card"><dt>Antritte Gesamt</dt><dd>${antritte}</dd></div>
+  <div class="card"><dt>Störungen</dt><dd>${stoerungen}</dd></div>
   <div class="card"><dt>Einnahmen Gesamt</dt><dd>${zahlEuro(zahlungen.eingenommenCent)}</dd>${zahlungen.startgeld===null?'<dd><button type="button" class="b g sm" data-tab="einstellungen">Startgeld festlegen</button></dd>':""}</div></dl>`;
-  const exportButton=list.length
-    ?`<div class="right" style="margin:0 0 14px"><button class="b" id="xlsxAntritte">${ICO.tabelle}Excel Export</button></div>`
-    :"";
+  const exportButtons=`<div class="right" style="margin:0 0 14px">
+    <button class="b g" type="button" id="pdfStoerungen">${ICO.dokument}Störungen Export</button>
+    ${list.length?`<button class="b" type="button" id="xlsxAntritte">${ICO.tabelle}Excel Export</button>`:""}
+  </div>`;
   const details=list.length
     ?`<div class="card">${tblAntritte(b,list,true)}</div>`
     :`<div class="card info">Noch keine Durchgänge.</div>`;
-  return kennzahlen+exportButton+details;
+  return kennzahlen+exportButtons+details;
 }
 function excelDurchgaenge(b){
   const ser=b.serien||[],dgs=durchgaenge(b).reverse();
@@ -2917,14 +2956,27 @@ function vBewerbForm(b){
   <div class="right">${n?`<button class="b g" id="fAbbr">Abbrechen</button>`:`<button class="b d" id="fDel">Bewerb löschen</button>`}<button class="b" id="fSave">${n?"Bewerb anlegen":"Speichern"}</button></div></div>`;
 }
 
+const REGELWERKE={
+  ffwgk:{name:"FFWGK",titel:"Regeln für den Bewerb Sportliche Großkaliber-Pistole",
+    fassung:"15. Änderung gültig ab 01. Jänner 2025",datei:"FFWGK/FFWGK.pdf"},
+  oscho:{name:"ÖSCHO",titel:"Österreichische Schießordnung",
+    fassung:"1. Ausgabe 15. Revision gültig ab 01. September 2025",datei:"OSCHO/OSCHO.pdf"}
+};
+// Seiten und Abstände vom oberen Rand in PDF-Punkten für die hinterlegte FFWGK-Ausgabe.
+const FFWGK_REGELZIELE={
+  "7.3.11":[10,102],"7.4":[10,177],"7.4.3–7.4.6":[10,278],"7.4.6":[10,392],
+  "7.4.8":[10,468],"7.4.8 a)":[10,494],"7.4.8 b)":[10,506],"7.4.8 c)":[10,531],
+  "8.1":[11,76],"8.1.4":[11,291],"8.1.5":[11,304],"8.1.8":[11,506],
+  "11.3 (Beispiel)":[13,240],"11.4.3":[13,519]
+};
+function ffwgkVerweis(regel,text=`FFWGK ${regel}`){
+  const [seite]=FFWGK_REGELZIELE[regel];
+  return `<a href="${REGELWERKE.ffwgk.datei}#page=${seite}" target="_blank" rel="noopener" data-regelabschnitt="${esc(regel)}" aria-label="FFWGK ${esc(regel)} im Regelwerk öffnen">${esc(text)}</a>`;
+}
 function vRegelwerke(){
-  const regelwerke=[
-    {name:"FFWGK",titel:"Regeln für den Bewerb Sportliche Großkaliber-Pistole",datei:"FFWGK/FFWGK.pdf"},
-    {name:"ÖSCHO",titel:"Österreichische Schießordnung",datei:"OSCHO/OSCHO.pdf"}
-  ];
-  return `<h2>Regelwerke</h2>${regelwerke.map(({name,titel,datei})=>`<article class="card regelwerk-karte">
-    <div><h3>${name}</h3><p class="muted">${titel}</p></div>
-    <a class="regelwerk-link" href="${datei}" target="_blank" rel="noopener" aria-label="${name} als PDF öffnen (neuer Tab)">${ICO.dokument}PDF öffnen</a>
+  return `<h2>Regelwerke</h2>${Object.entries(REGELWERKE).map(([id,{name,titel,fassung,datei}])=>`<article class="card regelwerk-karte">
+    <div><h3>${name}</h3><p class="muted">${titel}</p><p class="small muted">${fassung}</p></div>
+    <a class="regelwerk-link" data-regelwerk="${id}" href="${datei}" target="_blank" rel="noopener" aria-label="${name} als PDF öffnen">${ICO.dokument}PDF öffnen</a>
   </article>`).join("")}`;
 }
 
@@ -3393,15 +3445,18 @@ function sonderDialog(b,r,i,original){
   const gruppen=[sonderKoepfe(r).get(i)||[],sonderKoepfe(r,true).get(i)||[]];
   const offen=koepfe=>koepfe.some(e=>e.status!=="zurueckgenommen");
   const einzel=koepfe=>koepfe.length===1&&offen(koepfe)?koepfe[0]:null;
-  const passt=koepfe=>sonderwertungMoeglich(b,r,i)&&koepfe.every(e=>e.sid===r.sid||e.status==="zurueckgenommen");
-  const bestehtVerhalten=!offen(gruppen[0])&&offen(gruppen[1]);
+  const ffwgk=sonderwertungMoeglich(b,r,i),technischeEintraege=ffwgk||offen(gruppen[0]);
+  const ffwgkMassnahmen=ffwgk||gruppen[1].some(e=>VERHALTEN_MASSNAHMEN[Number(e.verstoss)-1]);
+  const allgemeineMassnahmen=!ffwgk||gruppen[1].some(e=>VERHALTEN_ALLGEMEIN.has(e.verstoss));
+  const bestehtVerhalten=!technischeEintraege||(!offen(gruppen[0])&&offen(gruppen[1]));
   let koepfe=gruppen[Number(bestehtVerhalten)];
   const historie=Object.values(r.wertungsprotokoll||{}).filter(e=>e.serie===i).sort((a,b)=>b.zeit.localeCompare(a.zeit));
   const aktuell=einzel(koepfe),entwuerfe=new Map();
   const sonderarten=Object.entries(SONDERARTEN).slice(3).filter(([art])=>art!=="abzug");
-  const sonderregeln={mehr:"8.1.4",kreuz:"8.1.5",spaet:"8.1.8",korrektur:"8.1",dq:"11.3 (Beispiel)"};
   const neuerVorfall={id:uid(),zeit:new Date().toISOString()};
   let quelle=aktuell,art=quelle?.art||(bestehtVerhalten?"verhalten":"stoerung"),weiterer=false;
+  const anwendbar=(bewerb,ergebnis,e)=>wertungseintragAnwendbar(bewerb,ergebnis,i,e)&&
+    (!VERHALTEN_ALLGEMEIN.has(e.verstoss)||!sonderwertungMoeglich(bewerb,ergebnis,i)||VERHALTEN_ALLGEMEIN.has(quelle?.verstoss));
   const feld=(id,label,typ="text",attribute="")=>`<label for="${id}">${label}</label><input id="${id}" type="${typ}" ${attribute}>`;
   const statusText=e=>e.status==="zurueckgenommen"?"Zurückgenommen":e.status==="offen"?"Wertung offen":
     e.art==="verhalten"?e.wertung?.text||"":e.wertung?.dq?"Disqualifiziert":`${num(e.wertung?.wert)} Ringe`;
@@ -3413,12 +3468,16 @@ function sonderDialog(b,r,i,original){
     <div id="swQuelleBox" class="notice" hidden>Zwei Geräte haben dieselbe Serie bearbeitet. Wähle die Fassung, die du prüfen und bestätigen möchtest.
       <label for="swQuelle">Fassung</label><select id="swQuelle"></select></div>
     <div class="chips" role="group" aria-label="Art der Wertung">
-      <button class="chip" type="button" data-swart="stoerung">Störung<small class="sonder-regel">FFWGK 7.4</small></button>
-      <button class="chip" type="button" data-swart="verhalten">Verhalten Schütze<small class="sonder-regel" id="swVerhaltensregel">FFWGK 11.4.3</small></button>
-      <button class="chip" type="button" data-swart="reshoot">RE-SHOOT<small class="sonder-regel">FFWGK 7.4.8</small></button>
-      <button class="chip" type="button" data-swart="sonder">Sonderwertung</button>
+      <div class="sonder-wertungsart"${technischeEintraege?"":" hidden"}><button class="chip" type="button" data-swart="stoerung">Störung</button><small class="sonder-regel">${ffwgkVerweis("7.4")}</small></div>
+      <div class="sonder-wertungsart"><button class="chip" type="button" data-swart="verhalten">Verhalten Schütze</button><small class="sonder-regel" id="swVerhaltensregel"${ffwgkMassnahmen?"":" hidden"}>${ffwgkVerweis("11.4.3")}</small></div>
+      <div class="sonder-wertungsart"${technischeEintraege?"":" hidden"}><button class="chip" type="button" data-swart="reshoot">RE-SHOOT</button><small class="sonder-regel">${ffwgkVerweis("7.4.8")}</small></div>
+      <button class="chip" type="button" data-swart="sonder"${technischeEintraege?"":" hidden"}>Sonderwertung</button>
     </div>
-    <div id="swVerhaltenBox" hidden><label for="swVerstoss">Maßnahme laut Range Officer</label><select id="swVerstoss" aria-describedby="swVerhaltensregel"><option value="">Bitte wählen</option>${VERHALTEN_MASSNAHMEN.map(({text},index)=>`<option value="${index+1}">${index+1}. Verstoß · ${text}</option>`).join("")}</select></div>
+    <div id="swVerhaltenBox" hidden><label for="swVerstoss">Maßnahme laut Range Officer</label><select id="swVerstoss"${ffwgkMassnahmen?' aria-describedby="swVerhaltensregel"':""}>
+      <option value="">Bitte wählen</option>
+      ${ffwgkMassnahmen?VERHALTEN_MASSNAHMEN.map(({text},index)=>`<option value="${index+1}">${index+1}. Verstoß · ${text}</option>`).join(""):""}
+      ${allgemeineMassnahmen?[...VERHALTEN_ALLGEMEIN].map(([wert,{text}])=>`<option value="${wert}">${text}</option>`).join(""):""}
+    </select></div>
     <div id="swVorstufeFehlt" class="notice" role="status" hidden></div>
     <div id="swSonderartBox" hidden><label for="swSonderart">Sonderwertung</label><select id="swSonderart" aria-describedby="swSonderregel">${sonderarten.map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><small class="small muted sonder-regel" id="swSonderregel"></small></div>
     <div id="swZaehlerBox" class="flex"><span class="pill w" id="swZaehler"></span><small class="small muted" id="swStoerregel"></small><button type="button" class="b g sm" id="swWeitere" hidden>Weitere Störung derselben Serie</button></div>
@@ -3439,6 +3498,13 @@ function sonderDialog(b,r,i,original){
       <button type="button" class="b g" id="swOffen">Als offen vormerken</button><button type="button" class="b" id="swBestaetigen">Wertung bestätigen</button></div></div>`,()=>{
     const el=id=>document.getElementById(id);
     const sichtbar=(id,ja)=>{el(id).hidden=!ja};
+    const regelnAnzeigen=(id,regeln)=>{
+      const hinweis=el(id),auswahl=regeln.join("|");
+      if(hinweis.dataset.regeln===auswahl)return;
+      hinweis.dataset.regeln=auswahl;
+      hinweis.innerHTML=regeln.map((regel,i)=>ffwgkVerweis(regel,i?regel:undefined)).join(" · ");
+      hinweis.hidden=!regeln.length;
+    };
     const daten=()=>{
       const verhalten=art==="verhalten";
       const vorfaelle=art==="stoerung"?[...(quelle?.art==="stoerung"?quelle.vorfaelle||[]:[])]:[];
@@ -3454,13 +3520,14 @@ function sonderDialog(b,r,i,original){
     const aktualisieren=()=>{
       const e=daten(),stoerung=art==="stoerung",reshoot=art==="reshoot",verhalten=art==="verhalten",dq=art==="dq",altAbzug=art==="abzug";
       const nr=stoerungsNummer(b,r,i,e.vorfaelle),wertung=sonderVorschlag(e,nr);
-      const passend=passt(koepfe);
+      const passend=anwendbar(b,r,e)&&koepfe.every(k=>k.sid===r.sid||k.status==="zurueckgenommen");
       const stufe=verhalten?Number(e.verstoss):0;
       const vorstufen=verhaltensVorstufen(b,r,stufe,quelle);
       const verwarnungFehlt=stufe>=2&&!vorstufen.verwarnung,ringabzugFehlt=stufe===3&&!vorstufen.ringabzug;
       const vorstufeFehlt=verwarnungFehlt||ringabzugFehlt;
       sichtbar("swUnpassend",!passend);sichtbar("swQuelleBox",koepfe.length>1);
       sichtbar("swSonderartBox",!stoerung&&!reshoot&&!verhalten&&!altAbzug);sichtbar("swVerhaltenBox",verhalten);
+      sichtbar("swVerhaltensregel",ffwgkMassnahmen&&!VERHALTEN_ALLGEMEIN.has(e.verstoss));
       sichtbar("swVorstufeFehlt",vorstufeFehlt);
       el("swVorstufeFehlt").textContent=verwarnungFehlt
         ?(stufe===3?"Für diese Disqualifikation müssen im selben Bewerb eine Verwarnung und ein 5-Ringe-Abzug für diesen Schützen bestätigt sein.":"Erfasse zuerst eine bestätigte Verwarnung für diesen Schützen im selben Bewerb.")
@@ -3472,11 +3539,9 @@ function sonderDialog(b,r,i,original){
       sichtbar("swGrundBox",!altAbzug);sichtbar("swAlterAbzug",altAbzug||e.abzug>0);
       el("swAlterAbzug").textContent=e.abzug>0?`Bisher erfasster Ringabzug · ${num(e.abzug)} Ringe`:"Früher erfasster manueller Ringabzug";
       el("swZaehler").textContent=nr>=3?`${nr}. Störung · Treffer der betroffenen Serie`:`${nr}. Störung im Wettbewerb`;
-      el("swStoerregel").textContent=nr>=3?"FFWGK 7.4.6":"FFWGK 7.4.3–7.4.6";
-      el("swSonderregel").textContent=sonderregeln[art]?`FFWGK ${sonderregeln[art]}`:"";
-      const reshootregel=reshoot?RESHOOT_REGELN[e.grund]:"";
-      el("swReshootregel").textContent=reshootregel?`FFWGK ${reshootregel}`:"";
-      sichtbar("swReshootregel",!!reshootregel);
+      regelnAnzeigen("swStoerregel",stoerung?[nr>=3?"7.4.6":"7.4.3–7.4.6"]:[]);
+      regelnAnzeigen("swSonderregel",SONDERREGELN[art]?[SONDERREGELN[art]]:[]);
+      regelnAnzeigen("swReshootregel",(reshoot&&RESHOOT_REGELN[e.grund])||[]);
       el("swNachserieTitel").textContent=reshoot?"Treffer der Ersatzserie":"Treffer der nachgeschossenen Serie";
       el("swTrefferTitel").textContent=stoerung?(nr>=3?"Treffer auf der Scheibe":e.erfassung==="gemeinsam"?"Treffer beider Serien zusammen":"Treffer vor der Störung"):"Trefferwerte";
       document.querySelectorAll("[data-swart]").forEach(button=>{
@@ -3518,7 +3583,7 @@ function sonderDialog(b,r,i,original){
     };
     const speichern=(status,ruecknahmegrund)=>{
       const {e,nr,wertung,passend,vorstufen,vorstufeFehlt}=aktualisieren(),neu=S.ergebnisse[r.id];
-      if(!neu||neu.sid!==r.sid||status!=="zurueckgenommen"&&(!passend||!sonderwertungMoeglich(S.bewerbe[b.id]||b,neu,i))){
+      if(!neu||neu.sid!==r.sid||status!=="zurueckgenommen"&&(!passend||!anwendbar(S.bewerbe[b.id]||b,neu,e))){
         closeModal();toast("Die Standzuordnung hat sich geändert. Bitte öffne die Wertung erneut.");return;
       }
       const ersetzt=koepfe.map(k=>k.id).sort();
@@ -3543,6 +3608,7 @@ function sonderDialog(b,r,i,original){
     on("swQuelle","change",e=>laden(koepfe.find(k=>k.id===e.target.value)||null));
     onAll("[data-swart]","click",button=>{
       const ziel=button.dataset.swart==="sonder"?el("swSonderart").value:button.dataset.swart;
+      if(ziel!=="verhalten"&&!technischeEintraege)return;
       const istVerhalten=art==="verhalten",wirdVerhalten=ziel==="verhalten";
       if(istVerhalten!==wirdVerhalten){
         entwuerfe.set(istVerhalten,{daten:daten(),quelle,weiterer});
@@ -3557,6 +3623,10 @@ function sonderDialog(b,r,i,original){
       art=ziel;aktualisieren();
     });
     const dialog=el("swTitel").closest(".sonder-dialog");
+    dialog.addEventListener("click",event=>{
+      const link=event.target.closest("[data-regelabschnitt]");
+      if(link&&regelwerkInApp(event))regelwerkOeffnen(REGELWERKE.ffwgk,...FFWGK_REGELZIELE[link.dataset.regelabschnitt]);
+    });
     dialog.addEventListener("input",aktualisieren);
     dialog.addEventListener("change",aktualisieren);
     on("swBestaetigen","click",()=>speichern("bestaetigt"));
@@ -3770,6 +3840,151 @@ async function ladePdfjs(){
   if(!globalThis.pdfjsWorker)globalThis.pdfjsWorker=await importPdfPaket(await pdfPaketText("pdfjsW"));
   const lib=await importPdfPaket(await pdfPaketText("pdfjsL"));
   PDFJS=lib;return lib;
+}
+function regelwerkInApp(event){
+  if(location.protocol==="file:"||!window.HTMLDialogElement?.prototype.showModal||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return false;
+  event.preventDefault();
+  return true;
+}
+async function regelwerkIndexseite(pdf,nummer){
+  const seite=await pdf.getPage(nummer),ansicht=seite.getViewport({scale:1});
+  const {items}=await seite.getTextContent(),positionen=[];
+  let text="";
+  for(const item of items){
+    if(typeof item.str!=="string")continue;
+    let teil=item.str.normalize("NFKC").replace(/\u00ad/g,"").replace(/\s+/g," ");
+    if(text.endsWith(" "))teil=teil.trimStart();
+    if(teil.trim()){
+      const [,y]=ansicht.convertToViewportPoint(item.transform[4],item.transform[5]);
+      positionen.push({index:text.length,oben:Math.max(0,y-item.height-8)});
+    }
+    text+=teil;
+    if(item.hasEOL&&!text.endsWith(" "))text+=" ";
+  }
+  return {text,positionen};
+}
+async function regelwerkOeffnen(regelwerk,startseite=1,startposition=null){
+  const dialog=document.createElement("dialog");
+  dialog.className="regelwerk-dialog";
+  dialog.setAttribute("aria-labelledby","regelwerkTitel");
+  dialog.innerHTML=`<div class="flex">
+    <h2 id="regelwerkTitel">${esc(regelwerk.name)}</h2>
+    <a class="regelwerk-link" href="${esc(regelwerk.datei)}#page=${startseite}" target="_blank" rel="noopener">${ICO.dokument}PDF separat öffnen</a>
+    <button class="b g" type="button" data-pdf-schliessen autofocus>Schließen</button>
+  </div>
+  <div><label for="regelwerkSuche">Im Regelwerk suchen</label>
+    <input id="regelwerkSuche" type="search" maxlength="120" placeholder="Suchbegriff oder Regelnummer" autocomplete="off" enterkeyhint="search" disabled>
+    <p class="small muted" role="status">Suche wird vorbereitet …</p>
+  </div>
+  <ul class="regelwerk-treffer" aria-label="Seiten mit Treffern" hidden></ul>
+  <div class="flex regelwerk-seitenwahl" aria-label="Seitennavigation">
+    <button class="b g sm" type="button" data-pdf-zurueck aria-label="Vorherige Seite" disabled>‹</button>
+    <span class="small" data-pdf-nummer></span>
+    <button class="b g sm" type="button" data-pdf-weiter aria-label="Nächste Seite" disabled>›</button>
+  </div>
+  <div class="regelwerk-seite" tabindex="0" aria-label="PDF-Seitenansicht"><p>PDF wird geladen …</p></div>`;
+  document.body.append(dialog);
+  const suchfeld=dialog.querySelector("#regelwerkSuche"),status=dialog.querySelector("[role=status]");
+  const trefferliste=dialog.querySelector(".regelwerk-treffer"),seitenansicht=dialog.querySelector(".regelwerk-seite");
+  const seitenstand=dialog.querySelector("[data-pdf-nummer]"),zurueck=dialog.querySelector("[data-pdf-zurueck]"),weiter=dialog.querySelector("[data-pdf-weiter]");
+  const abbruch=new AbortController(),suchindex=[];
+  let pdf,loadingTask,renderTask,seite=startseite,anzeige=0;
+  dialog.addEventListener("close",()=>{
+    abbruch.abort();
+    renderTask?.cancel();
+    loadingTask?.destroy().catch(()=>{});
+    dialog.remove();
+  },{once:true});
+  dialog.querySelector("[data-pdf-schliessen]").onclick=()=>dialog.close();
+  dialog.showModal();
+
+  async function seiteAnzeigen(nummer,oben=null){
+    if(!pdf||nummer<1||nummer>pdf.numPages)return;
+    seite=nummer;
+    seitenstand.textContent=`Seite ${nummer} von ${pdf.numPages}`;
+    zurueck.disabled=nummer===1;
+    weiter.disabled=nummer===pdf.numPages;
+    const aufruf=++anzeige;
+    renderTask?.cancel();
+    try{
+      const original=await pdf.getPage(nummer);
+      if(!dialog.open||aufruf!==anzeige)return;
+      const viewport=original.getViewport({scale:2});
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.ceil(viewport.width);
+      canvas.height=Math.ceil(viewport.height);
+      canvas.setAttribute("role","img");
+      canvas.setAttribute("aria-label",`${regelwerk.name}, Seite ${nummer}`);
+      renderTask=original.render({canvas,canvasContext:canvas.getContext("2d"),viewport});
+      await renderTask.promise;
+      if(!dialog.open||aufruf!==anzeige)return;
+      const seitenbild=document.createElement("div");
+      seitenbild.className="regelwerk-seitenbild";
+      seitenbild.append(canvas);
+      const position=(oben??0)*viewport.scale/viewport.height;
+      if(oben!==null){
+        const markierung=document.createElement("span");
+        markierung.className="regelwerk-markierung";
+        markierung.style.top=`${position*100}%`;
+        markierung.setAttribute("aria-hidden","true");
+        seitenbild.append(markierung);
+      }
+      seitenansicht.replaceChildren(seitenbild);
+      seitenansicht.scrollTop=position*canvas.clientHeight;
+    }catch(error){
+      if(!dialog.open||aufruf!==anzeige||error.name==="RenderingCancelledException")return;
+      seitenansicht.textContent="Diese Seite konnte nicht angezeigt werden. Du kannst das PDF separat öffnen.";
+    }
+  }
+  zurueck.onclick=()=>seiteAnzeigen(seite-1);
+  weiter.onclick=()=>seiteAnzeigen(seite+1);
+  suchfeld.oninput=()=>{
+    const begriff=suchfeld.value.normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+    const treffer=[];
+    if(begriff)suchindex.forEach(({text,positionen},i)=>{
+      const index=text.toLowerCase().indexOf(begriff);
+      if(index<0)return;
+      let oben=0;
+      for(const position of positionen){
+        if(position.index>index)break;
+        oben=position.oben;
+      }
+      const start=Math.max(0,index-35),ende=Math.min(text.length,index+begriff.length+65);
+      const davor=(start?"… ":"")+text.slice(start,index),danach=text.slice(index+begriff.length,ende)+(ende<text.length?" …":"");
+      treffer.push(`<li><button type="button" data-pdf-seite="${i+1}" data-pdf-position="${oben}"><b>Seite ${i+1}</b> · ${esc(davor)}<mark>${esc(text.slice(index,index+begriff.length))}</mark>${esc(danach)}</button></li>`);
+    });
+    trefferliste.innerHTML=treffer.join("");
+    trefferliste.hidden=!treffer.length;
+    status.textContent=!begriff?"":treffer.length===1?"1 Seite mit Treffern":treffer.length?`${treffer.length} Seiten mit Treffern`:"Keine Treffer";
+  };
+  trefferliste.onclick=event=>{
+    const treffer=event.target.closest("[data-pdf-seite]");
+    if(treffer)seiteAnzeigen(Number(treffer.dataset.pdfSeite),Number(treffer.dataset.pdfPosition));
+  };
+
+  try{
+    const [lib,antwort]=await Promise.all([ladePdfjs(),fetch(regelwerk.datei,{signal:abbruch.signal})]);
+    if(!antwort.ok)throw new Error("PDF fehlt");
+    const daten=await antwort.arrayBuffer();
+    if(!dialog.open)return;
+    loadingTask=lib.getDocument({data:new Uint8Array(daten),isEvalSupported:false});
+    pdf=await loadingTask.promise;
+    if(!dialog.open)return;
+    seiteAnzeigen(Math.min(startseite,pdf.numPages),startposition);
+  }catch(error){
+    if(!dialog.open)return;
+    status.textContent="";
+    seitenansicht.textContent="Das Regelwerk konnte nicht geladen werden. Öffne das PDF separat oder versuche es erneut.";
+    return;
+  }
+  try{
+    for(let nummer=1;dialog.open&&nummer<=pdf.numPages;nummer++)suchindex.push(await regelwerkIndexseite(pdf,nummer));
+    if(!dialog.open)return;
+    suchfeld.disabled=false;
+    status.textContent="";
+  }catch(error){
+    if(dialog.open)status.textContent="Die Suche ist für dieses PDF gerade nicht verfügbar.";
+  }
 }
 let pdfLibLaden;
 function ladePdfLib(){
@@ -4101,6 +4316,174 @@ async function pdfListe(b,unterschriften){
   return pdfDokument(b,[shA,sh1,sh3].filter(Boolean))
 }
 
+function stoerungsprotokollGruppen(b){
+  const durchgaengeNachId=new Map(durchgaenge(b).map(d=>[d.id,d.nr]));
+  const protokolle=wertungsprotokolle(b);
+  protokolle.sort(({r:a},{r:b})=>(durchgaengeNachId.get(a.dg)??Infinity)-(durchgaengeNachId.get(b.dg)??Infinity)||
+    (a.datum||"").localeCompare(b.datum||"")||Number(a.stand||0)-Number(b.stand||0)||(a.erstellt||"").localeCompare(b.erstellt||""));
+  const gruppen=[];
+  let nummer=0;
+  for(const {r,historie} of protokolle){
+    historie.sort(([,a],[,b])=>Number(a.serie??-1)-Number(b.serie??-1)||String(a.zeit||"").localeCompare(String(b.zeit||"")));
+    const ersetzte=new Set(historie.flatMap(([,e])=>e.ersetzt||[])),nachSerie=new Map();
+    for(const [id,e] of historie){
+      const sid=e.sid||r.sid,serie=e.serie;
+      const schluessel=JSON.stringify([sid,serie]);
+      if(!nachSerie.has(schluessel))nachSerie.set(schluessel,{r,sid,serie,durchgang:durchgaengeNachId.get(r.dg),eintraege:[]});
+      nachSerie.get(schluessel).eintraege.push({id:e.id||id,e,historisch:ersetzte.has(e.id||id)});
+    }
+    for(const gruppe of nachSerie.values()){
+      for(const eintrag of gruppe.eintraege)eintrag.nummer=++nummer;
+      gruppen.push(gruppe);
+    }
+  }
+  return gruppen;
+}
+
+async function pdfStoerungsprotokoll(b,unterschriften=new Map()){
+  const gruppen=stoerungsprotokollGruppen(b),erstelltAm=new Date();
+  const anzahl=gruppen.reduce((summe,{eintraege})=>summe+eintraege.length,0);
+  const nummern=new Map(gruppen.flatMap(({r,eintraege})=>eintraege.map(({id,nummer})=>[JSON.stringify([r.id,id]),nummer])));
+  const protokollDatum=new Intl.DateTimeFormat("de-AT",{dateStyle:"short",timeStyle:"medium",timeZone:"Europe/Vienna"});
+  const zeitText=wert=>{const datum=wert?new Date(wert):null;return datum&&Number.isFinite(datum.getTime())?protokollDatum.format(datum):"Keine Angabe"};
+  const wertText=wert=>{
+    if(!wert)return "";
+    if(wert.text||wert.dq)return wert.text||"Disqualifiziert";
+    return [wert.wert!=null?`${num(wert.wert)} Ringe`:"",wert.schuss,wert.xs?`${num(wert.xs)} X`:""].filter(Boolean).join(" · ");
+  };
+  const bezugText=bezug=>{
+    const nummer=nummern.get(JSON.stringify([bezug.ergebnisId,bezug.eintragId]));
+    return nummer?`Eintrag ${nummer}`:zeitText(bezug.zeit);
+  };
+  const entscheidungText={offen:"Offen vorgemerkt",bestaetigt:"Bestätigt",zurueckgenommen:"Zurückgenommen"};
+  const erfassungText={getrennt:"Getrennte Trefferwerte",gemeinsam:"Gemeinsame Trefferwerte",
+    klar:"Treffer eindeutig zugeordnet",unklar:"Treffer nicht eindeutig zuordenbar",verursacher:"Wertung für den Verursacher"};
+
+  const {PDFDocument,StandardFonts,rgb}=await ladePdfLib();
+  const pdf=await PDFDocument.create();
+  pdf.setTitle(`Störungsprotokoll – ${b.name}`);
+  pdf.setAuthor(VEREIN.name);
+  pdf.setCreationDate(erstelltAm);
+  const [normal,fett,logo]=await Promise.all([
+    pdf.embedFont(StandardFonts.Helvetica),pdf.embedFont(StandardFonts.HelveticaBold),pdf.embedJpg(logoBytes())
+  ]);
+  const zeichen=new Set(normal.getCharacterSet());
+  const pdfText=wert=>[...String(wert).normalize("NFC").replace(/\s+/g," ").trim()]
+    .map(ch=>zeichen.has(ch.codePointAt(0))?ch:String.fromCharCode(pdfCode(ch))).join("");
+  const farbe=hex=>rgb(...hex.match(/../g).map(teil=>parseInt(teil,16)/255));
+  const petrol=farbe("006A72"),tinte=farbe("1B2A30"),grau=farbe("51666A"),linie=farbe("CEE2E1"),band=farbe("E8F4F4"),flaeche=farbe("F5F8F9");
+  const breite=595.28,hoehe=841.89,rand=42,innen=breite-2*rand,oben=709,unten=58,zeilenhoehe=14;
+  let seite,y;
+  const umbruch=(wert,stark,groesse,platz)=>pdfUmbruch(pdfText(wert),stark,groesse,platz)
+    .flatMap(zeile=>pdfUmbruch(zeile,stark,groesse,platz));
+  const text=(wert,x,grund,groesse=10,schrift=normal,color=tinte)=>seite.drawText(wert,{x,y:grund,size:groesse,font:schrift,color});
+  const trennlinie=grund=>seite.drawLine({start:{x:rand,y:grund},end:{x:rand+innen,y:grund},thickness:.8,color:linie});
+  function neueSeite(){
+    seite=pdf.addPage([breite,hoehe]);
+    const bild=logo.scaleToFit(48,42);
+    seite.drawImage(logo,{x:rand,y:755+(42-bild.height)/2,...bild});
+    text("Störungsprotokoll",rand+60,785,22,fett,petrol);
+    const name=pdfText(b.name||"Bewerb");
+    text(name,rand+60,765,Math.min(14,(innen-60)/fett.widthOfTextAtSize(name,1)),fett);
+    text(`${anzahl} ${anzahl===1?"Protokolleintrag":"Protokolleinträge"}  ·  Erstellt am ${zeitText(erstelltAm)}`,rand,737,9,normal,grau);
+    trennlinie(725);
+    y=oben;
+  }
+  neueSeite();
+  if(!gruppen.length)text("Für diesen Bewerb sind keine Störungen oder Sonderwertungen erfasst.",rand,y);
+
+  for(const {r,sid,serie,durchgang,eintraege} of gruppen){
+    const label=b.serien?.[serie]?.label;
+    const serienText=Number.isInteger(serie)?`Serie ${serie+1}${label&&label!==`Serie ${serie+1}`?` (${label})`:""}`:"Serie ohne Angabe";
+    const identitaet=[pdfText(sName(S.schuetzen[sid])),r.stand?`Stand ${r.stand}`:"Stand ohne Angabe",KAL[r.kal]].filter(Boolean).join(" · ");
+    const einordnung=[durchgang?`Durchgang ${durchgang}`:"Einzelantritt",fmtD(r.datum),serienText].filter(Boolean).join(" · ");
+    const kopfzeilen=umbruch(identitaet,true,12,innen-22),unterzeilen=umbruch(einordnung,false,9,innen-22);
+    const kopfhoehe=18+14*kopfzeilen.length+12*unterzeilen.length;
+    let kopfNoetig=true;
+    function gruppenkopf(){
+      seite.drawRectangle({x:rand,y:y-kopfhoehe,width:innen,height:kopfhoehe,color:band});
+      seite.drawRectangle({x:rand,y:y-kopfhoehe,width:3,height:kopfhoehe,color:petrol});
+      kopfzeilen.forEach((zeile,i)=>text(zeile,rand+11,y-15-i*14,12,fett));
+      unterzeilen.forEach((zeile,i)=>text(zeile,rand+11,y-16-kopfzeilen.length*14-i*12,9,normal,grau));
+      y-=kopfhoehe+5;
+      kopfNoetig=false;
+    }
+    for(const {e,nummer,historisch} of eintraege){
+      const reshoot=e.art==="reshoot",stoerung=e.art==="stoerung",ruecknahme=e.status==="zurueckgenommen";
+      const allgemeineMassnahme=e.art==="verhalten"?VERHALTEN_ALLGEMEIN.get(e.verstoss):null;
+      const regeln=stoerung?(Number(e.nr)>=3?"7.4.6":"7.4.3–7.4.6"):reshoot?RESHOOT_REGELN[e.grund]?.join(" · "):
+        e.art==="verhalten"&&!allgemeineMassnahme?"11.4.3":SONDERREGELN[e.art];
+      const ersetzt=(e.ersetzt||[]).map(id=>nummern.get(JSON.stringify([r.id,id]))).filter(Boolean);
+      const felder=[
+        ["Erfasst am",zeitText(e.zeit)],["Erfasst von",e.von||"Keine Angabe"],["FFWGK-Regel",regeln],
+        [ruecknahme?"Grund der Rücknahme":reshoot?"Grund laut Range Officer":"Begründung",e.grund||"Keine Angabe"],
+        ["Begründung / Anmerkung",e.notiz],["Ursprüngliche Wertung",wertText(e.vorher)],["Störung im Bewerb",stoerung&&e.nr?`Nr. ${e.nr}`:""],
+        ["Meldungen der Störung",e.vorfaelle?.length?e.vorfaelle.map(v=>zeitText(v.zeit)).join(" · "):""],
+        ["Abgegebene Schüsse",stoerung?e.abgegeben:""],
+        ["Erfassung",stoerung||e.art==="kreuz"?erfassungText[e.erfassung]:""],
+        [stoerung?"Treffer vor der Störung":"Erfasste Treffer",e.treffer],
+        [reshoot?"Treffer der Ersatzserie":"Treffer der Nachserie",e.nachserie],
+        ["Verstoß",e.art==="verhalten"&&e.verstoss&&!allgemeineMassnahme?`Nr. ${e.verstoss}`:""],
+        ["Maßnahme",allgemeineMassnahme?.text],["Gewertetes Ergebnis",allgemeineMassnahme?"":wertText(e.wertung)],
+        ["Ringabzug",e.wertung?.abzug?`${num(e.wertung.abzug)} Ringe`:""],
+        ["Ersetzt",ersetzt.length?ersetzt.map(n=>`Eintrag ${n}`).join(", "):""],
+        ["Vorherige Verwarnung",e.verwarnung?bezugText(e.verwarnung):""],
+        ["Vorheriger 5-Ringe-Abzug",e.ringabzug?bezugText(e.ringabzug):""]
+      ];
+      const zeilen=felder.filter(([,wert])=>wert!=null&&wert!=="").flatMap(([label,wert])=>umbruch(wert,false,10,innen-152)
+        .map((zeile,i)=>({label:i?"":label,zeile})));
+      const titel=`Eintrag ${nummer} · ${SONDERARTEN[e.art]||"Sonderwertung"} · ${entscheidungText[e.status]||"Status ohne Angabe"}${historisch?" (historisch)":""}`;
+      const blockhoehe=30+zeilen.length*zeilenhoehe;
+      const platzAktuell=y-unten-(kopfNoetig?kopfhoehe+5:0),platzNeueSeite=oben-unten-kopfhoehe-5;
+      const minimal=30+Math.min(zeilen.length,3)*zeilenhoehe;
+      if(blockhoehe>platzAktuell&&(blockhoehe<=platzNeueSeite||platzAktuell<minimal)){neueSeite();kopfNoetig=true}
+      if(kopfNoetig)gruppenkopf();
+      let fortsetzung=false;
+      while(zeilen.length){
+        const platz=Math.max(1,Math.floor((y-unten-30)/zeilenhoehe));
+        const abschnitt=zeilen.splice(0,platz),kartenhoehe=30+abschnitt.length*zeilenhoehe;
+        seite.drawRectangle({x:rand,y:y-kartenhoehe,width:innen,height:kartenhoehe,color:flaeche});
+        text(titel+(fortsetzung?" · Fortsetzung":""),rand+11,y-16,10.5,fett,petrol);
+        abschnitt.forEach(({label,zeile},i)=>{
+          const grund=y-33-i*zeilenhoehe;
+          if(label)text(label,rand+11,grund,9,fett,grau);
+          text(zeile,rand+140,grund);
+        });
+        y-=kartenhoehe+6;
+        if(zeilen.length){neueSeite();gruppenkopf();fortsetzung=true}
+      }
+    }
+    y-=10;
+  }
+  const funktionen=sichtbareBewerbsfunktionen(b);
+  if(funktionen.length){
+    if(y-90<unten)neueSeite();
+    const spaltenbreite=innen/funktionen.length,linienbreite=Math.min(124,spaltenbreite-18),unterschriftY=y-53;
+    for(const [index,{name,titel}] of funktionen.entries()){
+      const mitte=rand+(index+.5)*spaltenbreite;
+      const scan=unterschriften.get(name);
+      if(scan){
+        const bild=await pdf.embedJpg(dataUrlBytes(scan.d));
+        const {width,height}=bild.scaleToFit(linienbreite-6,38);
+        seite.drawImage(bild,{x:mitte-width/2,y:unterschriftY+3,width,height});
+      }
+      seite.drawLine({start:{x:mitte-linienbreite/2,y:unterschriftY},end:{x:mitte+linienbreite/2,y:unterschriftY},thickness:.7,color:grau});
+      const beschriftung=pdfText(name),groesse=Math.min(10.5,(spaltenbreite-14)/fett.widthOfTextAtSize(beschriftung,1));
+      text(beschriftung,mitte-fett.widthOfTextAtSize(beschriftung,groesse)/2,unterschriftY-14,groesse,fett);
+      text(titel,mitte-normal.widthOfTextAtSize(titel,9)/2,unterschriftY-28,9,normal,grau);
+    }
+  }
+  const seiten=pdf.getPages();
+  seiten.forEach((blatt,i)=>{
+    seite=blatt;
+    trennlinie(46);
+    text(VEREIN.name,rand,30,8,normal,grau);
+    const nummer=`Seite ${i+1} von ${seiten.length}`;
+    text(nummer,rand+innen-normal.widthOfTextAtSize(nummer,8),30,8,normal,grau);
+  });
+  return new Blob([await pdf.save()],{type:"application/pdf"});
+}
+
 async function pdfUrkunden(b,eintraege,unterschriften=new Map()){
   const erstelltAm=new Date();
   const datum=new Intl.DateTimeFormat("de-AT",{dateStyle:"long",timeZone:"Europe/Vienna"}).format(erstelltAm);
@@ -4390,6 +4773,9 @@ function rangeOfficerAbgleich(){
   TEAM.kick(0);
 }
 function bind(){
+  onAll("[data-regelwerk]","click",(link,event)=>{
+    if(regelwerkInApp(event))regelwerkOeffnen(REGELWERKE[link.dataset.regelwerk]);
+  });
   document.querySelectorAll("[data-addx]").forEach(bt=>{bt.addEventListener("mousedown",e=>e.preventDefault());bt.addEventListener("click",()=>{
     const i=document.getElementById(bt.dataset.addx);if(!i)return;i.value=(i.value||"")+"x";i.dataset.dirty="1";i.dispatchEvent(new Event("input"));i.focus()})});
   const b=UI.bewerbId&&S.bewerbe[UI.bewerbId];
@@ -4434,6 +4820,19 @@ function bind(){
       return urkundenAnbieten(button,b,eintraege,datei,true)
     });
     on("xlsxListe","click",()=>ergebnislisteExportieren(S.bewerbe[b.id],false));
+    on("pdfStoerungen","click",async event=>{
+      const button=event.currentTarget,bewerb=S.bewerbe[b.id];
+      if(!bewerb)return;
+      button.disabled=true;
+      try{
+        const {bilder,fehlend,hinweis}=await unterschriftenFuerBewerb(bewerb);
+        const pdf=await pdfStoerungsprotokoll(bewerb,bilder);
+        if(await anbieten(dateiname(bewerb)+"_Stoerungsprotokoll.pdf",pdf,"application/pdf")&&fehlend.length){
+          toast(hinweis||"Unterschrift nicht verfügbar: "+fehlend.join(", "));
+        }
+      }catch(error){console.error(error);toast("Störungsprotokoll konnte nicht als PDF erstellt werden.")}
+      finally{button.disabled=false}
+    });
     on("xlsxAntritte","click",()=>{try{anbieten(dateiname(b)+"_Durchgaenge.xlsx",excelDurchgaenge(b),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){console.error(e);toast("Excel-Export fehlgeschlagen.")}});
     // Teilnehmer
     on("tnSuche","input",e=>{UI.suche=e.target.value;render()});
@@ -5106,7 +5505,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v146";
+const APP_VERSION="team-v154";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

@@ -22,10 +22,10 @@ globalThis.KSVTeam = (() => {
     if (mannschaften === undefined) return [];
     if (!isObject(mannschaften)) throw new Error("Ungültige Mannschaftsmeldungen im Backup.");
     return Object.entries(mannschaften).map(([id, team]) => {
-      if (!isObject(team) || !mannschaftsId(id) || team.id !== id || !mannschaftsKlassen.includes(team.klasse) ||
+      if (!isObject(team) || !mannschaftsId(id) || team.id !== id || (team.klasse !== "SUPER" && !mannschaftsKlassen.includes(team.klasse)) ||
           ["name", "organisation"].some(key => typeof team[key] !== "string" || !team[key].trim()) ||
           (team.gemischt !== undefined && typeof team.gemischt !== "boolean") ||
-          !Array.isArray(team.mitglieder) || team.mitglieder.length < 3 || team.mitglieder.length > 4 ||
+          !Array.isArray(team.mitglieder) || team.mitglieder.length < (team.klasse === "SUPER" ? 4 : 3) || team.mitglieder.length > 4 ||
           !team.mitglieder.every(mannschaftsId)) throw new Error("Ungültige Mannschaftsmeldung im Backup.");
       if (new Set(team.mitglieder).size !== team.mitglieder.length) {
         throw new Error("Eine Mannschaft im Backup enthält dieselbe Person mehrfach.");
@@ -1073,5 +1073,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v173", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
+  return { version: "team-v174", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
 })();

@@ -23,25 +23,56 @@
 }
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--acc2);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
-.logo{height:52px;width:52px;border-radius:50%;background:#fff;object-fit:cover;object-position:center;transform:scale(1);padding:0;box-shadow:0 1px 4px rgba(0,0,0,.25);flex:0 0 auto}
-header .brandtxt{display:flex;align-items:center;gap:12px}
-header .brand{display:flex;align-items:center;gap:10px;cursor:pointer}
-@media (max-width:560px){.logo{height:38px;width:38px}header h1{font-size:16px}}
-header nav{display:flex;gap:4px;flex-wrap:nowrap;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-header .kopf-navigation{display:contents}
-header .navbtn{margin-left:auto}@media (max-width:1400px){header .brandtxt{flex-direction:column;align-items:flex-start;gap:3px}}header .badgezeile{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}header .ungesp{background:#f59e0b;color:#3b2300;border:0;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;animation:ugpuls 2.4s ease-in-out infinite}header .ungesp[hidden]{display:none}@keyframes ugpuls{50%{background:#fcd34d}}header .speichbtn+.navbtn{margin-left:6px}header .speichbtn{border-color:rgba(255,255,255,.45)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;white-space:nowrap}#speichStat{font-size:11px;opacity:.85}@media (max-width:600px){header .splbl{display:none}header .speichbtn{padding:6px 8px}}#speichStat:empty{display:none}#speichStat.warn{color:#ffd27a;opacity:1;font-weight:600}
-header nav button,header .navbtn{background:transparent;color:#fff;border:1px solid transparent;padding:10px 14px;min-height:44px;border-radius:8px;cursor:pointer;font:inherit}
-header nav button.on,header .navbtn.on{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
-@media (max-width:1000px){header h1{font-size:16px}header .brandtxt{flex-direction:column;align-items:flex-start;gap:3px}header nav>button,header .navbtn{padding:6px 10px}}
-@media (max-width:1000px){
-  header .kopf-navigation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
-  header nav{position:static;transform:none;justify-content:center}
-  header .kopf-navigation .navbtn{margin-left:0}
+header{
+  display:grid;grid-template-columns:minmax(0,max-content) minmax(max-content,1fr) auto auto;
+  grid-template-areas:"brand nav save data";align-items:center;gap:5px 9px;
+  padding:7px 10px 7px 9px;background:var(--acc2);color:#fff;font-size:13px;line-height:1.3;
+  position:sticky;top:0;z-index:5;
 }
-@media (max-width:740px){header{row-gap:4px}header .kopf-navigation{flex:1 1 100%;margin-inline-start:0}}
-.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.18)}
+header h1{font-size:15px;line-height:1.15;margin:0;font-weight:700}
+header .brand{grid-area:brand;display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}
+header .brandtxt{display:grid;gap:2px;min-width:0}
+header .logo{display:block;width:52px;height:52px;flex:none;border-radius:50%;background:#fff;object-fit:cover;object-position:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+header .badgezeile{display:grid;justify-items:start;gap:2px}
+header #mode{background:none;color:#ecf8f8;padding:0;border-radius:0;font-size:11px;overflow-wrap:anywhere}
+header #mode::before{content:"";display:inline-block;width:6px;height:6px;margin-inline-end:5px;border-radius:50%;background:#cee1e2;vertical-align:1px}
+header #mode.abgeglichen::before{background:#a7eccf}
+header .ungesp{background:#f59e0b;color:#3b2300;border:0;border-radius:999px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;animation:ugpuls 2.4s ease-in-out infinite}
+header .ungesp[hidden]{display:none}
+@keyframes ugpuls{50%{background:#fcd34d}}
+header nav{grid-area:nav;display:flex;justify-content:center;align-items:center;gap:2px;flex-wrap:wrap}
+header nav button,header .navbtn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 8px;
+  border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;
+  font:inherit;font-weight:550;white-space:nowrap;cursor:pointer;
+}
+header [data-v].on{background:#e2f4f3;color:#07545b;font-weight:700}
+header .speichbtn{grid-area:save;justify-self:end;flex-direction:column;gap:2px;padding-block:2px;border-color:rgba(255,255,255,.46)}
+header .speichbtn-beschriftung{display:flex;align-items:center;gap:5px}
+header .speichbtn-beschriftung svg{width:14px;height:14px;flex:none}
+header .navbtn[data-v="daten"]{grid-area:data;justify-self:end}
+#speichStat{font-size:11px;opacity:.85}
+#speichStat:empty{display:none}
+#speichStat.warn{color:#ffd27a;opacity:1;font-weight:600}
+@media (prefers-color-scheme:dark){
+  header{background:#00616a}
+  header [data-v].on{background:#d7edeb}
+}
+@media (max-width:700px){
+  header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand save" "nav data";column-gap:2px}
+  header nav{justify-content:flex-start}
+}
+@media (max-width:560px){
+  header .logo{width:38px;height:38px}
+}
+@media (max-width:430px){
+  header{padding-inline:8px}
+  header nav{column-gap:1px}
+  header nav button,header .navbtn[data-v="daten"]{padding-inline:2px;font-size:11px}
+}
+@media (pointer:coarse){
+  header nav button,header .navbtn{min-width:44px;min-height:44px}
+}
 main{max-width:1150px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
 .regelwerk-karte{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px}
@@ -49,6 +80,9 @@ main{max-width:1150px;margin:0 auto;padding:16px}
 .regelwerk-karte p{margin:3px 0 0}
 .regelwerk-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--acc);border-radius:8px;color:var(--ink);text-decoration:none}
 .regelwerk-link:hover{background:var(--accsoft)}
+.regelwerk-suchformular{display:flex;flex:1 1 100%;align-items:flex-end;flex-wrap:wrap;gap:8px}
+.regelwerk-suchformular>div{flex:1 1 200px;min-width:0}
+.regelwerk-suchformular input{width:100%;min-height:44px}
 .regelwerk-dialog{width:min(980px,calc(100% - 24px));height:calc(100% - 24px);max-width:none;max-height:none;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink)}
 .regelwerk-dialog[open]{display:flex;flex-direction:column;gap:8px}
 .regelwerk-dialog::backdrop{background:rgba(0,0,0,.52)}
@@ -182,6 +216,7 @@ button:disabled{opacity:.5;cursor:default}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .schtab th,.schtab td{padding:7px 5px}.schtab .sortth{letter-spacing:.2px}
+.schtab .schuetzen-lv{width:1%;white-space:nowrap}
 .schuetzen-email-schalter{display:grid;align-items:center;width:100%;min-height:28px;padding:2px 3px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .schuetzen-email-schalter>*{grid-area:1/1}
 .schuetzen-email-schalter:focus-visible{outline:2px solid var(--acc)}
@@ -301,7 +336,18 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 #toast.on{opacity:1}
 .right{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ranglisten-aktionen{align-items:flex-end;justify-content:flex-end}
+.ranglisten-kopf{align-items:flex-end;margin-bottom:8px}
+.ranglisten-kopf>.chips{flex:1 1 420px;min-width:0;margin-bottom:0}
+.ranglisten-filterpaar{display:flex;gap:6px;max-width:100%}
+.ranglisten-aktionen{
+  display:grid;grid-template-columns:repeat(2,minmax(0,max-content));
+  grid-template-areas:"alle excel" "top pdf";gap:8px;max-width:100%;margin-inline-start:auto;
+}
+.ranglisten-aktionen>button.b{white-space:normal;overflow-wrap:anywhere}
+.ranglisten-aktionen #urkundenGesamtZip{grid-area:alle}
+.ranglisten-aktionen #urkundenTop5{grid-area:top}
+.ranglisten-aktionen #xlsxListe{grid-area:excel}
+.ranglisten-aktionen #pdfListe{grid-area:pdf}
 .ranglisten-dateien{display:grid;gap:8px}
 .rangliste-tabelle :is(th,td){padding:2px 6px}
 .rangliste-tabelle th{padding-block:4px}
@@ -318,21 +364,25 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .sp{flex:1}
 .tn-listentabelle{
   --tn-name-breite:clamp(110px,16vw,168px);
-  --tn-verein-breite:clamp(84px,15vw,155px);
+  --tn-verein-breite:min(var(--tn-verein-inhalt,155px),clamp(84px,15vw,155px));
+  --tn-landesverband-breite:min(var(--tn-landesverband-inhalt,82px),128px);
   --tn-jg-breite:56px;
   table-layout:fixed;border-collapse:separate;border-spacing:0
 }
 .tn-listentabelle .tn-spalte-name{width:var(--tn-name-breite)}
 .tn-listentabelle .tn-spalte-verein{width:var(--tn-verein-breite)}
+.tn-listentabelle .tn-spalte-landesverband{width:var(--tn-landesverband-breite)}
 .tn-listentabelle .tn-spalte-jg{width:var(--tn-jg-breite);text-align:center;font-variant-numeric:tabular-nums}
-.tn-listentabelle :is(.tn-spalte-name,.tn-spalte-verein){overflow-wrap:anywhere}
+.tn-listentabelle :is(.tn-spalte-name,.tn-spalte-verein,.tn-spalte-landesverband){overflow-wrap:anywhere}
+.tn-spalten-messen td:is(.tn-spalte-verein,.tn-spalte-landesverband){white-space:nowrap}
 .list-pick{max-height:432px;-webkit-overflow-scrolling:touch;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .list-pick table{
   --tn-anmeldung-breite:102px;
-  min-width:calc(var(--tn-name-breite) + var(--tn-verein-breite) + var(--tn-jg-breite) + var(--tn-anmeldung-breite))
+  min-width:calc(var(--tn-name-breite) + var(--tn-verein-breite) + var(--tn-landesverband-breite) + var(--tn-jg-breite) + var(--tn-anmeldung-breite))
 }
 .list-pick :is(th,td){padding:2px 5px}
 .list-pick th{position:sticky;top:0;z-index:1;padding-block:4px;background:var(--card);white-space:nowrap}
+.list-pick th.tn-spalte-landesverband{white-space:normal}
 .list-pick th.tn-sortkopf{padding-block:0}
 .tn-sortkopf button{width:100%;min-height:28px;padding:2px 0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;cursor:pointer}
 .tn-sortkopf[aria-sort] button{color:var(--acc)}
@@ -529,19 +579,24 @@ body.mitpad #toast{bottom:calc(var(--pad-abstand,170px) - 10px);z-index:20}
 .tn-gemeldet-liste{border-inline:1px solid transparent}
 .tngem{
   --tn-datum-breite:92px;
-  min-width:calc(var(--tn-name-breite) + var(--tn-verein-breite) + var(--tn-jg-breite) + 492px + var(--tn-datum-breite))
+  --tn-wertungsverband-breite:0px;
+  min-width:calc(var(--tn-name-breite) + var(--tn-verein-breite) + var(--tn-landesverband-breite) + var(--tn-jg-breite) + 376px + var(--tn-datum-breite) + var(--tn-wertungsverband-breite))
 }
+.tngem.tn-landeswertung{--tn-wertungsverband-breite:200px}
 .tngem th{padding:4px 5px}
 .tngem td{padding:2px 5px}
+.tngem td.tn-spalte-name{padding-inline-start:39px} /* Gleicher Texteinzug wie neben Häkchen und Statuspunkt in der Auswahlliste. */
 .tngem .tn-spalte-klasse{width:100px}
 .tngem .tn-spalte-startklasse{width:134px}
-.tngem select[data-klasse]{min-width:112px;min-height:28px;padding:2px 4px;font-size:13px;line-height:1.2}
+.tngem .tn-spalte-wertungsverband{width:var(--tn-wertungsverband-breite)}
+.tngem :is(select[data-klasse],select[data-ffwgk-landesverband]){min-height:28px;padding:2px 4px;font-size:13px;line-height:1.2}
+.tngem select[data-klasse]{min-width:112px}
 .tngem .pill{padding-inline:6px}
 .tngem .tn-gast{width:54px;text-align:center}
 .tn-gast label{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;margin:0;vertical-align:middle;cursor:pointer}
 .tn-gast input[type=checkbox]{width:17px;height:17px;min-width:17px;min-height:17px;margin:0}
 .tngem .tnmeld{width:var(--tn-datum-breite)}
-.tngem .tn-entfernen{width:88px;text-align:right;white-space:nowrap}
+.tngem .tn-entfernen{position:sticky;right:0;z-index:1;background:var(--card);text-align:right;white-space:nowrap}
 .tngem button[data-deltn]{min-height:28px;padding:2px 7px;font-size:13px}
 @media (max-width:1000px){
   .tngem{--tn-datum-breite:0px}
@@ -549,7 +604,8 @@ body.mitpad #toast{bottom:calc(var(--pad-abstand,170px) - 10px);z-index:20}
 }
 @media (max-width:780px){.tngem{font-size:13px}}
 @media (pointer:coarse){
-  .tngem :is(select[data-klasse],button[data-deltn]),.tn-gast label{min-height:44px}
+  .tngem.tn-landeswertung{--tn-wertungsverband-breite:224px}
+  .tngem :is(select[data-klasse],select[data-ffwgk-landesverband],button[data-deltn]),.tn-gast label{min-height:44px}
   .tngem select[data-klasse]{min-width:124px}
   .tn-gast label{min-width:44px}
 }
@@ -589,7 +645,6 @@ body.mitpad #toast{bottom:calc(var(--pad-abstand,170px) - 10px);z-index:20}
 }
 .zahl-suche{flex-basis:100%;margin:0}
 .zahl-suche input{display:block;min-height:44px;font-size:16px}
-.zahl-status{display:block;white-space:normal}
 .zahl-kennzahlen{position:static;padding:8px 0;background:transparent}
 .plandat.ausserhalb{border-color:#e67e22!important;background:#fff3e0;color:#a04b00}@media (prefers-color-scheme:dark){.plandat.ausserhalb{background:#3a2a14;color:#ffb366}}.planslot.planwarn{border-color:#e67e22}
 .pickwrap{position:relative;display:inline-flex}.pickbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;min-height:42px;padding:0 10px;border:1px solid var(--acc);border-radius:8px;color:var(--acc);background:var(--card);font-size:16px;font-weight:600;pointer-events:none}.pickover{position:absolute;inset:0;width:100%;height:100%;opacity:0.011;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none;border:0;padding:0;margin:0}
@@ -628,16 +683,31 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 </head>
 <body>
 <header>
-  <div class="brand" id="brand" title="Zur Bewerbsübersicht"><img class="logo" id="kopfLogo" alt="KSV Logo"><div class="brandtxt"><h1>KSV Siemens<span class="h1sep"> · </span><span class="h1b">Bewerbe</span></h1><span class="badgezeile"><span class="badge" id="mode">Lokal</span><button class="ungesp" id="ungesp" type="button" hidden title="Für den aktuellen Stand eine verschlüsselte Sicherungsdatei erstellen">⚠ Dateisicherung ausstehend</button></span></div></div>
-  <div class="kopf-navigation">
-    <nav aria-label="Hauptnavigation">
-      <button data-v="bewerbe">Bewerbe</button>
-      <button data-v="schuetzen">Schützen</button>
-      <button data-v="regelwerke">Regelwerke</button>
-    </nav>
-    <button class="navbtn speichbtn" id="speichBtn" type="button" title="Datenbank in eine Datei speichern"><span>💾<span class="splbl"> Speichern</span></span><span id="speichStat"></span></button>
-    <button class="navbtn" data-v="daten">Daten Import/Export</button>
+  <div class="brand" id="brand" title="Zur Bewerbsübersicht">
+    <img class="logo" id="kopfLogo" alt="KSV-Logo" width="52" height="52">
+    <div class="brandtxt">
+      <h1>KSV Siemens</h1>
+      <span class="badgezeile">
+        <span id="mode">Lokal</span>
+        <button class="ungesp" id="ungesp" type="button" hidden title="Für den aktuellen Stand eine verschlüsselte Sicherungsdatei erstellen">⚠ Dateisicherung ausstehend</button>
+      </span>
+    </div>
   </div>
+  <nav aria-label="Hauptnavigation">
+    <button type="button" data-v="bewerbe">Bewerbe</button>
+    <button type="button" data-v="schuetzen">Schützen</button>
+    <button type="button" data-v="regelwerke">Regelwerke</button>
+  </nav>
+  <button class="navbtn speichbtn" id="speichBtn" type="button" title="Datenbank in eine Datei speichern">
+    <span class="speichbtn-beschriftung">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M17 21v-8H7v8 M7 3v5h8"/>
+      </svg>
+      Speichern
+    </span>
+    <span id="speichStat"></span>
+  </button>
+  <button class="navbtn" type="button" data-v="daten">Daten Import/Export</button>
 </header>
 <aside class="notice team-login-hinweis" id="teamLoginHinweis" hidden>
   <span>Auf diesem Gerät ist niemand für den Datenbankabgleich angemeldet.</span>
@@ -648,7 +718,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v174"></script>
+<script src="ksv-sync.js?v=team-v192"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1099,7 +1169,11 @@ function abgleich(data){
   try{localStorage.setItem("ksv_letzter_abgleich",JSON.stringify({zeit:new Date().toISOString(),von:data.geraet||"",datei:data.exportiert||""}))}catch(e){}
   return st;
 }
-function setMode(t){$("#mode").textContent=t}
+function setMode(t){
+  const mode=$("#mode");
+  mode.textContent=t;
+  mode.classList.toggle("abgeglichen",t==="Abgeglichen"||t==="Abgeglichen · Lesezugriff");
+}
 
 /* ================= Fachlogik ================= */
 function refJahr(b){return Number((b.start||today()).slice(0,4))} // Altersklasse nach dem Jahr des Bewerbsbeginns
@@ -1391,6 +1465,12 @@ function rangiere(rows){
 function wertungKlassen(rows){
   return KLASSEN_ORD.map(k=>({k,rows:rangiere(rows.filter(r=>r.klasse===k))})).filter(klasse=>klasse.rows.length)
 }
+function ffwgkEinzelMindestzahl(b,klasse){
+  if(b.ffwgkWertungsrahmen==="oestm"&&(klasse==="F"||klasse==="M")){
+    return {startende:8,organisationen:3,regel:"ÖSchO 8.1.2.1",landesverbandPflicht:true};
+  }
+  return {startende:5,organisationen:2,regel:"FFWGK 2.1.1",landesverbandPflicht:false};
+}
 function ffwgkEinzelklassen(b,kal,rows){
   const klassen=wertungKlassen(rows);
   if(kal!=="GK"||!ffwgkOffiziell(b))return klassen;
@@ -1401,8 +1481,9 @@ function ffwgkEinzelklassen(b,kal,rows){
     if(klasse.k==="G")return klasse;
     const stand=mindestzahlen.get(klasse.k);
     if(stand?.einzelErfuellt)return klasse;
+    const mindest=stand?.einzelMindestzahl??ffwgkEinzelMindestzahl(b,klasse.k);
     return {...klasse,rows:klasse.rows.map(r=>({...r,rang:null})),
-      mindestHinweis:`Unter Mindestzahl (FFWGK 2.1.1) · ${stand?.personen??0}/5 Startende · ${stand?.personenOrgs??0}/2 ${orgs}`};
+      mindestHinweis:`Unter Mindestzahl (${mindest.regel}) · ${stand?.einzelPersonen??0}/${mindest.startende} Startende · ${stand?.personenOrgs??0}/${mindest.organisationen} ${orgs}`};
   });
 }
 function wertungVereine(rows){
@@ -1437,7 +1518,7 @@ function gueltigeUrkundenEmail(email){
 
 /* ================= Rendering ================= */
 document.querySelectorAll("header [data-v]").forEach(bt=>bt.onclick=()=>{if(!appReady)return;UI.view=bt.dataset.v;UI.bewerbId=null;location.hash=bt.dataset.v;render()});
-document.addEventListener("input",e=>{if(e.target?.matches?.("#app input,#app select,#app textarea"))e.target.dataset.dirty="1"},true);
+document.addEventListener("input",e=>{if(e.target?.matches?.("#app input:not([data-regelwerk-suchbegriff]),#app select,#app textarea"))e.target.dataset.dirty="1"},true);
 function clearDirty(){document.querySelectorAll("#app [data-dirty]").forEach(e=>delete e.dataset.dirty)}
 let kopfleistenBeobachter=null;
 function kopfleistenMessen(){
@@ -1454,7 +1535,12 @@ function render(keepInputs){
     if(e.type!=="checkbox")dirty[e.id]=e.value;
     else if(e.hasAttribute("data-keepchecked"))dirty[e.id]=e.checked;
   });
-  document.querySelectorAll("header [data-v]").forEach(bt=>bt.classList.toggle("on",bt.dataset.v===UI.view));
+  document.querySelectorAll("header [data-v]").forEach(bt=>{
+    const aktiv=bt.dataset.v===UI.view;
+    bt.classList.toggle("on",aktiv);
+    if(aktiv)bt.setAttribute("aria-current","page");
+    else bt.removeAttribute("aria-current");
+  });
   const a=$("#app");
   const fa=document.activeElement; const keep=fa&&fa.id?{id:fa.id,ss:fa.selectionStart,se:fa.selectionEnd}:null;
   const ortKey=[UI.view,UI.bewerbId,UI.tab,UI.tab==="teilnehmer"?UI.tnSub:"",UI.dg].join("|"),gleicherOrt=UI._ort===ortKey;UI._ort=ortKey;
@@ -1468,6 +1554,7 @@ function render(keepInputs){
   const bewerbskopf=$("#bewerbskopf");
   if(bewerbskopf)kopfleistenBeobachter?.observe(bewerbskopf);
   kopfleistenMessen();
+  teilnehmerSpaltenAnpassen();
   bind();
   Object.entries(dirty).forEach(([id,v])=>{
     const e=document.getElementById(id);
@@ -1772,25 +1859,28 @@ function vWertung(b){
     return offenHinweis+kalChips+`<div class="right" style="margin:0 0 12px">${pdfButton}</div>`+ohneErgebnisse+abschlussHTML(b);
   }
   const klassen=ffwgkEinzelklassen(b,UI.kal,all),klassenVorh=klassen.map(({k})=>k);
-  const filters=[["gesamt","Gesamt"],["w","Damen"],["m","Herren"],...(all.some(r=>r.geschlecht==="x")?[["x","Inter"]]:[]),...klassenVorh.map(k=>["k:"+k,KLASSEN[k]]),["klassen","Alle Klassen"],["vereine","Vereinsranking"]];
-  if(teams)filters.push(["mannschaften",ICO.mannschaft+"Mannschaftswertung"]);
-  if(teams&&ffwgkOffiziell(b))filters.push(["supermannschaften",ICO.mannschaft+"Supermannschaften"]);
-  if(!filters.some(f=>f[0]===UI.filter))UI.filter="gesamt";
-  const filterChips=`<div class="chips sp">${filters.map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}</div>`;
-  const dateiButtons=`<div class="ranglisten-dateien"><button type="button" class="b" id="xlsxListe">${ICO.tabelle}Excel Export</button>${pdfButton}</div>`;
+  const einzelFilter=[["gesamt","Gesamt"],["w","Damen"],["m","Herren"],...(all.some(r=>r.geschlecht==="x")?[["x","Inter"]]:[]),...klassenVorh.map(k=>["k:"+k,KLASSEN[k]])];
+  const filterpaar=[["klassen","Alle Klassen"],["vereine","Vereinsranking"]];
+  const mannschaftsFilter=teams?[["mannschaften",ICO.mannschaft+"Mannschaftswertung"]]:[];
+  if(teams&&ffwgkOffiziell(b))mannschaftsFilter.push(["supermannschaften",ICO.mannschaft+"Supermannschaften"]);
+  if(![...einzelFilter,...filterpaar,...mannschaftsFilter].some(([k])=>k===UI.filter))UI.filter="gesamt";
+  const filterButton=([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`;
+  const filterChips=`<div class="chips sp">${einzelFilter.map(filterButton).join("")}<div class="ranglisten-filterpaar">${filterpaar.map(filterButton).join("")}</div>${mannschaftsFilter.map(filterButton).join("")}</div>`;
+  const excelButton=`<button type="button" class="b" id="xlsxListe">${ICO.tabelle}Excel Export</button>`;
+  const dateiButtons=`<div class="ranglisten-dateien">${excelButton}${pdfButton}</div>`;
   if(["mannschaften","supermannschaften"].includes(UI.filter))return offenHinweis+kalChips+
     `<div class="flex">${filterChips}${dateiButtons}</div>`+vMannschaftsWertung(b,all,UI.filter==="supermannschaften")+abschlussHTML(b);
   if(!all.length)return offenHinweis+kalChips+filterChips+`<div class="right" style="margin:0 0 12px">${pdfButton}</div>`+ohneErgebnisse+abschlussHTML(b);
   const vereinsranking=UI.filter==="vereine",vereine=vereinsranking?wertungVereine(all):[];
   const sammelUrkunden=!vereinsranking||vereine.length>0;
   const sammelgruppe=vereinsranking?"Verein":"Klasse";
-  let html=offenHinweis+kalChips+`<div class="flex">
-    ${filterChips}
-    <div class="flex ranglisten-aktionen">
-      ${sammelUrkunden?`<button type="button" class="b g" id="urkundenTop5"${mitKal?` data-kaliber="${esc(UI.kal)}" title="Für alle ${vereinsranking?"Vereine":"Klassen"} im gewählten Kaliber"`:""}>${ICO.urkunde}Urkunden Top 5 je ${sammelgruppe}</button>`:""}
-      ${sammelUrkunden&&(UI.filter==="gesamt"||vereinsranking)?`<button type="button" class="b g" id="urkundenGesamtZip"${mitKal?` data-kaliber="${esc(UI.kal)}"`:""}>${ICO.urkunde}Alle Urkunden</button>`:""}
-      ${dateiButtons}
-    </div></div>`;
+  const exportAktionen=sammelUrkunden?`<div class="ranglisten-aktionen">
+    ${UI.filter==="gesamt"||vereinsranking?`<button type="button" class="b g" id="urkundenGesamtZip"${mitKal?` data-kaliber="${esc(UI.kal)}"`:""}>${ICO.urkunde}Alle Urkunden</button>`:""}
+    ${excelButton}
+    <button type="button" class="b g" id="urkundenTop5"${mitKal?` data-kaliber="${esc(UI.kal)}" title="Für alle ${vereinsranking?"Vereine":"Klassen"} im gewählten Kaliber"`:""}>${ICO.urkunde}Urkunden Top 5 je ${sammelgruppe}</button>
+    ${pdfButton}
+  </div>`:dateiButtons;
+  let html=offenHinweis+kalChips+`<div class="flex ranglisten-kopf">${filterChips}${exportAktionen}</div>`;
   const tbl=(rows,titel,hinweis)=>{
     return `<div class="card"><div class="flex"><h3 class="sp" style="margin:0">${mitKal?esc(UI.kal||"–")+" · ":""}${esc(titel)}</h3><span class="small muted">${rows.length} Starter</span></div>${hinweis||""}
     <div class="tw"><table class="rangliste-tabelle"><thead><tr><th>Rang</th><th>Name</th><th class="urkunden-spalte">Urkunde</th><th>Verein</th><th>Klasse</th><th class="n">Durchgänge</th><th class="n">Bester Durchgang</th><th class="n">X</th><th>Serien (bester Durchgang)</th></tr></thead><tbody>
@@ -1834,7 +1924,21 @@ const ffwgkSuperteam=team=>team.klasse==="SUPER";
 const ffwgkTeamgruppen=b=>ffwgkOffiziell(b)?[...FFWGK_TEAMKLASSEN,"SUPER"]:FFWGK_TEAMKLASSEN;
 const ffwgkTeamKlassenName=klasse=>klasse==="SUPER"?"Supermannschaften":KLASSEN[klasse];
 const FFWGK_ALTERSKLASSEN={w:["F","SW1","SW2","SW3","SW4"],m:["M","SM1","SM2","SM3","SM4"]};
-const FFWGK_LANDESVERBAENDE=["Burgenland","Kärnten","Niederösterreich","Oberösterreich","Salzburg","Steiermark","Tirol","Vorarlberg","Wien"];
+const FFWGK_LANDESVERBAND_KUERZEL={
+  Burgenland:"BSSLV",Kärnten:"KLSV",Niederösterreich:"LSVNÖ",Oberösterreich:"OÖLSV",
+  Salzburg:"SSSV",Steiermark:"StSB",Tirol:"TLSB",Vorarlberg:"VSB",Wien:"SSLVW"
+};
+const FFWGK_LANDESVERBAENDE=Object.keys(FFWGK_LANDESVERBAND_KUERZEL);
+function landesverbandKuerzel(name){
+  const wert=String(name??"").trim();
+  return Object.hasOwn(FFWGK_LANDESVERBAND_KUERZEL,wert)?FFWGK_LANDESVERBAND_KUERZEL[wert]:wert;
+}
+function landesverbandBeschriftung(name){
+  return Object.hasOwn(FFWGK_LANDESVERBAND_KUERZEL,name)?`${name} (${landesverbandKuerzel(name)})`:name;
+}
+function landesverbandOptionen(auswahl){
+  return FFWGK_LANDESVERBAENDE.map(name=>`<option value="${name}"${auswahl===name?" selected":""}>${landesverbandBeschriftung(name)}</option>`).join("");
+}
 const ffwgkOrganisationName=wert=>String(wert??"").normalize("NFC").trim().replace(/\s+/g," ");
 const ffwgkOrganisationKey=wert=>ffwgkOrganisationName(wert).toLocaleLowerCase("de-AT");
 const ffwgkLandesebene=b=>ffwgkNational(b)||b.ffwgkOrganisation==="landesverband";
@@ -1953,10 +2057,14 @@ function ffwgkKlassenPruefung(b,daten,abschliessen=false){
   const orgAnzahl=werte=>new Set(werte.map(ffwgkOrganisationKey).filter(Boolean)).size;
   return [...KLASSEN_ORD.filter(k=>k!=="G"),"SUPER"].map(k=>{
     const personen=[...daten.teilnehmer.values()].filter(p=>p.klasse===k&&(!gk||gk.has(p.sid))&&(!nurGueltigeKlassen||p.klassenwahlGueltig));
+    const einzelMindestzahl=ffwgkEinzelMindestzahl(b,k);
+    const einzel=einzelMindestzahl.landesverbandPflicht
+      ?personen.filter(p=>FFWGK_LANDESVERBAENDE.includes(p.organisation)):personen;
     const teams=daten.teams.filter(m=>m.klasse===k);
     const anrechenbar=teams.filter(m=>tatsaechlich?m.vollstaendig:!m.meldungsfehler);
-    const personenOrgs=orgAnzahl(personen.map(p=>p.organisation)),teamOrgs=orgAnzahl(anrechenbar.map(m=>m.organisation));
-    return {k,personen:personen.length,personenOrgs,einzelErfuellt:personen.length>=5&&personenOrgs>=2,
+    const personenOrgs=orgAnzahl(einzel.map(p=>p.organisation)),teamOrgs=orgAnzahl(anrechenbar.map(m=>m.organisation));
+    return {k,personen:personen.length,einzelPersonen:einzel.length,personenOrgs,einzelMindestzahl,
+      einzelErfuellt:einzel.length>=einzelMindestzahl.startende&&personenOrgs>=einzelMindestzahl.organisationen,
       teams:teams.length,gueltigeTeams:anrechenbar.length,teamOrgs,teamErfuellt:anrechenbar.length>=3&&teamOrgs>=3};
   }).filter(k=>k.personen||k.teams);
 }
@@ -1964,15 +2072,16 @@ function ffwgkKlassenPruefung(b,daten,abschliessen=false){
 function vFfwgkKlassenPruefung(b,daten){
   const klassen=ffwgkKlassenPruefung(b,daten),fertig=b.status==="abgeschlossen";
   const basis=fertig?"Tatsächliche GK-Starts":kaliberErlaubt(b).length===1?"GK-Meldestand":"GK-Einteilungen und Mannschaftsmeldungen";
+  const regeln=`FFWGK 2.1.1–2.1.2${b.ffwgkWertungsrahmen==="oestm"?" · ÖSchO 8.1.2.1 für Frauen und Männer":""}`;
   if(!klassen.length)return `<section class="card ffwgk-klassentest"><h3>FFWGK-Wertungsprüfung</h3>
-    <p class="small muted">${basis} · FFWGK 2.1.1–2.1.2</p><p class="muted">Für die Klassenprüfung fehlen noch GK-Meldungen oder GK-Starts.</p></section>`;
+    <p class="small muted">${basis} · ${regeln}</p><p class="muted">Für die Klassenprüfung fehlen noch GK-Meldungen oder GK-Starts.</p></section>`;
   const orgs=ffwgkLandesebene(b)?"Landesverbände":"Vereine";
   const zuPruefen=klassen.some(k=>k.personen&&!k.einzelErfuellt);
   return `<section class="card ffwgk-klassentest"><h3>FFWGK-Wertungsprüfung</h3>
-    <p class="small muted">${basis} · FFWGK 2.1.1–2.1.2</p>
+    <p class="small muted">${basis} · ${regeln}</p>
     <div class="tw"><table><thead><tr><th>Klasse</th><th>Einzelwertung</th><th>Mannschaftswertung</th></tr></thead><tbody>
-      ${klassen.map(({k,personen,personenOrgs,einzelErfuellt,gueltigeTeams,teamOrgs,teamErfuellt})=>`<tr><th scope="row">${ffwgkTeamKlassenName(k)}</th>
-      <td>${k==="SUPER"?"–":`<span class="pill ${einzelErfuellt?"ok":"w"}">${personen}/5 ${fertig?"Startende":"Gemeldete"} · ${personenOrgs}/2 ${orgs}</span>`}</td>
+      ${klassen.map(({k,einzelPersonen,personenOrgs,einzelMindestzahl,einzelErfuellt,gueltigeTeams,teamOrgs,teamErfuellt})=>`<tr><th scope="row">${ffwgkTeamKlassenName(k)}</th>
+      <td>${k==="SUPER"?"–":`<span class="pill ${einzelErfuellt?"ok":"w"}">${einzelPersonen}/${einzelMindestzahl.startende} ${fertig?"Startende":"Gemeldete"} · ${personenOrgs}/${einzelMindestzahl.organisationen} ${orgs}</span>`}</td>
       <td>${ffwgkTeamgruppen(b).includes(k)?`<span class="pill ${teamErfuellt?"ok":"w"}">${gueltigeTeams}/3 Teams · ${teamOrgs}/3 ${orgs}</span>`:"–"}</td></tr>`).join("")}
     </tbody></table></div>
     ${klassen.some(k=>k.k==="I"&&k.personen<5)?'<p class="small muted">Inter · Zuordnung zur entsprechenden Männer-Altersklasse gemäß FFWGK 2.1.1 prüfen.</p>':""}
@@ -2051,7 +2160,9 @@ function vMannschaftsWertung(b,einzel,superwertung=false){
 function ffwgkAbschlussHinweis(b){
   if(!ffwgkMannschaftAktiv(b)&&!ffwgkOffiziell(b))return "";
   const daten=ffwgkMannschaftDaten(b),klassen=ffwgkKlassenPruefung(b,daten,true);
-  const einzel=klassen.filter(k=>k.personen&&!k.einzelErfuellt).map(k=>KLASSEN[k.k]);
+  const einzel=klassen.filter(k=>k.personen&&!k.einzelErfuellt).map(k=>k.einzelMindestzahl.landesverbandPflicht
+    ?`${KLASSEN[k.k]} (${k.einzelPersonen}/${k.einzelMindestzahl.startende} Startende, ${k.personenOrgs}/${k.einzelMindestzahl.organisationen} Landesverbände)`
+    :KLASSEN[k.k]);
   const teams=klassen.filter(k=>k.teams&&!k.teamErfuellt).map(k=>ffwgkTeamKlassenName(k.k));
   const offen=daten.teams.filter(t=>!t.vollstaendig).length;
   const hinweise=[
@@ -2545,7 +2656,7 @@ function zuordnen(bid,rid,sid,trefferLoeschen){
   const vorher=batch;batch=true;
   try{
     put("ergebnisse",ergebnis);
-    if(sid&&!teilnahme(bewerb,sid))put("bewerbe",{...bewerb,teilnehmer:[...(bewerb.teilnehmer||[]),{sid,klasse:"",gast:false,gemeldet:r.datum||today()}]});
+    if(sid)melde(bewerb,sid,r.datum||today());
   }finally{batch=vorher}
   if(!batch){saveLocal();render(true)}
   const meldung=sid?`${r.stand?"Stand "+r.stand:"Ergebnis "+num(r.total)} → ${sName(S.schuetzen[sid])}`:
@@ -3229,9 +3340,32 @@ function bindZeitplan(b){
   on("planXlsx","click",()=>{try{anbieten(`KSV_Aufstellung_${(b.name||"Bewerb").replace(/[^\wäöüÄÖÜß-]+/g,"_")}.xlsx`,planExcel(S.bewerbe[b.id]),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(x){console.error(x);toast("Excel-Export fehlgeschlagen.")}});
 }
 const tnAuswahlSortStandard={k:"name",d:1};
+function teilnehmerSpaltenAnpassen(){
+  const tabellen=[...document.querySelectorAll(".tn-listentabelle")];
+  if(!tabellen.length)return;
+  const spalten=["verein","landesverband"],bereich=document.createRange();
+  for(const tabelle of tabellen){
+    tabelle.classList.add("tn-spalten-messen");
+    for(const spalte of spalten)tabelle.style.removeProperty(`--tn-${spalte}-inhalt`);
+  }
+  const breiten=spalten.map(spalte=>{
+    let breite=0;
+    for(const zelle of document.querySelectorAll(`.tn-listentabelle .tn-spalte-${spalte}`)){
+      bereich.selectNodeContents(zelle.querySelector("button")||zelle);
+      const stil=getComputedStyle(zelle);
+      const inhalt=bereich.getBoundingClientRect().width+parseFloat(stil.paddingLeft)+parseFloat(stil.paddingRight);
+      breite=Math.max(breite,inhalt);
+    }
+    return Math.ceil(breite);
+  });
+  for(const tabelle of tabellen){
+    tabelle.classList.remove("tn-spalten-messen");
+    spalten.forEach((spalte,i)=>tabelle.style.setProperty(`--tn-${spalte}-inhalt`,breiten[i]+"px"));
+  }
+}
 function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   const tn=(b.teilnehmer||[]).map(t=>({t,s:S.schuetzen[t.sid]})).filter(x=>x.s).sort((x,y)=>sName(x.s).localeCompare(sName(y.s)));
-  const teams=ffwgkMannschaftAktiv(b),landesverband=(teams||ffwgkOffiziell(b))&&ffwgkLandesebene(b);
+  const teams=ffwgkMannschaftAktiv(b),landeswertung=(teams||ffwgkOffiziell(b))&&ffwgkLandesebene(b);
   if(UI.tnSub==="mannschaften"&&!teams)UI.tnSub="aufstellung";
   const sub=["teilnehmer","zahlungen","erfassung","mannschaften"].includes(UI.tnSub)?UI.tnSub:"aufstellung";
   const zahlungsSuche=sub==="zahlungen"?`<label class="zahl-suche">Teilnehmer suchen<input type="search" id="zahlungenSuche" placeholder="Vor- oder Nachname" autocomplete="off" aria-controls="zahlungenAnsicht" value="${esc(UI.zahlungsSuche)}"></label>`:"";
@@ -3243,14 +3377,15 @@ function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   const q=UI.suche.trim().toLowerCase(),sortierung=UI.tnAuswahlSort||tnAuswahlSortStandard;
   const vergleich=new Intl.Collator("de",{numeric:true,sensitivity:"base"});
   const pick=Object.values(S.schuetzen)
-    .map(s=>({s,name:sName(s),verein:String(s.verein??"").trim(),jg:String(s.geburtsjahr??"").trim()}))
-    .filter(({name,verein,jg})=>!q||[name,verein,jg].some(wert=>wert.toLowerCase().includes(q)))
+    .map(s=>({s,name:sName(s),verein:String(s.verein??"").trim(),landesverband:landesverbandKuerzel(s.landesverband),jg:String(s.geburtsjahr??"").trim()}))
+    .filter(({s,name,verein,landesverband,jg})=>!q||[name,verein,landesverband,s.landesverband,jg].some(wert=>String(wert??"").toLowerCase().includes(q)))
     .sort((a,b)=>{
       const x=a[sortierung.k],y=b[sortierung.k];
       if((x==="")!==(y===""))return x===""?1:-1;
       return vergleich.compare(x,y)*sortierung.d||vergleich.compare(a.name,b.name);
     });
   const frei=pick.filter(({s})=>!teilnahme(b,s.id));
+  const verbandsUeberschrift="Landes<wbr>verband";
   const sortKopf=(k,titel,cls,bezeichnung=titel)=>{
     const aktiv=sortierung.k===k,aufsteigend=sortierung.d>0;
     const status=aktiv?` aria-sort="${aufsteigend?"ascending":"descending"}"`:"";
@@ -3262,7 +3397,7 @@ function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   tn.sort((x,y)=>Number(erledigt(x.t))-Number(erledigt(y.t)));
   return subnav+`<div class="card"><div class="flex"><h3 class="sp" style="margin:0">Teilnehmer hinzufügen</h3><button class="b" id="tnNeu">+ Neue Person anlegen &amp; melden</button></div>
   <p class="small muted">Teilnehmer können jederzeit – auch während eines laufenden Bewerbs – nachgemeldet werden.</p>
-  <input id="tnSuche" placeholder="Name, Verein oder JG suchen …" value="${esc(UI.suche)}">
+  <input id="tnSuche" placeholder="Name, Verein, Landesverband oder JG suchen …" value="${esc(UI.suche)}">
   ${(()=>{const mk=UI.tnMark||(UI.tnMark=new Set());[...mk].forEach(id=>{if(!S.schuetzen[id]||teilnahme(b,id))mk.delete(id)});
     const alleMk=frei.length&&frei.every(({s})=>mk.has(s.id));
     return pick.length?`<div class="selbar" style="margin-top:8px">${mk.size?`<b>${mk.size} markiert</b><button class="b" id="tnMarkMelden">✓ Markierte melden (${mk.size})</button><button class="b g" id="tnMarkLeer">Markierung aufheben</button>`:`<span class="small muted">Tipp: Schützen antippen zum Markieren, dann alle auf einmal melden.</span>`}${frei.length?`<button class="b g" id="tnMarkAlle" style="margin-left:auto">`:"<span hidden>"}${alleMk?"Keine markieren":`Alle ${frei.length} markieren`}${frei.length?"</button>":"</span>"}</div>
@@ -3270,25 +3405,24 @@ function vTeilnehmer(b,zahlungen=zahlungsDaten(b)){
   <div class="list-pick" id="tnPick" data-keepscroll tabindex="0" style="margin-top:6px">
   <table class="tn-listentabelle" aria-label="Teilnehmer zur Auswahl"><thead><tr>
     ${sortKopf("name","Name","tn-spalte-name")}${sortKopf("verein","Verein","tn-spalte-verein")}
-    ${sortKopf("jg","JG","tn-spalte-jg","Jahrgang")}<th scope="col" class="pickaktion"><span>Anmeldung</span></th>
-  </tr></thead><tbody>${pick.map(({s,name:schuetzenname,verein,jg})=>{
+    ${sortKopf("landesverband",verbandsUeberschrift,"tn-spalte-landesverband","Landesverband")}${sortKopf("jg","JG","tn-spalte-jg","Jahrgang")}<th scope="col" class="pickaktion"><span>Anmeldung</span></th>
+  </tr></thead><tbody>${pick.map(({s,name:schuetzenname,verein,landesverband,jg})=>{
     const angemeldet=teilnahme(b,s.id),sid=esc(s.id),name=esc(schuetzenname);
     return `<tr class="pickrow"${angemeldet?"":` data-marktn="${sid}"`}>
     <td class="tn-spalte-name"><div class="pickname">
     ${angemeldet?'<span aria-hidden="true"></span>':`<input type="checkbox" class="pickcb" tabindex="-1" aria-label="${name} markieren" ${mk.has(s.id)?"checked":""}>`}
     <strong class="pickstatus ${angemeldet?"tnrot":"tngruen"}">${name}</strong></div></td>
-    <td class="tn-spalte-verein">${esc(verein||"–")}</td><td class="tn-spalte-jg">${esc(jg||"–")}</td>
+    <td class="tn-spalte-verein">${esc(verein||"–")}</td><td class="tn-spalte-landesverband">${esc(landesverband||"–")}</td><td class="tn-spalte-jg">${esc(jg||"–")}</td>
     <td class="pickaktion">${angemeldet?'<span class="pill pickgem">Angemeldet</span>':`<button type="button" class="pill pickadd" data-addtn="${sid}" aria-label="${name} anmelden">Anmelden</button>`}</td></tr>`;
   }).join("")}</tbody></table></div>`:`<p class="small muted">${Object.keys(S.schuetzen).length?"Keine Personen gefunden.":"Die Schützenliste ist noch leer."}</p>`})()}
   </div>
   <div class="card"><div class="flex"><h3 class="sp" style="margin:0">Gemeldet (${tn.length})</h3></div><div style="height:8px"></div>
-  ${tn.length?`<div class="tw tn-gemeldet-liste"><table class="tngem tn-listentabelle"><thead><tr><th class="tn-spalte-name">Name</th><th class="tn-spalte-verein">Verein</th><th class="tn-spalte-jg" aria-label="Jahrgang">JG</th><th class="tn-spalte-klasse">Klasse</th><th class="tn-spalte-startklasse">Startet in Klasse</th>${landesverband?"<th>Landesverband</th>":""}<th class="tn-gast">Gast</th><th>Zahlungsstatus</th><th class="tnmeld">Gemeldet</th><th class="tn-entfernen"></th></tr></thead><tbody>
-  ${tn.map(({t,s})=>`<tr><td class="tn-spalte-name"><b>${esc(sName(s))}</b></td><td class="tn-spalte-verein">${esc(s.verein||"")}</td><td class="tn-spalte-jg">${esc(s.geburtsjahr||"")}</td>
+  ${tn.length?`<div class="tw tn-gemeldet-liste"><table class="tngem tn-listentabelle${landeswertung?" tn-landeswertung":""}"><thead><tr><th class="tn-spalte-name">Name</th><th class="tn-spalte-verein">Verein</th><th class="tn-spalte-landesverband">${verbandsUeberschrift}</th><th class="tn-spalte-jg" aria-label="Jahrgang">JG</th><th class="tn-spalte-klasse">Klasse</th><th class="tn-spalte-startklasse">Startet in Klasse</th>${landeswertung?'<th class="tn-spalte-wertungsverband">Landesverband für Wertung</th>':""}<th class="tn-gast">Gast</th><th class="tnmeld">Gemeldet</th><th class="tn-entfernen"></th></tr></thead><tbody>
+  ${tn.map(({t,s})=>`<tr><td class="tn-spalte-name"><b>${esc(sName(s))}</b></td><td class="tn-spalte-verein">${esc(s.verein||"")}</td><td class="tn-spalte-landesverband">${esc(landesverbandKuerzel(s.landesverband)||"–")}</td><td class="tn-spalte-jg">${esc(s.geburtsjahr||"")}</td>
   <td><span class="pill">${KLASSEN[klasseVon(b,s.id)]}</span></td>
   <td><select data-klasse="${esc(s.id)}" aria-label="Startklasse für ${esc(sName(s))}"><option value="">automatisch</option>${KLASSEN_ORD.filter(k=>k!=="G").map(k=>`<option value="${k}" ${t.klasse===k?"selected":""}>${KLASSEN[k]}</option>`).join("")}</select></td>
-  ${landesverband?`<td><select data-ffwgk-landesverband="${esc(s.id)}" aria-label="Landesverband für ${esc(sName(s))}"><option value="">Auswählen …</option>${FFWGK_LANDESVERBAENDE.map(v=>`<option ${t.ffwgkLandesverband===v?"selected":""}>${v}</option>`).join("")}</select></td>`:""}
+  ${landeswertung?`<td><select data-ffwgk-landesverband="${esc(s.id)}" aria-label="Landesverband für ${esc(sName(s))}"><option value="">Auswählen …</option>${landesverbandOptionen(t.ffwgkLandesverband)}</select></td>`:""}
   <td class="tn-gast"><label><input type="checkbox" data-gast="${esc(s.id)}" aria-label="${esc(sName(s))} als Gast" ${t.gast?"checked":""}></label></td>
-  <td><span class="small zahl-status">${esc(zahlungsText(zahlungen,t))}</span></td>
   <td class="small tnmeld">${fmtD(t.gemeldet)}</td>
   <td class="tn-entfernen"><button type="button" class="b d sm" data-deltn="${esc(s.id)}" aria-label="${esc(sName(s))} entfernen">Entfernen</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Noch niemand gemeldet.</p>`}
   <p class="small muted">Unter „Startet in Klasse“ können Senioren auf eigenen Wunsch eine höhere Klasse wählen, etwa „Männer“ für Senioren 1 (FFWGK 2.1.7). Gäste werden in einer eigenen Klasse geführt (2.1.6).</p></div>`;
@@ -3496,6 +3630,7 @@ const REGELWERKE={
   oscho:{name:"ÖSCHO",titel:"Österreichische Schießordnung",
     fassung:"1. Ausgabe 15. Revision gültig ab 01. September 2025",datei:"OSCHO/OSCHO.pdf"}
 };
+const regelwerkSuchbegriffe={};
 // Seiten und Abstände vom oberen Rand in PDF-Punkten für die hinterlegte FFWGK-Ausgabe.
 const FFWGK_REGELZIELE={
   "7.3.11":[10,102],"7.4":[10,177],"7.4.3–7.4.6":[10,278],"7.4.6":[10,392],
@@ -3511,6 +3646,11 @@ function vRegelwerke(){
   return `<h2>Regelwerke</h2>${Object.entries(REGELWERKE).map(([id,{name,titel,fassung,datei}])=>`<article class="card regelwerk-karte">
     <div><h3>${name}</h3><p class="muted">${titel}</p><p class="small muted">${fassung}</p></div>
     <a class="regelwerk-link" data-regelwerk="${id}" href="${datei}" target="_blank" rel="noopener" aria-label="${name} als PDF öffnen">${ICO.dokument}PDF öffnen</a>
+    <form class="regelwerk-suchformular" data-regelwerk-suche="${id}" role="search" aria-label="${name} durchsuchen">
+      <div><label for="regelwerk-suche-${id}">Suche in ${name}</label>
+      <input id="regelwerk-suche-${id}" data-regelwerk-suchbegriff="${id}" name="suchbegriff" type="search" value="${esc(regelwerkSuchbegriffe[id]||"")}" placeholder="Suchbegriff oder Regelnummer" maxlength="120" autocomplete="off" enterkeyhint="search" required></div>
+      <button class="b" type="submit">Suchen</button>
+    </form>
   </article>`).join("")}`;
 }
 
@@ -3523,20 +3663,22 @@ function vSchuetzen(){
   const so=UI.sSort&&UI.sSort.k!=="name"?UI.sSort:(UI.sSort={k:"nachname",d:1});
   const cmpS=(a,b)=>String(a||"").localeCompare(String(b||""),"de",{sensitivity:"base"});
   const leer=v=>v===""||v==null; // leere Werte immer ans Ende
-  const keyf={name:s=>sName(s),nachname:s=>s.nachname,vorname:s=>s.vorname,verein:s=>s.verein,email:s=>s.email,jg:s=>s.geburtsjahr,geschlecht:s=>GES[s.geschlecht]||GES.m,klasse:s=>KLASSEN_ORD.indexOf(kl(s)),bewerbe:s=>nb(s),notiz:s=>s.notiz};
-  const list=Object.values(S.schuetzen).filter(s=>!q||sName(s).toLowerCase().includes(q)||(s.verein||"").toLowerCase().includes(q)||(s.notiz||"").toLowerCase().includes(q))
+  const verband=s=>landesverbandKuerzel(s.landesverband);
+  const keyf={name:s=>sName(s),nachname:s=>s.nachname,vorname:s=>s.vorname,verein:s=>s.verein,landesverband:verband,jg:s=>s.geburtsjahr,geschlecht:s=>GES[s.geschlecht]||GES.m,klasse:s=>KLASSEN_ORD.indexOf(kl(s)),bewerbe:s=>nb(s),email:s=>s.email,notiz:s=>s.notiz};
+  const list=Object.values(S.schuetzen).filter(s=>!q||[sName(s),s.verein,s.landesverband,verband(s),s.notiz].some(wert=>String(wert??"").toLowerCase().includes(q)))
     .sort((x,y)=>{const a=keyf[so.k](x),b=keyf[so.k](y);if(leer(a)!==leer(b))return leer(a)?1:-1;
       const c=typeof a==="number"&&typeof b==="number"?a-b:(so.k==="jg"?Number(a)-Number(b):cmpS(a,b));return c*so.d||cmpS(sName(x),sName(y))});
   const sel=UI.sSel||(UI.sSel=new Set());[...sel].forEach(id=>{if(!S.schuetzen[id])sel.delete(id)});
   const alleAn=list.length&&list.every(s=>sel.has(s.id));
   const th=(k,l,cls)=>`<th class="sortth ${cls||""}" data-ssort="${k}">${l}<span class="sortpfeil">${so.k===k?(so.d>0?" ▲":" ▼"):" ↕"}</span></th>`;
   return `<div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
-  <div class="card"><input id="sSuche" placeholder="Suchen nach Name, Verein oder Notiz …" value="${esc(UI.suche)}">
+  <div class="card"><input id="sSuche" placeholder="Suchen nach Name, Verein, Landesverband oder Notiz …" value="${esc(UI.suche)}">
   <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
-  ${list.length?`<div class="tw" style="margin-top:8px"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("email","Email-Adresse")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
+  ${list.length?`<div class="tw" style="margin-top:8px"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("landesverband","Landesverband","schuetzen-lv")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("email","Email")}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
   ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td>
-  <td class="schuetzen-email">${s.email?`<button type="button" class="schuetzen-email-schalter" aria-expanded="false"><span class="schuetzen-email-maske"><span aria-hidden="true">••••••••</span><span class="schuetzen-email-hinweis">E-Mail-Adresse anzeigen</span></span><span class="schuetzen-email-wert">${esc(s.email)}</span></button>`:""}</td><td>${esc(s.geburtsjahr||"")}</td>
+  <td class="schuetzen-lv">${esc(verband(s)||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
   <td>${GES[s.geschlecht]||GES.m}</td><td><span class="pill">${KLASSEN[kl(s)]}</span></td>
+  <td class="schuetzen-email">${s.email?`<button type="button" class="schuetzen-email-schalter" aria-expanded="false"><span class="schuetzen-email-maske"><span aria-hidden="true">••••••••</span><span class="schuetzen-email-hinweis">E-Mail-Adresse anzeigen</span></span><span class="schuetzen-email-wert">${esc(s.email)}</span></button>`:""}</td>
   <td class="n">${nb(s)}</td><td class="small">${esc(s.notiz||"")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Keine Personen.</p>`}</div>`;
 }
 function mehrfachLoeschen(ps){
@@ -3781,7 +3923,7 @@ function teamShowConflicts(selected){
   const record=S[item.collection][item.record]||{};
   const type={bewerbe:"Bewerb",schuetzen:"Person",ergebnisse:"Ergebnis"}[item.collection];
   const name=record.name||(record.nachname?sName(record):record.sid?sName(S.schuetzen[record.sid]):"");
-  const labels={punkte:"Serie",teilnehmer:"Teilnehmer",plan:"Aufstellung",staende:"Stände",sid:"Person",notiz:"Notiz",vorname:"Vorname",nachname:"Nachname",verein:"Verein",geburtsjahr:"Geburtsjahr",wbkNr:"WBK-Nr.",status:"Status",bezahlt:"Altes Bezahlt-Häkchen",bezahltGeprueft:"Altes Häkchen geprüft",zahlungen:"Zahlung",cent:"Gezahlter Betrag",lucky:"Lucky"};
+  const labels={punkte:"Serie",teilnehmer:"Teilnehmer",plan:"Aufstellung",staende:"Stände",sid:"Person",notiz:"Notiz",vorname:"Vorname",nachname:"Nachname",verein:"Verein",landesverband:"Landesverband",geburtsjahr:"Geburtsjahr",wbkNr:"WBK-Nr.",status:"Status",bezahlt:"Altes Bezahlt-Häkchen",bezahltGeprueft:"Altes Häkchen geprüft",zahlungen:"Zahlung",cent:"Gezahlter Betrag",lucky:"Lucky"};
   const zahlungsKonflikt=item.path[0]==="zahlungen";
   const field=item.path.map((part,index)=>typeof part==="object"?part.id:
     zahlungsKonflikt&&index===1?record.zahlungen?.[part]?.name||"Antritt":
@@ -3837,7 +3979,7 @@ async function teamSave(){
 function teamBackupReview(data,fileName,synced){
   const plan=KSVTeam.planBackup(S,data),revision=AENDERUNG,choices=[];
   let selected=0;
-  const labels={name:"Name",vorname:"Vorname",nachname:"Nachname",geburtsjahr:"Geburtsjahr",verein:"Verein",wbkNr:"WBK-Nr.",
+  const labels={name:"Name",vorname:"Vorname",nachname:"Nachname",geburtsjahr:"Geburtsjahr",verein:"Verein",landesverband:"Landesverband",wbkNr:"WBK-Nr.",
     notiz:"Notiz",geschlecht:"Geschlecht",klasse:"Klasse",gast:"Gast",bezahlt:"Altes Bezahlt-Häkchen",bezahltGeprueft:"Altes Häkchen geprüft",cent:"Gezahlter Betrag",status:"Status",
     mannschaften:"Mannschaften",mitglieder:"Mitglieder",organisation:"Organisation",gemischt:"Gemischte Altersklassen",ffwgkMannschaftswertung:"FFWGK-Mannschaftswertung",
     ffwgkOrganisation:"FFWGK-Organisationsebene",ffwgkLandesverband:"Landesverband",ffwgkWertungsrahmen:"FFWGK-Wertungsrahmen",
@@ -3995,7 +4137,7 @@ function ffwgkMannschaftDialog(b,id){
     <div class="row ffwgk-formular-felder">
       <div><label for="ffwgkTeamOrganisation">${ffwgkOrganisationsBezeichnung(b)}</label>
       <select id="ffwgkTeamOrganisation" required><option value="">Auswählen …</option>${[...organisationen].sort((a,c)=>a[1].localeCompare(c[1],"de-AT")).map(([key,name])=>
-        `<option value="${esc(key)}"${organisation===key?" selected":""}>${esc(name)}</option>`).join("")}</select></div>
+        `<option value="${esc(key)}"${organisation===key?" selected":""}>${esc(ffwgkLandesebene(b)?landesverbandBeschriftung(name):name)}</option>`).join("")}</select></div>
       <div><label for="ffwgkTeamKlasse">Mannschaftsklasse</label>
       <select id="ffwgkTeamKlasse" required><option value="">Auswählen …</option>${ffwgkTeamgruppen(b).map(klasse=>
         `<option value="${klasse}"${vorher?.klasse===klasse?" selected":""}>${klasse==="SUPER"?"Supermannschaft":KLASSEN[klasse]}</option>`).join("")}</select></div>
@@ -4295,9 +4437,11 @@ function schuetzeDialog(s,onSaved){
   <div class="row"><div><label>Vorname</label><input id="dVor" value="${esc(s.vorname)}"></div><div><label>Nachname</label><input id="dNach" value="${esc(s.nachname)}"></div></div>
   <div class="row" style="margin-top:10px"><div><label>Geburtsjahr</label><input type="number" id="dJg" value="${esc(s.geburtsjahr)}" placeholder="z. B. 1975"></div>
   <div><label>Geschlecht</label><select id="dG"><option value="m" ${s.geschlecht==="m"?"selected":""}>männlich</option><option value="w" ${s.geschlecht==="w"?"selected":""}>weiblich</option><option value="x" ${s.geschlecht==="x"?"selected":""}>inter / divers</option></select></div></div>
-  <div class="row" style="margin-top:10px"><div><label>Verein</label><input id="dVer" value="${esc(s.verein)}"></div>
-  <div><label for="dMail">Email-Adresse</label><input id="dMail" type="email" autocomplete="email" maxlength="254" value="${esc(s.email||"")}"></div></div>
-  <div style="margin-top:10px"><label for="dNot">Notiz</label><input id="dNot" value="${esc(s.notiz||"")}"></div>
+  <div class="row" style="margin-top:10px"><div><label for="dVer">Verein</label><input id="dVer" value="${esc(s.verein)}"></div>
+  <div><label for="dLandesverband">Landesverband</label><select id="dLandesverband"><option value="">Nicht angegeben</option>
+    ${landesverbandOptionen(s.landesverband)}</select></div></div>
+  <div class="row" style="margin-top:10px"><div><label for="dMail">Email-Adresse</label><input id="dMail" type="email" autocomplete="email" maxlength="254" value="${esc(s.email||"")}"></div>
+  <div><label for="dNot">Notiz</label><input id="dNot" value="${esc(s.notiz||"")}"></div></div>
   <div class="notice" id="dDup" style="display:none;margin-top:10px"></div>
   <div class="right">${!n?`<button class="b d" id="dDel">Löschen</button>`:""}<button class="b g" id="dAbbr">Abbrechen</button><button class="b" id="dOk">Speichern</button></div>`,()=>{
     $("#dVor").focus();
@@ -4312,6 +4456,7 @@ function schuetzeDialog(s,onSaved){
         del("schuetzen",s.id);batch=ob;saveLocal();render(true);toast(`${sName(s)} gelöscht.`)}),"Weiter …")};
     $("#dOk").onclick=()=>{
       const o={...s,id:s.id||uid(),vorname:$("#dVor").value.trim(),nachname:$("#dNach").value.trim(),geburtsjahr:$("#dJg").value.trim(),geschlecht:$("#dG").value,verein:$("#dVer").value.trim(),notiz:$("#dNot").value.trim()};
+      o.landesverband=$("#dLandesverband").value;
       if(!o.nachname&&!o.vorname){toast("Bitte einen Namen eingeben.");return}
       const email=$("#dMail").value.trim();
       if(email&&!gueltigeUrkundenEmail(email)){toast("Bitte die E-Mail-Adresse prüfen.");$("#dMail").focus();return}
@@ -4335,9 +4480,18 @@ function loeschWort(was,ok){
     $("#cNo").onclick=closeModal;btn.onclick=()=>{if(!pr())return;closeModal();ok()}});
 }
 function bestaetigen(text,ok,label,cls){modal(`<p>${text}</p><div class="right"><button class="b g" id="cNo">Abbrechen</button><button class="b ${cls||"d"}" id="cYes">${label||"Ja, löschen"}</button></div>`,()=>{$("#cNo").onclick=closeModal;$("#cYes").onclick=()=>{closeModal();ok()}})}
-function melde(b,sid){
-  if(teilnahme(b,sid))return;
-  put("bewerbe",{...b,teilnehmer:[...(b.teilnehmer||[]),{sid,klasse:"",gast:false,gemeldet:today()}]});
+function teilnehmerMeldung(b,sid,gemeldet=today()){
+  const meldung={sid,klasse:"",gast:false,gemeldet};
+  if(ffwgkNational(b)){
+    const verband=ffwgkOrganisationName(S.schuetzen[sid]?.landesverband);
+    if(FFWGK_LANDESVERBAENDE.includes(verband))meldung.ffwgkLandesverband=verband;
+  }
+  return meldung;
+}
+function melde(b,sid,gemeldet){
+  const aktuell=S.bewerbe[b.id];
+  if(!aktuell||teilnahme(aktuell,sid))return;
+  put("bewerbe",{...aktuell,teilnehmer:[...(aktuell.teilnehmer||[]),teilnehmerMeldung(aktuell,sid,gemeldet)]});
 }
 function personenCsvZeilen(text){
   const zeilen=[];
@@ -4508,7 +4662,7 @@ async function regelwerkIndexseite(pdf,nummer){
   }
   return {text,positionen};
 }
-async function regelwerkOeffnen(regelwerk,startseite=1,startposition=null){
+async function regelwerkOeffnen(regelwerk,startseite=1,startposition=null,suchbegriff=""){
   const dialog=document.createElement("dialog");
   dialog.className="regelwerk-dialog";
   dialog.setAttribute("aria-labelledby","regelwerkTitel");
@@ -4517,7 +4671,7 @@ async function regelwerkOeffnen(regelwerk,startseite=1,startposition=null){
     <a class="regelwerk-link" href="${esc(regelwerk.datei)}#page=${startseite}" target="_blank" rel="noopener">${ICO.dokument}PDF separat öffnen</a>
     <button class="b g" type="button" data-pdf-schliessen autofocus>Schließen</button>
   </div>
-  <div><label for="regelwerkSuche">Im Regelwerk suchen</label>
+  <div><label for="regelwerkSuche">Suche in ${esc(regelwerk.name)}</label>
     <input id="regelwerkSuche" type="search" maxlength="120" placeholder="Suchbegriff oder Regelnummer" autocomplete="off" enterkeyhint="search" disabled>
     <p class="small muted" role="status">Suche wird vorbereitet …</p>
   </div>
@@ -4530,6 +4684,7 @@ async function regelwerkOeffnen(regelwerk,startseite=1,startposition=null){
   <div class="regelwerk-seite" tabindex="0" aria-label="PDF-Seitenansicht"><p>PDF wird geladen …</p></div>`;
   document.body.append(dialog);
   const suchfeld=dialog.querySelector("#regelwerkSuche"),status=dialog.querySelector("[role=status]");
+  suchfeld.value=suchbegriff;
   const trefferliste=dialog.querySelector(".regelwerk-treffer"),seitenansicht=dialog.querySelector(".regelwerk-seite");
   const seitenstand=dialog.querySelector("[data-pdf-nummer]"),zurueck=dialog.querySelector("[data-pdf-zurueck]"),weiter=dialog.querySelector("[data-pdf-weiter]");
   const abbruch=new AbortController(),suchindex=[];
@@ -4626,7 +4781,7 @@ async function regelwerkOeffnen(regelwerk,startseite=1,startposition=null){
     for(let nummer=1;dialog.open&&nummer<=pdf.numPages;nummer++)suchindex.push(await regelwerkIndexseite(pdf,nummer));
     if(!dialog.open)return;
     suchfeld.disabled=false;
-    status.textContent="";
+    suchfeld.oninput();
   }catch(error){
     if(dialog.open)status.textContent="Die Suche ist für dieses PDF gerade nicht verfügbar.";
   }
@@ -4743,16 +4898,16 @@ function xlsxDatei(sheets){
 function excelSchuetzen(){
   const jahr=new Date().getFullYear(),GES={w:"weiblich",x:"inter / divers",m:"männlich"};
   const list=Object.values(S.schuetzen).sort((x,y)=>sName(x).localeCompare(sName(y),"de"));
-  const R=[[],[{v:"Schützenliste – "+VEREIN.name,s:1}],[{v:`Stand: ${fmtD(today())} · ${list.length} Personen · Klasse nach FFWGK für ${jahr}`,s:2}],[]],M=["A3:L3"];
-  R.push(["Nachname","Vorname","Geburtsjahr","Alter "+jahr,"Geschlecht","Klasse "+jahr,"Verein","E-Mail","Notiz","Bewerbe (Anzahl)","Bewerbe","Ergebnisse"].map(v=>({v,s:3})));
+  const R=[[],[{v:"Schützenliste – "+VEREIN.name,s:1}],[{v:`Stand: ${fmtD(today())} · ${list.length} Personen · Klasse nach FFWGK für ${jahr}`,s:2}],[]],M=["A3:M3"];
+  R.push(["Nachname","Vorname","Geburtsjahr","Alter "+jahr,"Geschlecht","Klasse "+jahr,"Verein","Landesverband","E-Mail","Notiz","Bewerbe (Anzahl)","Bewerbe","Ergebnisse"].map(v=>({v,s:3})));
   list.forEach((s,i)=>{const alt=i%2===0,C=alt?7:5,L=alt?6:4;
     const bw=Object.values(S.bewerbe).filter(b=>teilnahme(b,s.id)).sort((a,b)=>(a.start||"").localeCompare(b.start||""));
     const jg=Number(s.geburtsjahr)||"";
     R.push([{v:s.nachname||"",s:L},{v:s.vorname||"",s:L},{v:jg,s:C},{v:jg?jahr-jg:"",s:C},{v:GES[s.geschlecht]||GES.m,s:L},
-      {v:KLASSEN[s.geschlecht==="x"?"I":altersKlasse(s,{start:String(jahr)})],s:L},{v:s.verein||"",s:L},{v:s.email||"",s:L},{v:s.notiz||"",s:L},
+      {v:KLASSEN[s.geschlecht==="x"?"I":altersKlasse(s,{start:String(jahr)})],s:L},{v:s.verein||"",s:L},{v:s.landesverband||"",s:L},{v:s.email||"",s:L},{v:s.notiz||"",s:L},
       {v:bw.length,s:C},{v:bw.map(b=>b.name).join(", "),s:L},{v:Object.values(S.ergebnisse).filter(r=>r.sid===s.id).length,s:C}])});
   if(!list.length)R.push([{v:"Keine Personen angelegt.",s:4}]);
-  return xlsxDatei([{name:"Schützen",rows:R,merges:M,heights:{0:54,1:24,2:20},cols:[20,16,11,9,14,16,24,34,30,10,40,11],quer:true}]);
+  return xlsxDatei([{name:"Schützen",rows:R,merges:M,heights:{0:54,1:24,2:20},cols:[20,16,11,9,14,16,24,18,34,30,10,40,11],quer:true}]);
 }
 function ausschreibungsBlatt(b,aus){
   const R=[[{v:"Ausschreibung – "+b.name,s:1}],[]],H={0:24},BR=100;
@@ -5464,6 +5619,20 @@ function bind(){
   onAll("[data-regelwerk]","click",(link,event)=>{
     if(regelwerkInApp(event))regelwerkOeffnen(REGELWERKE[link.dataset.regelwerk]);
   });
+  onAll("[data-regelwerk-suchbegriff]","input",feld=>{
+    regelwerkSuchbegriffe[feld.dataset.regelwerkSuchbegriff]=feld.value;
+  });
+  onAll("[data-regelwerk-suche]","submit",(formular,event)=>{
+    const regelwerk=REGELWERKE[formular.dataset.regelwerkSuche];
+    const begriff=formular.elements.suchbegriff.value.trim();
+    if(!begriff){event.preventDefault();return}
+    if(regelwerkInApp(event))regelwerkOeffnen(regelwerk,1,null,begriff);
+    else{
+      event.preventDefault();
+      window.open(regelwerk.datei,"_blank","noopener");
+      toast("Verwende die Suche im geöffneten PDF.");
+    }
+  });
   document.querySelectorAll("[data-addx]").forEach(bt=>{bt.addEventListener("mousedown",e=>e.preventDefault());bt.addEventListener("click",()=>{
     const i=document.getElementById(bt.dataset.addx);if(!i)return;i.value=(i.value||"")+"x";i.dataset.dirty="1";i.dispatchEvent(new Event("input"));i.focus()})});
   const b=UI.bewerbId&&S.bewerbe[UI.bewerbId];
@@ -5535,7 +5704,7 @@ function bind(){
       if(vis.every(id=>mk.has(id)))vis.forEach(id=>mk.delete(id));else vis.forEach(id=>mk.add(id));render(true)});
     on("tnMarkLeer","click",()=>{UI.tnMark=new Set();render(true)});
     on("tnMarkMelden","click",()=>{const ids=[...(UI.tnMark||[])].filter(id=>S.schuetzen[id]&&!teilnahme(S.bewerbe[b.id],id));if(!ids.length)return;
-      const cur=S.bewerbe[b.id];put("bewerbe",{...cur,teilnehmer:[...(cur.teilnehmer||[]),...ids.map(sid=>({sid,klasse:"",gast:false,gemeldet:today()}))]});
+      const cur=S.bewerbe[b.id],gemeldet=today();put("bewerbe",{...cur,teilnehmer:[...(cur.teilnehmer||[]),...ids.map(sid=>teilnehmerMeldung(cur,sid,gemeldet))]});
       UI.tnMark=new Set();toast(ids.length+" Schützen gemeldet.")});
     on("tnNeu","click",()=>schuetzeDialog(null,o=>{melde(S.bewerbe[b.id],o.id);toast(sName(o)+" angelegt und gemeldet.")}));
     bindZeitplan(b);
@@ -6286,7 +6455,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v174";
+const APP_VERSION="team-v192";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})
@@ -6334,6 +6503,7 @@ async function appStart(){
     kopfleistenBeobachter=new ResizeObserver(kopfleistenMessen);
     kopfleistenBeobachter.observe($("header"));
   }else window.addEventListener("resize",kopfleistenMessen);
+  window.addEventListener("resize",teilnehmerSpaltenAnpassen);
   if(TEAM.data){
     TEAM.say(navigator.onLine?"Abgleich wartet":"Offline");
     TEAM.kick(0);

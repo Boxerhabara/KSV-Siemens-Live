@@ -561,7 +561,7 @@ globalThis.KSVTeam = (() => {
     for (const item of rows.schuetzen) {
       const id = people.get(item.id);
       if (!id) continue;
-      if (["nachname", "vorname", "verein", "geschlecht", "notiz"].some(key => item[key] != null && typeof item[key] !== "string") ||
+      if (["nachname", "vorname", "verein", "landesverband", "geschlecht", "notiz"].some(key => item[key] != null && typeof item[key] !== "string") ||
           (item.alias != null && (!Array.isArray(item.alias) || !item.alias.every(validId)))) {
         throw new Error("Ungültige Personendaten in der Backup-Datei.");
       }
@@ -1073,5 +1073,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v174", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
+  return { version: "team-v192", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
 })();

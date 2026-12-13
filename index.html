@@ -22,7 +22,11 @@
   :root{--bg:#121a1d;--card:#1b2529;--ink:#e6eef0;--muted:#97a9af;--line:#2c3a3f;--accsoft:#163538;--warnsoft:#3a271b;--dg-ohne-schuetzen-bg:#121516;}
 }
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;min-height:100vh;isolation:isolate;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body::before{
+  content:"";position:fixed;inset:var(--kopfhoehe,66px) 0 0;z-index:-1;pointer-events:none;opacity:.04;
+  background:var(--vereinslogo,none) no-repeat center / min(620px,78vw,74vh) auto;
+}
 header{
   display:grid;grid-template-columns:minmax(0,max-content) minmax(max-content,1fr) auto auto;
   grid-template-areas:"brand nav save data";align-items:center;gap:5px 9px;
@@ -239,6 +243,13 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 #antritte-tabelle button.b.sm{min-height:28px;padding:2px 7px;font-size:13px}
 #antritte-tabelle select[data-assign]{min-height:28px;padding:2px 5px}
 #antritte-tabelle .pill{padding-inline:6px}
+#antritte-tabelle .notiz-wertungsfolge{min-width:205px}
+#antritte-tabelle td.notiz-wertungsfolge{padding-block:5px;overflow-wrap:anywhere}
+.wertungsfolge{padding:5px 8px;line-height:1.35;border-inline-start:3px solid var(--acc);border-radius:4px;background:var(--accsoft)}
+.wertungsfolge.warnung{border-inline-start-color:var(--warn);background:var(--warnsoft)}
+.wertungsfolge.ruecknahme{border-inline-start-color:var(--muted);background:var(--bg)}
+.wertungsfolge + .wertungsfolge,.antritt-notiz + .wertungsfolge{margin-top:4px}
+.wertungsfolge-regel{display:block;color:var(--ink);font-size:12px;font-weight:600;margin-top:2px}
 @media (max-width:780px){
   #antritte-tabelle table{font-size:13px}
   #antritte-tabelle th{font-size:11px}
@@ -430,6 +441,9 @@ body.mituhr main{padding-bottom:90px}
 .uhrsound label{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;margin:0;padding:4px;min-height:32px}
 .uhrsound input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
 .uhrhinweis{margin:4px 0 0}
+#uhrMini{touch-action:manipulation}
+#uhrMini>*{pointer-events:none}
+#uhrMiniSymbol{display:flex}
 #uhrMini{position:fixed;right:16px;bottom:16px;z-index:15;display:flex;align-items:center;gap:10px;background:var(--acc2);color:#fff;border:none;border-radius:14px;padding:10px 18px;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;font:inherit}#uhrMini[hidden]{display:none}#uhrMini .tabico{width:26px;height:26px;margin:0}#uhrMini .mlab{font-size:13px;opacity:.85}#uhrMini .mzeit{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}#uhrMini .mzeit .uhrz{color:rgba(255,255,255,.75)}#uhrMini.pause{background:#5d6f76}#uhrMini.ende{background:#c62828;animation:uhrblink 1s infinite}@keyframes uhrblink{50%{opacity:.6}}@media print{#uhrMini{display:none!important}}
 .uhranz.lgelb{color:#e0a800;animation:uhrblink .8s infinite}.uhranz.lrot{color:#c62828;animation:uhrblink .5s infinite}.uhranz.lende{color:#c62828}#uhrMini.gelb{background:#c99700;animation:uhrblink .8s infinite}
 .uhrtitel{font-size:15px;font-weight:600;color:var(--muted)}
@@ -714,11 +728,15 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
   <a id="teamLoginLink" href="#daten">Zur Anmeldung</a>
 </aside>
 <main id="app"></main>
-<button id="uhrMini" type="button" hidden></button>
+<button id="uhrMini" type="button" aria-label="Zur Stoppuhr des Bewerbs" hidden>
+  <span id="uhrMiniSymbol" aria-hidden="true"></span>
+  <span class="mlab" id="uhrMiniLabel">Stoppuhr</span>
+  <span class="mzeit"><span id="uhrMiniZeit">00:00</span><span class="uhrz" id="uhrMiniZehntel">,0</span></span>
+</button>
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v192"></script>
+<script src="ksv-sync.js?v=team-v196"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1676,7 +1694,15 @@ try{
 }catch(e){}
 function uhrSoundSpeichern(){try{localStorage.setItem("ksv_uhr_sound",JSON.stringify({start:UHR.sStart,ende:UHR.sEnde,ipsc:UHR.ipsc}))}catch(e){}}
 function uhrZeit(){return UHR.basis+(UHR.laeuft?Date.now()-UHR.start:0)}
-function uhrText(ms,zehntel){ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,z=Math.floor(ms/100)%10;return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}${zehntel?`<span class="uhrz">,${z}</span>`:""}`}
+function uhrZeitteile(ms){
+  ms=Math.max(0,ms);
+  const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,z=Math.floor(ms/100)%10;
+  return {zeit:`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`,zehntel:`,${z}`};
+}
+function uhrText(ms,mitZehntel){
+  const {zeit,zehntel}=uhrZeitteile(ms);
+  return zeit+(mitZehntel?`<span class="uhrz">${zehntel}</span>`:"");
+}
 function uhrAnzeigeMs(){return UHR.modus==="count"?Math.max(0,UHR.dauer-uhrZeit()):uhrZeit()}
 const UHR_PROG={lade:{s:60,name:"60s Laden",ico:"patrone"},b20:{s:20,name:"20s Bewerb",ico:"ziel"},b60:{s:60,name:"60s Bewerb",ico:"ziel"},b150:{s:150,name:"150s Bewerb",ico:"ziel"}};
 function uhrProg(){return UHR.lade&&UHR_PROG[UHR.lade]||null}
@@ -1690,13 +1716,22 @@ function uhrTick(){
 }
 function uhrMiniUpdate(){
   const el=document.getElementById("uhrMini");if(!el)return;
-  const aufUhr=!!document.getElementById("uhrAnz");
-  const sichtbar=(UHR.laeuft||UHR.fertig||UHR.basis>0)&&!aufUhr;
+  const aufUhr=UI.bewerbId===UHR.bid&&!!document.getElementById("uhrAnz");
+  const sichtbar=!!(UHR.warte||UHR.laeuft||UHR.fertig||UHR.basis>0)&&!aufUhr;
   document.body.classList.toggle("mituhr",sichtbar);el.hidden=!sichtbar;if(!sichtbar)return;
   const cd=UHR.modus==="count",ms=uhrAnzeigeMs();
   const st=uhrLadeStufe(),abgelaufen=UHR.fertig||st==="lende";
-  el.classList.toggle("ende",abgelaufen||st==="lrot");el.classList.toggle("gelb",st==="lgelb");el.classList.toggle("pause",!UHR.laeuft&&!abgelaufen);
-  el.innerHTML=`${ICO.uhr}<span class="mlab">${cd?"Countdown":uhrProg()?uhrProg().name:"Stoppuhr"}</span><span class="mzeit">${abgelaufen?"Zeit abgelaufen!":uhrText(cd?Math.ceil(ms/100)*100:ms,true)}</span>`;
+  el.classList.toggle("ende",abgelaufen||st==="lrot");el.classList.toggle("gelb",st==="lgelb");el.classList.toggle("pause",!UHR.warte&&!UHR.laeuft&&!abgelaufen);
+  const {zeit,zehntel}=uhrZeitteile(cd?Math.ceil(ms/100)*100:ms);
+  const anzeigen=[
+    ["uhrMiniLabel",cd?"Countdown":uhrProg()?.name||"Stoppuhr"],
+    ["uhrMiniZeit",UHR.warte?"Start wartet …":abgelaufen?"Zeit abgelaufen!":zeit],
+    ["uhrMiniZehntel",UHR.warte||abgelaufen?"":zehntel]
+  ];
+  for(const [id,text] of anzeigen){
+    const feld=document.getElementById(id);
+    if(feld.textContent!==text)feld.textContent=text;
+  }
 }
 function uhrBewerbOeffnen(){
   if(!UHR.bid||!S.bewerbe[UHR.bid]){toast("Der Bewerb dieser Stoppuhr ist nicht mehr verfügbar.");return}
@@ -2435,6 +2470,109 @@ function sonderNotiz(r){
     return [`Serie ${i+1}: ${SONDERARTEN[e.art]}${e.wertung?.abzug?` (−${e.wertung.abzug})`:""}`];
   }).join(" · ");
 }
+function sonderRegelnummer(r,e){
+  if(e.art==="stoerung")return Number(e.nr)>=3?"7.4.6":"7.4.3–7.4.6";
+  if(e.art==="verhalten")return VERHALTEN_ALLGEMEIN.has(e.verstoss)?"":"11.4.3";
+  if(e.art==="reshoot"){
+    const gruende=e.status==="zurueckgenommen"?(e.ersetzt||[]).map(id=>r.wertungsprotokoll?.[id]?.grund):[e.grund];
+    const regeln=gruende.map(grund=>RESHOOT_REGELN[grund]).find(Array.isArray);
+    return regeln?.join(" · ")||"7.4.8";
+  }
+  return SONDERREGELN[e.art]||"";
+}
+function sonderRegelbezug(b,r,e){
+  const nummer=sonderRegelnummer(r,e);
+  if(!nummer)return null;
+  const quelle=(e.ffwgk??ffwgkSonderwertung(b,r,e.serie))?"FFWGK":"FFWGK-Vorlage";
+  return {quelle,nummer};
+}
+function sonderWertungsfolge(b,e,r,historisch=false){
+  const i=e.serie,serie=b.serien?.[i],einheit=sonderEinheit(b,i),verhalten=e.art==="verhalten";
+  const aktuell=verhalten?r.verhalten?.[i]:r.sonderstatus?.[i];
+  if(e.status==="zurueckgenommen"){
+    return {text:!historisch&&(verhalten?aktuell?.offen:aktuell==="offen")
+      ?"Rücknahme erfasst. Wertung offen.":"Wertung zurückgenommen.",ton:"ruecknahme"};
+  }
+  if(e.status!=="bestaetigt"||!historisch&&(!aktuell||(verhalten?aktuell.offen:aktuell==="offen"))){
+    return {text:verhalten&&aktuell?.offen&&!historisch?aktuell.text:"Wertung offen. Entscheidung prüfen.",ton:"warnung"};
+  }
+  const entscheidung=verhalten?(historisch?e.wertung||sonderVorschlag(e,0,serie,einheit):aktuell):e.wertung;
+  if(entscheidung?.dq||e.art==="dq")return {text:"Disqualifiziert für den gesamten Bewerb.",ton:"warnung"};
+  if(!historisch&&!verhalten&&r.trefferFehler===i)return {text:"Wertung offen. Treffer prüfen.",ton:"warnung"};
+
+  const abzug=entscheidung?.abzug||0;
+  if(verhalten){
+    if(!abzug)return {titel:entscheidung?.text||SONDERARTEN.verhalten,
+      text:einheit==="Punkte"?"Keine Änderung der Punktezahl.":"Keine Änderung der Ringzahl."};
+    const nachher=historisch?null:r.serien?.[i],vorher=Number.isFinite(nachher)?nachher+abzug:null;
+    const text=Number.isFinite(nachher)||historisch?`${num(abzug)} ${einheit} Abzug.`:`${num(abzug)} ${einheit} Abzug vorgesehen. Serienwert offen.`;
+    return {text,
+      vorher,nachher,einheit,ton:"warnung"};
+  }
+  const nachher=entscheidung?.wert,nachherX=entscheidung?.xs;
+  let text,vorher=e.vorher?.wert,vorherX=e.vorher?.xs;
+  switch(e.art){
+    case "spaet": {
+      const treffer=serie&&sonderTreffer(e.treffer||"",serie);
+      const max=Math.floor(Number(serie?.maxRing)||10);
+      const punkte=t=>schussPunktwert(t.toLowerCase(),max);
+      if(treffer?.length){
+        const bester=treffer.reduce((a,t)=>punkte(t)>punkte(a)||punkte(t)===punkte(a)&&t==="X"?t:a);
+        vorher=treffer.reduce((sum,t)=>sum+punkte(t),0);
+        vorherX=treffer.filter(t=>t==="X").length;
+        text=`Bester Treffer (${bester==="F"?"0":bester}) gestrichen.`;
+      }else text="Bester Treffer gestrichen.";
+      break;
+    }
+    case "stoerung":
+      text=Number(e.nr)>=3?"Treffer der betroffenen Serie gewertet.":"Niedrigste Treffer aus Erst- und Nachserie gewertet.";
+      break;
+    case "reshoot":
+      text="Ersatzserie zählt.";
+      break;
+    case "mehr":
+      text="Niedrigste Treffer gewertet.";
+      break;
+    case "kreuz":
+      text=e.erfassung==="unklar"?"Beste Treffer gewertet.":e.erfassung==="verursacher"
+        ?"Fehlende Treffer als 0 gewertet.":"Eindeutig zugeordnete Treffer gewertet.";
+      break;
+    case "abzug":
+      text=abzug?`${num(abzug)} ${einheit} Abzug.`:"Ringabzug übernommen.";
+      break;
+    case "korrektur":
+      text="Korrigierte Treffer übernommen.";
+      break;
+    default:
+      text="Bestätigte Wertung übernommen.";
+  }
+  if(abzug&&e.art!=="abzug")text+=` Zusätzlich ${num(abzug)} ${einheit} Abzug.`;
+  const abgewertet=abzug||e.art==="spaet"||Number.isFinite(nachher)&&Number.isFinite(vorher)&&nachher<vorher;
+  return {text,vorher,nachher,einheit,vorherX,nachherX,ton:abgewertet?"warnung":""};
+}
+function sonderWertungszahlen(folge,trennzeichen){
+  const {vorher,nachher,einheit,vorherX,nachherX}=folge;
+  const wert=Number.isFinite(nachher)?`${Number.isFinite(vorher)&&vorher!==nachher?num(vorher)+trennzeichen:""}${num(nachher)} ${einheit}`:"";
+  const innenzehner=Number.isFinite(vorherX)&&Number.isFinite(nachherX)&&vorherX!==nachherX?`${num(vorherX)}${trennzeichen}${num(nachherX)} X`:"";
+  return [wert,innenzehner].filter(Boolean).join(" · ");
+}
+function ueberblickWertungsfolgen(b,r){
+  const eintraege=[...sonderKoepfe(r),...sonderKoepfe(r,true)].flatMap(([,koepfe])=>koepfe);
+  return eintraege.sort((a,b)=>a.serie-b.serie||String(a.zeit||"").localeCompare(String(b.zeit||""))).map(e=>{
+    const folge=sonderWertungsfolge(b,e,r);
+    return {...folge,titel:folge.titel||SONDERARTEN[e.art]||"Sonderwertung",serie:e.serie,
+      regel:sonderRegelbezug(b,r,e)};
+  });
+}
+function ueberblickNotiz(notiz,folgen){
+  return (notiz?`<div class="antritt-notiz">${esc(notiz)}</div>`:"")+folgen.map(folge=>{
+    const zahlen=sonderWertungszahlen(folge," → ");
+    const serie=Number.isInteger(folge.serie)?` · Serie ${folge.serie+1}`:"";
+    return `<div class="wertungsfolge ${folge.ton||""}"><div><b>${esc(folge.titel)}</b><span class="muted">${serie}</span></div>
+      <div>${esc(folge.text)}</div>${zahlen?`<div><b>${esc(zahlen)}</b></div>`:""}
+      <small class="wertungsfolge-regel">${folge.regel?esc(`${folge.regel.quelle} ${folge.regel.nummer}`):"Kein fester Regelbezug hinterlegt"}</small></div>`;
+  }).join("");
+}
 function summe(r){return Math.round((r.serien||[]).reduce((a,v)=>a+(v==null||v===""?0:Number(v)),0)*10)/10}
 function standFrei(r){
   return !!r.dg&&!r.sid&&!(r.serien||[]).some(v=>v!=null&&v!=="")&&
@@ -2687,10 +2825,13 @@ function tblAntritte(b,list,imUeberblick=false){
     name:r=>[S.schuetzen[r.sid]?sName(S.schuetzen[r.sid]):""],
     serien:r=>(r.serien||[]).map(v=>leer(v)?null:Number(v)),
     gesamt:r=>[summe(r),xSumme(r)],
-    notiz:r=>[r.notiz]
+    notiz:(r,folgen)=>[r.notiz||folgen[0]?.titel]
   };
   const textSortierung=new Intl.Collator("de",{numeric:true,sensitivity:"base"});
-  const zeilen=list.map(r=>wertungsErgebnis(b,r,disqualifizierte)).map(r=>({r,werte:sortierwerte[sortierung.k](r)})).sort((a,b)=>{
+  const zeilen=list.map(r=>wertungsErgebnis(b,r,disqualifizierte)).map(r=>{
+    const folgen=imUeberblick?ueberblickWertungsfolgen(b,r):[];
+    return {r,folgen,werte:sortierwerte[sortierung.k](r,folgen)};
+  }).sort((a,b)=>{
     for(let i=0;i<Math.max(a.werte.length,b.werte.length);i++){
       const x=a.werte[i],y=b.werte[i],xLeer=leer(x),yLeer=leer(y);
       if(xLeer!==yLeer)return xLeer?1:-1;
@@ -2708,9 +2849,9 @@ function tblAntritte(b,list,imUeberblick=false){
     return `<th scope="col" class="sortth antritt-sortkopf ${cls}"${status}><button type="button" id="antrittSort-${k}" data-antrittsort="${k}">${titel} <span class="sortpfeil" aria-hidden="true">${pfeil}</span></button></th>`;
   };
   return `<div class="tw"${imUeberblick?' id="antritte-tabelle" data-keepscroll':""}><table><thead><tr>
-  ${th("datum","Datum")}${th("durchgang","Durchgang")}${th("stand","Stand")}${th("kaliber","Kal.")}${th("name","Name")}${imUeberblick?'<th scope="col" class="namensaktion-spalte">Name ändern</th>':""}${th("serien","Serien")}${th("gesamt","Gesamt","n")}${th("notiz","Notiz")}<th></th></tr></thead><tbody>
-  ${zeilen.map(({r})=>`<tr><td>${fmtD(r.datum)}</td><td>${nummern.get(r.dg)??"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${esc(r.kal)}</span>`:"–"}</td>${namensZellen(b,r,imUeberblick)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
-  <td class="n"><b>${r.disqualifiziert?"–":num(summe(r))}</b>${!r.disqualifiziert&&xSumme(r)?` <span class="small" style="color:var(--acc)">${xSumme(r)}x</span>`:""}${sonderStatusText(r)?`<span class="small sonder-status">${sonderStatusText(r)}</span>`:serienVollstaendig(b,r)?"":`<div><span class="pill w">läuft ${r.serien.filter(v=>v!=null&&v!=="").length}/${b.serien.length}</span></div>`}</td><td class="small">${esc([r.notiz,sonderNotiz(r)].filter(Boolean).join(" · "))}</td>
+  ${th("datum","Datum")}${th("durchgang","Durchgang")}${th("stand","Stand")}${th("kaliber","Kal.")}${th("name","Name")}${imUeberblick?'<th scope="col" class="namensaktion-spalte">Name ändern</th>':""}${th("serien","Serien")}${th("gesamt","Gesamt","n")}${imUeberblick?th("notiz","Notiz / Wertungsfolge","notiz-wertungsfolge"):th("notiz","Notiz")}<th></th></tr></thead><tbody>
+  ${zeilen.map(({r,folgen})=>`<tr><td>${fmtD(r.datum)}</td><td>${nummern.get(r.dg)??"–"}</td><td>${esc(r.stand||"–")}</td><td>${r.kal?`<span class="pill">${esc(r.kal)}</span>`:"–"}</td>${namensZellen(b,r,imUeberblick)}<td class="ser-small">${(r.serien||[]).map((v,i)=>serAnzeige(v,(r.xs||[])[i])).join(" · ")}</td>
+  <td class="n"><b>${r.disqualifiziert?"–":num(summe(r))}</b>${!r.disqualifiziert&&xSumme(r)?` <span class="small" style="color:var(--acc)">${xSumme(r)}x</span>`:""}${sonderStatusText(r)?`<span class="small sonder-status">${sonderStatusText(r)}</span>`:serienVollstaendig(b,r)?"":`<div><span class="pill w">läuft ${r.serien.filter(v=>v!=null&&v!=="").length}/${b.serien.length}</span></div>`}</td>${imUeberblick?`<td class="small notiz-wertungsfolge">${ueberblickNotiz(r.notiz,folgen)}</td>`:`<td class="small">${esc([r.notiz,sonderNotiz(r)].filter(Boolean).join(" · "))}</td>`}
   <td class="n" style="white-space:nowrap">${r.antrittStatus==="wartet"&&globalThis.KSVTeam?.antrittEntscheiden?`<button class="b g sm" data-antritt-konflikt="${esc(r.id)}">${antrittStatusText(r)}</button> `:r.antrittStatus?`<span class="pill w">${antrittStatusText(r)}</span> `:""}<button class="b g sm" data-editerg="${esc(r.id)}">Bearbeiten</button> <button class="b d sm" data-delerg="${esc(r.id)}">Löschen</button></td></tr>`).join("")}
   </tbody></table></div>`;
 }
@@ -5130,10 +5271,11 @@ function stoerungsprotokollGruppen(b){
   for(const {r,historie} of protokolle){
     historie.sort(([,a],[,b])=>Number(a.serie??-1)-Number(b.serie??-1)||String(a.zeit||"").localeCompare(String(b.zeit||"")));
     const ersetzte=new Set(historie.flatMap(([,e])=>e.ersetzt||[])),nachSerie=new Map();
+    const wertung=antrittswertung(b,r);
     for(const [id,e] of historie){
       const sid=e.sid||r.sid,serie=e.serie;
       const schluessel=JSON.stringify([sid,serie]);
-      if(!nachSerie.has(schluessel))nachSerie.set(schluessel,{r,sid,serie,durchgang:durchgaengeNachId.get(r.dg),eintraege:[]});
+      if(!nachSerie.has(schluessel))nachSerie.set(schluessel,{r,wertung,sid,serie,durchgang:durchgaengeNachId.get(r.dg),eintraege:[]});
       nachSerie.get(schluessel).eintraege.push({id:e.id||id,e,historisch:ersetzte.has(e.id||id)});
     }
     for(const gruppe of nachSerie.values()){
@@ -5196,7 +5338,7 @@ async function pdfStoerungsprotokoll(b,unterschriften=new Map()){
   neueSeite();
   if(!gruppen.length)text("Für diesen Bewerb sind keine Störungen oder Sonderwertungen erfasst.",rand,y);
 
-  for(const {r,sid,serie,durchgang,eintraege} of gruppen){
+  for(const {r,wertung,sid,serie,durchgang,eintraege} of gruppen){
     const einheit=sonderEinheit(b,serie);
     const label=b.serien?.[serie]?.label;
     const serienText=Number.isInteger(serie)?`Serie ${serie+1}${label&&label!==`Serie ${serie+1}`?` (${label})`:""}`:"Serie ohne Angabe";
@@ -5216,12 +5358,14 @@ async function pdfStoerungsprotokoll(b,unterschriften=new Map()){
     for(const {e,nummer,historisch} of eintraege){
       const reshoot=e.art==="reshoot",stoerung=e.art==="stoerung",ruecknahme=e.status==="zurueckgenommen";
       const allgemeineMassnahme=e.art==="verhalten"?VERHALTEN_ALLGEMEIN.get(e.verstoss):null;
-      const regeln=(e.ffwgk??ffwgkSonderwertung(b,r,serie))&&(stoerung?(Number(e.nr)>=3?"7.4.6":"7.4.3–7.4.6"):reshoot?RESHOOT_REGELN[e.grund]?.join(" · "):
-        e.art==="verhalten"&&!allgemeineMassnahme?"11.4.3":SONDERREGELN[e.art]);
+      const regel=sonderRegelbezug(b,r,e),folge=sonderWertungsfolge(b,e,wertung,historisch);
+      const regelTitel=regel?.quelle==="FFWGK"?"FFWGK-Regel":regel?.quelle||"Regelbezug";
       const ersetzt=(e.ersetzt||[]).map(id=>nummern.get(JSON.stringify([r.id,id]))).filter(Boolean);
       const felder=[
-        ["Erfasst am",zeitText(e.zeit)],["Erfasst von",e.von||"Keine Angabe"],["FFWGK-Regel",regeln||""],
+        ["Erfasst am",zeitText(e.zeit)],["Erfasst von",e.von||"Keine Angabe"],
         [ruecknahme?"Grund der Rücknahme":reshoot?"Grund laut Range Officer":"Begründung",e.grund||"Keine Angabe"],
+        [regelTitel,regel?.nummer||"Kein fester Regelbezug hinterlegt"],[historisch?"Damals erfasste Folge":"Wertungsfolge",folge.text],
+        ["Serienwertung",sonderWertungszahlen(folge," auf ")],
         ["Begründung / Anmerkung",e.notiz],["Ursprüngliche Wertung",wertText(e.vorher,einheit)],["Störung im Bewerb",stoerung&&e.nr?`Nr. ${e.nr}`:""],
         ["Meldungen der Störung",e.vorfaelle?.length?e.vorfaelle.map(v=>zeitText(v.zeit)).join(" · "):""],
         ["Abgegebene Schüsse",stoerung?e.abgegeben:""],
@@ -5229,7 +5373,7 @@ async function pdfStoerungsprotokoll(b,unterschriften=new Map()){
         [stoerung?"Treffer vor der Störung":"Erfasste Treffer",e.treffer],
         [reshoot?"Treffer der Ersatzserie":"Treffer der Nachserie",e.nachserie],
         ["Verstoß",e.art==="verhalten"&&e.verstoss&&!allgemeineMassnahme?`Nr. ${e.verstoss}`:""],
-        ["Maßnahme",allgemeineMassnahme?.text],["Gewertetes Ergebnis",allgemeineMassnahme?"":wertText(e.wertung,einheit)],
+        ["Maßnahme",allgemeineMassnahme?.text],["Gespeicherte Wertung",allgemeineMassnahme?"":wertText(e.wertung,einheit)],
         [einheit==="Punkte"?"Punkteabzug":"Ringabzug",e.wertung?.abzug?`${num(e.wertung.abzug)} ${einheit}`:""],
         ["Ersetzt",ersetzt.length?ersetzt.map(n=>`Eintrag ${n}`).join(", "):""],
         ["Vorherige Verwarnung",e.verwarnung?bezugText(e.verwarnung):""],
@@ -6455,14 +6599,18 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v192";
+const APP_VERSION="team-v196";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})
   }).catch(()=>{}))}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* ================= Start ================= */
-try{document.getElementById("kopfLogo").src=VEREIN.logo}catch(e){}
+try{
+  document.getElementById("kopfLogo").src=VEREIN.logo;
+  document.documentElement.style.setProperty("--vereinslogo",`url("${VEREIN.logo}")`);
+}catch(e){}
+document.getElementById("uhrMiniSymbol").innerHTML=ICO.uhr;
 on("uhrMini","click",uhrBewerbOeffnen);
 on("teamLoginLink","click",zurTeamAnmeldung);
 document.getElementById("brand").onclick=()=>{if(!appReady)return;UI.view="bewerbe";UI.bewerbId=null;location.hash="bewerbe";render()};

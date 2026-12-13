@@ -1073,5 +1073,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v196", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
+  return { version: "team-v201", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
 })();

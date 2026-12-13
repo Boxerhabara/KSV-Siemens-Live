@@ -219,6 +219,17 @@ button.sm{padding:8px 12px;font-size:14px;min-height:40px;min-width:40px}
 button:disabled{opacity:.5;cursor:default}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+body:has(> #app > .schuetzen-kopf){display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0}
+body:has(> #app > .schuetzen-kopf)>:is(header,.team-login-hinweis){flex:none}
+body:has(> #app > .schuetzen-kopf)>#app{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
+.schuetzen-kopf{position:sticky;top:var(--kopfhoehe,64px);z-index:4;flex:none;background:var(--bg)}
+.schuetzen-werkzeuge{margin:0;padding-bottom:8px;border-bottom:0;border-radius:var(--radius) var(--radius) 0 0}
+.schuetzen-liste{display:flex;flex-direction:column;padding-top:0;border-top:0;border-radius:0 0 var(--radius) var(--radius)}
+.schuetzen-liste:has(>#schuetzen-tabelle){min-height:96px}
+.schuetzen-liste>p{margin-top:0}
+#schuetzen-tabelle{overflow:auto;min-height:0;scroll-padding-top:40px}
+#schuetzen-tabelle table{border-collapse:separate;border-spacing:0}
+#schuetzen-tabelle thead th{position:sticky;top:0;z-index:1;background:var(--card)}
 .schtab th,.schtab td{padding:7px 5px}.schtab .sortth{letter-spacing:.2px}
 .schtab .schuetzen-lv{width:1%;white-space:nowrap}
 .schuetzen-email-schalter{display:grid;align-items:center;width:100%;min-height:28px;padding:2px 3px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
@@ -333,6 +344,19 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .bw:hover,.bw:focus-visible{border-color:var(--acc)}
 .bw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bw .bw-titel{display:block;margin-bottom:4px;font-size:16px;font-weight:700}
+.bewerbsarchiv-jahr + .bewerbsarchiv-jahr{border-top:1px solid var(--line)}
+.bewerbsarchiv-jahr>summary,.bewerbsarchiv-monat>summary{min-height:44px;font-weight:700}
+.bewerbsarchiv-monat{margin-inline-start:6px}
+.bewerbsarchiv-monat>summary{color:var(--muted);font-size:14px}
+.bewerbsarchiv-grid{gap:8px;align-items:start;padding-bottom:8px}
+.bewerbsarchiv-karte{padding:0;cursor:default}
+.bewerbsarchiv-titel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 12px;list-style:none;cursor:pointer;border-radius:var(--radius)}
+.bewerbsarchiv-titel::-webkit-details-marker{display:none}
+.bewerbsarchiv-titel::after{content:"";width:7px;height:7px;margin:0 4px 3px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(45deg)}
+details[open]>.bewerbsarchiv-titel::after{margin:3px 4px 0;transform:rotate(225deg)}
+.bewerbsarchiv-titel:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bewerbsarchiv-karte .bw-titel{margin-bottom:1px;overflow-wrap:anywhere}
+.bewerbsarchiv-details{border-top:1px solid var(--line);padding:10px 12px 12px}
 .series{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .series input{text-align:center;font-size:18px;font-variant-numeric:tabular-nums;padding:10px 4px}
 .series input.bad,input.shot.bad{border-color:var(--warn);background:var(--warnsoft);color:var(--warn);font-weight:700;outline-color:var(--warn)}
@@ -736,7 +760,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v196"></script>
+<script src="ksv-sync.js?v=team-v201"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1563,6 +1587,8 @@ function render(keepInputs){
   const fa=document.activeElement; const keep=fa&&fa.id?{id:fa.id,ss:fa.selectionStart,se:fa.selectionEnd}:null;
   const ortKey=[UI.view,UI.bewerbId,UI.tab,UI.tab==="teilnehmer"?UI.tnSub:"",UI.dg].join("|"),gleicherOrt=UI._ort===ortKey;UI._ort=ortKey;
   const scr={};if(gleicherOrt)document.querySelectorAll("#app [data-keepscroll]").forEach(e=>{if(e.id)scr[e.id]={top:e.scrollTop,left:e.scrollLeft}});const winY=gleicherOrt?window.scrollY:null;
+  const archivElemente=[...document.querySelectorAll("#app details[data-bewerbsarchiv]")];
+  if(archivElemente.length)UI.archivOffen=new Map(archivElemente.map(element=>[element.dataset.bewerbsarchiv,element.open]));
   const alterBewerbskopf=$("#bewerbskopf");
   if(alterBewerbskopf)kopfleistenBeobachter?.unobserve(alterBewerbskopf);
   if(UI.view==="bewerbe")a.innerHTML=UI.bewerbId&&S.bewerbe[UI.bewerbId]?vBewerb():vBewerbe();
@@ -1818,24 +1844,58 @@ function bindStoppuhr(){
     if(!m&&!s){toast("Bitte eine Zeit eingeben.");return}UHR.dauer=(m*60+s)*1000;UHR.laeuft=false;UHR.basis=0;UHR.fertig=false;uhrStoppTimer();clearDirty();render()});
 }
 
+function archivOeffnung(schluessel,standard=false){
+  return (UI.archivOffen?.get(schluessel)??standard)?" open":"";
+}
+function vBewerbsarchiv(liste,karte){
+  if(!liste.length)return "";
+  const nachMonat=new Intl.DateTimeFormat("de-AT",{month:"long",timeZone:"UTC"});
+  const datiert=liste.map(b=>({b,datum:datumLesen(String(b.start??""))?.padStart(10,"0")||""}))
+    .sort((a,b)=>b.datum.localeCompare(a.datum)||String(a.b.name||"").localeCompare(String(b.b.name||""),"de-AT"));
+  const jahre=new Map();
+  for(const {b,datum} of datiert){
+    const jahr=datum.slice(0,4),monat=datum.slice(0,7);
+    if(!jahre.has(jahr))jahre.set(jahr,new Map());
+    const monate=jahre.get(jahr);
+    if(!monate.has(monat))monate.set(monat,[]);
+    monate.get(monat).push(b);
+  }
+  const gruppe=(ebene,id,titel,anzahl,inhalt,standard)=>`<details class="bewerbsarchiv-${ebene}" data-bewerbsarchiv="${ebene}:${id}"${archivOeffnung(ebene+":"+id,standard)}>
+    <summary class="bewerbsarchiv-titel" id="archiv-${ebene}-${id}"><span>${esc(titel)} <span class="pill">${anzahl} ${anzahl===1?"Bewerb":"Bewerbe"}</span></span></summary>${inhalt}</details>`;
+  return `<h3>Abgeschlossen</h3>${[...jahre].map(([jahr,monate],jahresIndex)=>{
+    const inhalt=[...monate].map(([monat,bewerbe],monatsIndex)=>{
+      const raster=`<div class="grid bewerbsarchiv-grid">${bewerbe.map(karte).join("")}</div>`;
+      return monat?gruppe("monat",monat,nachMonat.format(new Date(monat+"-01T00:00:00Z")),bewerbe.length,raster,monatsIndex===0):raster;
+    }).join("");
+    const gesamt=[...monate.values()].reduce((summe,bewerbe)=>summe+bewerbe.length,0);
+    return gruppe("jahr",jahr||"ohne-startdatum",jahr||"Ohne Startdatum",gesamt,inhalt,jahresIndex===0);
+  }).join("")}`;
+}
 function vBewerbe(){
-  const list=Object.values(S.bewerbe).sort((a,b)=>(b.start||"").localeCompare(a.start||""));
-  const aktiv=list.filter(b=>b.status!=="abgeschlossen"),alt=list.filter(b=>b.status==="abgeschlossen");
-  const card=b=>{
+  const list=Object.values(S.bewerbe);
+  const aktiv=list.filter(b=>b.status!=="abgeschlossen").sort((a,b)=>String(b.start||"").localeCompare(String(a.start||"")));
+  const alt=list.filter(b=>b.status==="abgeschlossen");
+  const titel=b=>`<span class="bw-titel">${esc(b.name)}</span><span class="small muted">${esc(PROGRAMME[b.programm]?.name||"Freies Programm")}</span>`;
+  const details=b=>{
     const n=(b.teilnehmer||[]).length;
     const dgs=durchgangAnzahl(b);
     const antritte=antrittListe(b).length;
     const einnahmen=zahlEuro(zahlungsDaten(b).eingenommenCent);
-    return `<button type="button" class="bw" data-open="${esc(b.id)}"><span class="bw-titel">${esc(b.name)}</span>
-    <span class="small muted">${esc(PROGRAMME[b.programm]?.name||"Freies Programm")}</span>
-    <span class="small" style="display:block;margin-top:6px">${fmtD(b.start)}${b.ende?" – "+fmtD(b.ende):""}</span>
+    const zeitraum=[b.start,b.ende].map(wert=>fmtD(datumLesen(String(wert??""))?.padStart(10,"0"))).filter(Boolean).join(" – ");
+    return `${zeitraum?`<span class="small" style="display:block;margin-top:6px">${zeitraum}</span>`:""}
     <span class="flex" style="margin-top:8px"><span class="pill">${n} Teilnehmer</span><span class="pill">${dgs} ${dgs===1?"Durchgang":"Durchgänge"}</span>
-    <span class="pill">${antritte} ${antritte===1?"Antritt":"Antritte"}</span><span class="pill">Einnahmen ${einnahmen}</span>
-    ${b.status==="abgeschlossen"?'<span class="pill w">abgeschlossen</span>':""}</span></button>`};
+    <span class="pill">${antritte} ${antritte===1?"Antritt":"Antritte"}</span><span class="pill">Einnahmen ${einnahmen}</span></span>`;
+  };
+  const aktivkarte=b=>`<button type="button" class="bw" data-open="${esc(b.id)}">${titel(b)}${details(b)}</button>`;
+  const archivkarte=b=>`<details class="bw bewerbsarchiv-karte" data-bewerbsarchiv="bewerb:${esc(b.id)}"${archivOeffnung("bewerb:"+b.id)}>
+    <summary class="bewerbsarchiv-titel" id="archiv-karte-${esc(b.id)}"><span>${titel(b)}</span></summary>
+    <div class="bewerbsarchiv-details">${details(b)}
+      <div class="right"><button type="button" class="b g sm" data-open="${esc(b.id)}" aria-label="Bewerb ${esc(b.name)} öffnen">Bewerb öffnen</button></div>
+    </div></details>`;
   return `<div class="flex"><h2 class="sp">Bewerbe</h2><button class="b" id="neuBewerb">+ Neuer Bewerb</button></div>
   ${list.length?"":`<div class="card info">Noch keine Bewerbe angelegt. Lege mit „+ Neuer Bewerb“ den ersten an.</div>`}
-  ${aktiv.length?`<div class="grid">${aktiv.map(card).join("")}</div>`:""}
-  ${alt.length?`<h3>Abgeschlossen</h3><div class="grid">${alt.map(card).join("")}</div>`:""}`;
+  ${aktiv.length?`<div class="grid">${aktiv.map(aktivkarte).join("")}</div>`:""}
+  ${vBewerbsarchiv(alt,archivkarte)}`;
 }
 
 function vBewerb(){
@@ -3812,10 +3872,13 @@ function vSchuetzen(){
   const sel=UI.sSel||(UI.sSel=new Set());[...sel].forEach(id=>{if(!S.schuetzen[id])sel.delete(id)});
   const alleAn=list.length&&list.every(s=>sel.has(s.id));
   const th=(k,l,cls)=>`<th class="sortth ${cls||""}" data-ssort="${k}">${l}<span class="sortpfeil">${so.k===k?(so.d>0?" ▲":" ▼"):" ↕"}</span></th>`;
-  return `<div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
-  <div class="card"><input id="sSuche" placeholder="Suchen nach Name, Verein, Landesverband oder Notiz …" value="${esc(UI.suche)}">
+  return `<div class="schuetzen-kopf">
+  <div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
+  <div class="card schuetzen-werkzeuge"><input id="sSuche" placeholder="Suchen nach Name, Verein, Landesverband oder Notiz …" value="${esc(UI.suche)}">
   <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
-  ${list.length?`<div class="tw" style="margin-top:8px"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("landesverband","Landesverband","schuetzen-lv")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("email","Email")}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
+  </div></div>
+  <div class="card schuetzen-liste">
+  ${list.length?`<div id="schuetzen-tabelle" data-keepscroll tabindex="0" role="region" aria-label="Schützenliste"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("landesverband","Landesverband","schuetzen-lv")}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("email","Email")}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
   ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td>
   <td class="schuetzen-lv">${esc(verband(s)||"")}</td><td>${esc(s.geburtsjahr||"")}</td>
   <td>${GES[s.geschlecht]||GES.m}</td><td><span class="pill">${KLASSEN[kl(s)]}</span></td>
@@ -6252,7 +6315,12 @@ function bind(){
     if(UI.tab==="stoppuhr")bindStoppuhr();
   }
   // Schützen
-  on("sSuche","input",e=>{UI.suche=e.target.value;render()});
+  on("sSuche","input",e=>{
+    UI.suche=e.target.value;
+    const tabelle=$("#schuetzen-tabelle");
+    if(tabelle)tabelle.scrollTop=0;
+    render();
+  });
   on("sNeu","click",()=>schuetzeDialog(null));
   onAll(".schuetzen-email-schalter","click",(e,ev)=>{
     ev.stopPropagation();
@@ -6599,7 +6667,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v196";
+const APP_VERSION="team-v201";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

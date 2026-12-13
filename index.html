@@ -344,6 +344,7 @@ tr.click{cursor:pointer} tr.click:hover{background:var(--accsoft)}
 .bw:hover,.bw:focus-visible{border-color:var(--acc)}
 .bw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bw .bw-titel{display:block;margin-bottom:4px;font-size:16px;font-weight:700}
+.bewerbsarchiv-ueberschrift.ohne-offene-bewerbe{margin-block-start:10rem}
 .bewerbsarchiv-jahr + .bewerbsarchiv-jahr{border-top:1px solid var(--line)}
 .bewerbsarchiv-jahr>summary,.bewerbsarchiv-monat>summary{min-height:44px;font-weight:700}
 .bewerbsarchiv-monat{margin-inline-start:6px}
@@ -760,7 +761,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v201"></script>
+<script src="ksv-sync.js?v=team-v203"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1847,7 +1848,7 @@ function bindStoppuhr(){
 function archivOeffnung(schluessel,standard=false){
   return (UI.archivOffen?.get(schluessel)??standard)?" open":"";
 }
-function vBewerbsarchiv(liste,karte){
+function vBewerbsarchiv(liste,karte,ohneOffeneBewerbe){
   if(!liste.length)return "";
   const nachMonat=new Intl.DateTimeFormat("de-AT",{month:"long",timeZone:"UTC"});
   const datiert=liste.map(b=>({b,datum:datumLesen(String(b.start??""))?.padStart(10,"0")||""}))
@@ -1862,7 +1863,7 @@ function vBewerbsarchiv(liste,karte){
   }
   const gruppe=(ebene,id,titel,anzahl,inhalt,standard)=>`<details class="bewerbsarchiv-${ebene}" data-bewerbsarchiv="${ebene}:${id}"${archivOeffnung(ebene+":"+id,standard)}>
     <summary class="bewerbsarchiv-titel" id="archiv-${ebene}-${id}"><span>${esc(titel)} <span class="pill">${anzahl} ${anzahl===1?"Bewerb":"Bewerbe"}</span></span></summary>${inhalt}</details>`;
-  return `<h3>Abgeschlossen</h3>${[...jahre].map(([jahr,monate],jahresIndex)=>{
+  return `<h3 class="bewerbsarchiv-ueberschrift${ohneOffeneBewerbe?" ohne-offene-bewerbe":""}">Abgeschlossene Bewerbe</h3>${[...jahre].map(([jahr,monate],jahresIndex)=>{
     const inhalt=[...monate].map(([monat,bewerbe],monatsIndex)=>{
       const raster=`<div class="grid bewerbsarchiv-grid">${bewerbe.map(karte).join("")}</div>`;
       return monat?gruppe("monat",monat,nachMonat.format(new Date(monat+"-01T00:00:00Z")),bewerbe.length,raster,monatsIndex===0):raster;
@@ -1892,10 +1893,10 @@ function vBewerbe(){
     <div class="bewerbsarchiv-details">${details(b)}
       <div class="right"><button type="button" class="b g sm" data-open="${esc(b.id)}" aria-label="Bewerb ${esc(b.name)} öffnen">Bewerb öffnen</button></div>
     </div></details>`;
-  return `<div class="flex"><h2 class="sp">Bewerbe</h2><button class="b" id="neuBewerb">+ Neuer Bewerb</button></div>
+  return `<div class="flex"><h2 class="sp">Offene Bewerbe</h2><button class="b" id="neuBewerb">+ Neuer Bewerb</button></div>
   ${list.length?"":`<div class="card info">Noch keine Bewerbe angelegt. Lege mit „+ Neuer Bewerb“ den ersten an.</div>`}
   ${aktiv.length?`<div class="grid">${aktiv.map(aktivkarte).join("")}</div>`:""}
-  ${vBewerbsarchiv(alt,archivkarte)}`;
+  ${vBewerbsarchiv(alt,archivkarte,!aktiv.length)}`;
 }
 
 function vBewerb(){
@@ -6667,7 +6668,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v201";
+const APP_VERSION="team-v203";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

@@ -1,5 +1,5 @@
 // Jede Offline-Version wird mit allen zugehörigen Dateien gemeinsam installiert.
-const VERSION = "team-v203";
+const VERSION = "team-v207";
 const CACHE = "ksv-bewerbe-" + VERSION;
 const FILES = [
   "./", "./index.html", "./ksv-sync.js?v=" + VERSION, "./manifest.webmanifest",

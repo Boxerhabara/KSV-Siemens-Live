@@ -236,7 +236,7 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 .schtab .mitglied-jahresbeginn{border-left:1px solid var(--line)}
 .mitglied-spalte small{display:block;color:var(--muted);font-size:11px;font-weight:600}
 .mitglied-status{display:inline-block;min-width:60px;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:700}
-.mitglied-status.aktiv{color:#14532d;background:#dcfce7}
+.mitglied-status.aktiv{color:#052e16;background:#22c55e}
 .mitglied-status.inaktiv{color:#991b1b;background:#fee2e2}
 .mitglied-status.grau{color:#374151;background:#e5e7eb}
 button.mitglied-status{border:1px solid currentColor;min-height:32px;cursor:pointer}
@@ -778,7 +778,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v216"></script>
+<script src="ksv-sync.js?v=team-v217"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -7014,7 +7014,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v216";
+const APP_VERSION="team-v217";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

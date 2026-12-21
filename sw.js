@@ -1,5 +1,5 @@
 // Jede Offline-Version wird mit allen zugehörigen Dateien gemeinsam installiert.
-const VERSION = "team-v217";
+const VERSION = "team-v218";
 const CACHE = "ksv-bewerbe-" + VERSION;
 const RULEBOOKS = ["./FFWGK/FFWGK.pdf", "./OSCHO/OSCHO.pdf"]
   .map(path => new URL(path, self.registration.scope).href);

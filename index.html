@@ -228,7 +228,7 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 #schuetzen-tabelle table{border-collapse:separate;border-spacing:0}
 #schuetzen-tabelle thead th{position:sticky;top:0;z-index:1;background:var(--card)}
 .schtab th,.schtab td{padding:7px 5px}.schtab .sortth{letter-spacing:.2px}
-.schtab .schuetzen-lv{width:1%;white-space:nowrap}
+.schtab .schuetzen-lv{width:1%;white-space:nowrap;text-align:center}
 .mitglied-werkzeuge{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mitglied-werkzeuge .b{margin:0}
 .mitglied-hinweis{min-height:1.3em;margin:8px 0 0}
@@ -778,7 +778,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v217"></script>
+<script src="ksv-sync.js?v=team-v218"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -7014,7 +7014,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v217";
+const APP_VERSION="team-v218";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

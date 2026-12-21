@@ -239,6 +239,10 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 .mitglied-status.aktiv{color:#14532d;background:#dcfce7}
 .mitglied-status.inaktiv{color:#991b1b;background:#fee2e2}
 .mitglied-status.grau{color:#374151;background:#e5e7eb}
+button.mitglied-status{border:1px solid currentColor;min-height:32px;cursor:pointer}
+button.mitglied-status:hover{text-decoration:underline}
+.mitglied-jahr{margin:0 0 12px;border:1px solid var(--line);border-radius:8px}
+.mitglied-jahr legend{padding:0 4px;font-weight:700}
 @media (min-width:720px){
   #schuetzen-tabelle{overflow:visible}
   #schuetzen-tabelle thead th{top:calc(var(--kopfhoehe,64px) + var(--schuetzenkopfhoehe,0px))}
@@ -246,7 +250,6 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
   .schtab .schuetzen-lv{width:auto}
   .schtab th.mitglied-spalte{white-space:normal}
 }
-.mitglied-import-liste{max-height:42vh;overflow:auto}
 .schuetzen-email-schalter{display:grid;align-items:center;width:100%;min-height:28px;padding:2px 3px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .schuetzen-email-schalter>*{grid-area:1/1}
 .schuetzen-email-schalter:focus-visible{outline:2px solid var(--acc)}
@@ -776,7 +779,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v211"></script>
+<script src="ksv-sync.js?v=team-v212"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -829,7 +832,7 @@ const today=()=>datumWien.format(new Date());
 const fmtD=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d.split("-").reverse().join("."):"";
 const num=v=>v==null||isNaN(v)?"–":String(Math.round(v*10)/10).replace(".",",");
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
-const sName=s=>s?`${s.nachname} ${s.vorname}`.trim():"(unbekannt)";
+const sName=s=>s?`${s.nachname??""} ${s.vorname??""}`.trim():"(unbekannt)";
 
 /* ================= Speicher ================= */
 /* ---- Gerätespeicher: IndexedDB (viel größer als localStorage), localStorage nur als Rückfall ---- */
@@ -3883,16 +3886,11 @@ function vRegelwerke(){
   </article>`).join("")}`;
 }
 
-const MITGLIED_DATEI="KSV_Siemens_Mitgliedsbeitraege.xlsx";
-const MITGLIED_BLATT="Mitgliedsbeiträge";
-const MITGLIED_SPALTEN=["Schützen-ID","Nachname","Vorname","Jahr","KSV Siemens","SSLV Wien"];
 const MITGLIED_ARTEN=[["ksv","KSV Siemens"],["sslv","SSLV Wien"]];
 const MITGLIED_CACHE="ksv_mitgliedsbeitraege";
-const MITGLIED_EXCEL_LIMIT=12*1024*1024;
-const MITGLIED_ZEILEN_LIMIT=5000;
 const mitgliedDatum=new Intl.DateTimeFormat("de-AT",{timeZone:"Europe/Vienna",year:"numeric",month:"numeric",day:"numeric"});
 const istKsvSchuetze=s=>String(s?.verein||"").trim().toLowerCase().replace(/[\s-]+/g," ")==="ksv siemens";
-let mitgliedStand=null,mitgliedLaden=false,mitgliedFehler="",mitgliedSicht="";
+let mitgliedStand=null,mitgliedLadevorgang=null,mitgliedFehler="",mitgliedSicht="";
 
 function mitgliedZeitraum(datum=new Date()){
   const {year,month,day}=Object.fromEntries(mitgliedDatum.formatToParts(datum).map(teil=>[teil.type,Number(teil.value)]));
@@ -3903,11 +3901,20 @@ function mitgliedKonto(){
   const {settings,session,workspace}=TEAM.data||{};
   return workspace&&session?.user&&session.expiry!==0?JSON.stringify([settings.url,workspace,session.user]):"";
 }
-function mitgliedStatus(sid,jahr,art,stand,grau){
+function mitgliedStandFuerKonto(konto=mitgliedKonto()){
+  return konto&&mitgliedStand?.konto===konto?mitgliedStand:null;
+}
+function mitgliedKannSchreiben(stand){
+  return !!stand?.daten.can_write&&!mitgliedFehler&&navigator.onLine!==false;
+}
+function mitgliedStatus(s,jahr,art,name,stand,grau,bearbeitbar){
   if(!stand?.jahre.includes(jahr))return '<span class="muted" aria-label="Status nicht verfügbar">–</span>';
-  const aktiv=stand.zeilen.get(jahr+"|"+sid)?.[art]===true;
+  const aktiv=stand.zeilen.get(jahr+"|"+s.id)?.[art]===true;
+  const status=aktiv?"Aktiv":"Inaktiv";
   const farbe=grau?"grau":(aktiv?"aktiv":"inaktiv");
-  return `<span class="mitglied-status ${farbe}">${aktiv?"Aktiv":"Inaktiv"}</span>`;
+  if(!bearbeitbar)return `<span class="mitglied-status ${farbe}">${status}</span>`;
+  return `<button type="button" class="mitglied-status ${farbe}" data-mitglied-bearbeiten="${esc(s.id)}"
+    data-mitglied-feld="${jahr}-${art}" aria-label="${esc(`${name} ${jahr} für ${sName(s)} bearbeiten (${status})`)}">${status}</button>`;
 }
 function mitgliedAnsicht(){
   return UI.view==="schuetzen"&&UI.ksvSchuetzen;
@@ -3918,12 +3925,23 @@ function mitgliedAnzeigeAktualisieren(){
     mitgliedFehler,navigator.onLine]);
   if(sicht!==mitgliedSicht){mitgliedSicht=sicht;render(true)}
 }
-async function mitgliedAbgleich(){
-  if(!mitgliedAnsicht()||mitgliedLaden||$("#modalroot .modal"))return;
+function mitgliedAbgleich(){
+  if(mitgliedLadevorgang)return mitgliedLadevorgang;
+  if(!mitgliedAnsicht()||$("#modalroot .modal"))return;
   const konto=mitgliedKonto();
   if(!konto){mitgliedFehler="";mitgliedAnzeigeAktualisieren();return}
+  mitgliedLadevorgang=mitgliedStandLaden(konto).finally(()=>{
+    mitgliedLadevorgang=null;mitgliedAnzeigeAktualisieren();
+  });
+  return mitgliedLadevorgang;
+}
+async function mitgliedDatenMerken(konto,jahre,daten){
+  const cache={konto,jahre,daten};
+  mitgliedStand={...cache,zeilen:new Map(daten.eintraege.map(z=>[z.jahr+"|"+z.id,z]))};
+  if(IDB_OK)await IDB.set(MITGLIED_CACHE,cache).catch(()=>{});
+}
+async function mitgliedStandLaden(konto){
   const {jahre}=mitgliedZeitraum(),workspace=TEAM.data.workspace;
-  mitgliedLaden=true;
   try{
     if(mitgliedStand?.konto!==konto&&IDB_OK){
       const cache=await IDB.get(MITGLIED_CACHE).catch(()=>null);
@@ -3938,10 +3956,8 @@ async function mitgliedAbgleich(){
     const daten=await TEAM.rpc(TEAM.data.settings,TEAM.data.session,"mitgliedsbeitraege",{target_workspace:workspace,jahre});
     if(mitgliedKonto()!==konto)return;
     if(!Array.isArray(daten.eintraege)||typeof daten.can_write!=="boolean")throw new Error("Unbekannte Datenbankantwort.");
-    const cache={konto,jahre,daten};
-    mitgliedStand={...cache,zeilen:new Map(daten.eintraege.map(z=>[z.jahr+"|"+z.id,z]))};
     mitgliedFehler="";
-    if(IDB_OK)await IDB.set(MITGLIED_CACHE,cache).catch(()=>{});
+    await mitgliedDatenMerken(konto,jahre,daten);
   }catch(error){
     if(mitgliedKonto()!==konto)return;
     if(error.status===401||error.status===403){
@@ -3949,7 +3965,7 @@ async function mitgliedAbgleich(){
       if(IDB_OK)await IDB.del(MITGLIED_CACHE).catch(()=>{});
     }
     mitgliedFehler=mitgliedFehlertext(error);
-  }finally{mitgliedLaden=false;mitgliedAnzeigeAktualisieren()}
+  }
 }
 function mitgliedFehlertext(error){
   if(error.code==="PGRST202"||error.code==="42883")return "Bitte zuerst die SQL-Ergänzung für Mitgliedsbeiträge in Supabase ausführen.";
@@ -3957,6 +3973,70 @@ function mitgliedFehlertext(error){
   if(error.status===403)return "Dieses Konto hat für diese Aktion keinen Zugriff.";
   if(error.detail&&[400,409].includes(error.status))return error.detail;
   return error.status?"Mitgliedsbeiträge konnten nicht mit Supabase abgeglichen werden.":error.message||"Mitgliedsbeiträge konnten nicht geladen werden.";
+}
+function mitgliedBearbeiten(sid,vorwahl){
+  const konto=mitgliedKonto(),stand=mitgliedStandFuerKonto(konto),person=S.schuetzen[sid];
+  if(!mitgliedAnsicht()||!istKsvSchuetze(person)||!mitgliedKannSchreiben(stand))return;
+  const workspace=TEAM.data.workspace;
+  const jahre=mitgliedZeitraum().jahre.filter(jahr=>stand.jahre.includes(jahr));
+  if(!jahre.length)return;
+  const aktiv=(jahr,art)=>stand.zeilen.get(jahr+"|"+sid)?.[art]===true;
+  modal(`<h3 style="margin-top:0">Mitgliedsstatus bearbeiten</h3><p>${esc(sName(person))}</p>
+    <form id="mitgliedForm">
+      ${jahre.map(jahr=>`<fieldset class="mitglied-jahr"><legend>${jahr}</legend><div class="row">
+        ${MITGLIED_ARTEN.map(([art,name])=>`<div><label for="mitglied-${jahr}-${art}">${name}</label>
+          <select id="mitglied-${jahr}-${art}"><option value="aktiv"${aktiv(jahr,art)?" selected":""}>Aktiv</option>
+          <option value="inaktiv"${aktiv(jahr,art)?"":" selected"}>Inaktiv</option></select></div>`).join("")}
+      </div></fieldset>`).join("")}
+      <p class="small" id="mitgliedMeldung" role="status"></p>
+      <div class="right"><button type="button" class="b g" id="mitgliedAbbruch">Abbrechen</button>
+        <button type="submit" class="b" id="mitgliedSpeichern">Speichern</button></div>
+    </form>`,()=>{
+    const abbruch=$("#mitgliedAbbruch"),speichern=$("#mitgliedSpeichern"),meldung=$("#mitgliedMeldung");
+    const felder=jahre.flatMap(jahr=>MITGLIED_ARTEN.map(([art])=>({jahr,art,element:$(`#mitglied-${jahr}-${art}`)})));
+    (felder.find(f=>`${f.jahr}-${f.art}`===vorwahl)||felder[0]).element.focus();
+    abbruch.onclick=closeModal;
+    $("#mitgliedForm").onsubmit=async event=>{
+      event.preventDefault();
+      if(speichern.disabled)return;
+      const geaendert=new Map();
+      for(const {jahr,art,element} of felder){
+        const wert=element.value==="aktiv";
+        if(wert===aktiv(jahr,art))continue;
+        if(!geaendert.has(jahr))geaendert.set(jahr,{id:sid,jahr});
+        geaendert.get(jahr)[art]=wert;
+      }
+      const eintraege=[...geaendert.values()];
+      if(!eintraege.length){closeModal();toast("Keine Änderung.");return}
+      const bedienung=[speichern,abbruch,...felder.map(f=>f.element)];
+      bedienung.forEach(element=>element.disabled=true);
+      meldung.textContent="Mitgliedsstatus wird gespeichert …";
+      try{
+        await mitgliedLadevorgang;
+        const anzahl=await TEAM.onlineOperation(daten=>{
+          if(mitgliedKonto()!==konto)throw new Error("Bitte melde dich erneut an und öffne den Mitgliedsstatus noch einmal.");
+          return TEAM.rpc(daten.settings,daten.session,"mitgliedsbeitraege_import",{target_workspace:workspace,eintraege});
+        });
+        if(anzahl!==eintraege.length)throw new Error("Supabase hat das Speichern noch nicht bestätigt.");
+        const aktuell=mitgliedStandFuerKonto();
+        if(aktuell?.konto===konto){
+          const zeilen=new Map(aktuell.zeilen);
+          for(const eintrag of eintraege){
+            const key=eintrag.jahr+"|"+sid;
+            if(aktuell.jahre.includes(eintrag.jahr))zeilen.set(key,{...zeilen.get(key),...eintrag});
+          }
+          await mitgliedDatenMerken(konto,aktuell.jahre,{...aktuell.daten,eintraege:[...zeilen.values()]});
+        }
+        closeModal();mitgliedAnzeigeAktualisieren();
+        toast("Mitgliedsstatus in Supabase gespeichert.");
+        await mitgliedAbgleich();
+      }catch(error){
+        meldung.textContent=mitgliedFehlertext(error);
+      }finally{
+        bedienung.forEach(element=>element.disabled=false);
+      }
+    };
+  },{aussenSchliessen:false});
 }
 
 function vSchuetzen(){
@@ -3978,16 +4058,16 @@ function vSchuetzen(){
   const th=(k,l,cls)=>`<th class="sortth ${cls||""}" data-ssort="${k}">${l}<span class="sortpfeil">${so.k===k?(so.d>0?" ▲":" ▼"):" ↕"}</span></th>`;
   const zeitraum=UI.ksvSchuetzen?mitgliedZeitraum():null;
   const [beitragsjahr,folgejahr]=zeitraum?.jahre||[];
-  const konto=mitgliedKonto(),stand=konto&&mitgliedStand?.konto===konto?mitgliedStand:null;
+  const konto=mitgliedKonto(),stand=mitgliedStandFuerKonto(konto);
   const beitragsSpalten=(element,inhalt)=>zeitraum?.jahre.map(j=>MITGLIED_ARTEN.map(([art,name],i)=>
     `<${element} class="mitglied-spalte${i===0?" mitglied-jahresbeginn":""}">${inhalt(j,art,name)}</${element}>`).join("")).join("")||"";
-  const bearbeitbar=!!stand?.daten.can_write&&!mitgliedFehler&&navigator.onLine!==false;
+  const bearbeitbar=mitgliedKannSchreiben(stand);
   let mitgliedHinweis="";
   if(UI.ksvSchuetzen){
     mitgliedHinweis=!konto?"Für die Mitgliedsbeiträge bitte online anmelden.":navigator.onLine===false?
       (stand?"Offline · zuletzt abgeglichener Stand":"Offline · auf diesem Gerät liegt noch kein Beitragsstand vor."):
       mitgliedFehler||(!stand?"Mitgliedsbeiträge werden geladen …":
-        `Mitgliedsbeiträge ${beitragsjahr}${stand.daten.can_write?"":" · Lesezugriff"}`);
+        `Mitgliedsbeiträge ${beitragsjahr}${bearbeitbar?" · Auf einen Status tippen, um ihn zu bearbeiten.":" · Lesezugriff"}`);
   }
   return `<div class="schuetzen-kopf">
   <div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
@@ -3995,9 +4075,6 @@ function vSchuetzen(){
   <div class="mitglied-werkzeuge" role="group" aria-label="Schützenliste">
     <button type="button" class="b ${UI.ksvSchuetzen?"g":""}" id="sAlleVereine" aria-pressed="${!UI.ksvSchuetzen}">Alle Schützen</button>
     <button type="button" class="b ${UI.ksvSchuetzen?"":"g"}" id="sKsvVerein" aria-pressed="${!!UI.ksvSchuetzen}">KSV Siemens</button>
-    ${UI.ksvSchuetzen?`<button type="button" class="b g" id="mitgliedVorlage">${ICO.tabelle}Excel-Vorlage</button>
-      <button type="button" class="b g" id="mitgliedEinspielen" ${bearbeitbar?"":"disabled"}>Excel importieren</button>
-      <input id="mitgliedDatei" type="file" accept=".xls,.xlsx" hidden>`:""}
   </div>
   ${UI.ksvSchuetzen?`<p class="small muted mitglied-hinweis" role="status">${esc(mitgliedHinweis)}</p>`:""}
   <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
@@ -4005,7 +4082,7 @@ function vSchuetzen(){
   <div class="card schuetzen-liste">
   ${list.length?`<div id="schuetzen-tabelle" data-keepscroll tabindex="0" role="region" aria-label="Schützenliste"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("landesverband","Landesverband","schuetzen-lv")}${beitragsSpalten("th",(j,art,name)=>`${name}<small>${j}${j===folgejahr?" · Vorschau":""}</small>`)}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("email","Email")}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
   ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td>
-  <td class="schuetzen-lv">${esc(verband(s)||"")}</td>${beitragsSpalten("td",(j,art)=>mitgliedStatus(s.id,j,art,stand,j===folgejahr&&zeitraum.vorschauGrau))}<td>${esc(s.geburtsjahr||"")}</td>
+  <td class="schuetzen-lv">${esc(verband(s)||"")}</td>${beitragsSpalten("td",(j,art,name)=>mitgliedStatus(s,j,art,name,stand,j===folgejahr&&zeitraum.vorschauGrau,bearbeitbar))}<td>${esc(s.geburtsjahr||"")}</td>
   <td>${GES[s.geschlecht]||GES.m}</td><td><span class="pill">${KLASSEN[kl(s)]}</span></td>
   <td class="schuetzen-email">${s.email?`<button type="button" class="schuetzen-email-schalter" aria-expanded="false"><span class="schuetzen-email-maske"><span aria-hidden="true">••••••••</span><span class="schuetzen-email-hinweis">E-Mail-Adresse anzeigen</span></span><span class="schuetzen-email-wert">${esc(s.email)}</span></button>`:""}</td>
   <td class="n">${nb(s)}</td><td class="small">${esc(s.notiz||"")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Keine Personen.</p>`}</div>`;
@@ -5236,9 +5313,8 @@ function sheetXML(sh){ // sh={rows:[[{v,s}|null]], cols:[breiten], merges:["A1:F
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>
 <cols>${sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows}</sheetData>
 ${sh.merges&&sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells>`:""}
-${sh.statusZeilen?`<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="E2:F${sh.statusZeilen+1}"><formula1>"Aktiv,Inaktiv"</formula1></dataValidation></dataValidations>`:""}
-${sh.ohneKopf?'<pageMargins left="0.4" right="0.4" top="0.4" bottom="0.4" header="0" footer="0"/>':'<pageMargins left="0.6" right="0.6" top="0.8" bottom="0.8" header="0.3" footer="0.3"/>'}<pageSetup paperSize="9" orientation="${sh.quer?"landscape":"portrait"}" fitToWidth="1" fitToHeight="0"/>
-${sh.ohneKopf?"":`<headerFooter><oddHeader>&amp;C&amp;14${xe(VEREIN.name)}</oddHeader><oddFooter>&amp;L${xe(sh.autor?"Autor: "+sh.autor:"")}&amp;C${xe(VEREIN.name)}, ${xe(VEREIN.adresse)}&amp;R${xe("Datum: "+fmtD(today()))}</oddFooter></headerFooter>`}${sh.breaks&&sh.breaks.length?`<rowBreaks count="${sh.breaks.length}" manualBreakCount="${sh.breaks.length}">${sh.breaks.map(r=>`<brk id="${r}" max="16383" man="1"/>`).join("")}</rowBreaks>`:""}${sh.logo?'<drawing r:id="rId1"/>':""}</worksheet>`;
+<pageMargins left="0.6" right="0.6" top="0.8" bottom="0.8" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${sh.quer?"landscape":"portrait"}" fitToWidth="1" fitToHeight="0"/>
+<headerFooter><oddHeader>&amp;C&amp;14${xe(VEREIN.name)}</oddHeader><oddFooter>&amp;L${xe(sh.autor?"Autor: "+sh.autor:"")}&amp;C${xe(VEREIN.name)}, ${xe(VEREIN.adresse)}&amp;R${xe("Datum: "+fmtD(today()))}</oddFooter></headerFooter>${sh.breaks&&sh.breaks.length?`<rowBreaks count="${sh.breaks.length}" manualBreakCount="${sh.breaks.length}">${sh.breaks.map(r=>`<brk id="${r}" max="16383" man="1"/>`).join("")}</rowBreaks>`:""}${sh.logo?'<drawing r:id="rId1"/>':""}</worksheet>`;
 }
 function logoBytes(){const b64=VEREIN.logo.split(",")[1],s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function xlsxDatei(sheets){
@@ -5246,11 +5322,12 @@ function xlsxDatei(sheets){
   const REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const pic=(id,rid,name,row,cx,cy,{col=0,colOff=0,rowOff=0}={})=>`<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>${colOff}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${rowOff}</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${id}" name="${xe(name)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
   const extra=[{name:"xl/media/logo.jpeg",data:logoBytes()}];
-  sheets.forEach((s,i)=>{const pics=[],rels=[];
-    if(!s.ohneLogo){pics.push(pic(2,"rId1","KSV Logo",0,853440,640080));rels.push(`<Relationship Id="rId1" Type="${REL}/image" Target="../media/logo.jpeg"/>`)}
+  sheets.forEach((s,i)=>{
+    const pics=[pic(2,"rId1","KSV Logo",0,853440,640080)];
+    const rels=[`<Relationship Id="rId1" Type="${REL}/image" Target="../media/logo.jpeg"/>`];
     (s.bilder||[]).forEach((bi,k)=>{const rid="rId"+(k+2),m=`bild${i+1}_${k+1}.jpeg`;extra.push({name:"xl/media/"+m,data:bi.bytes});
       pics.push(pic(k+3,rid,bi.name||"Seite "+(k+1),bi.row,bi.cx,bi.cy,bi));rels.push(`<Relationship Id="${rid}" Type="${REL}/image" Target="../media/${m}"/>`)});
-    s.logo=pics.length>0;if(!s.logo)return;
+    s.logo=true;
     extra.push({name:`xl/drawings/drawing${i+1}.xml`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr ${NS}>${pics.join("")}</xdr:wsDr>`},
       {name:`xl/drawings/_rels/drawing${i+1}.xml.rels`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join("")}</Relationships>`},
       {name:`xl/worksheets/_rels/sheet${i+1}.xml.rels`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/drawing" Target="../drawings/drawing${i+1}.xml"/></Relationships>`})});
@@ -5262,206 +5339,6 @@ function xlsxDatei(sheets){
     {name:"xl/styles.xml",data:XLSX_STYLES},
     ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXML(s)})),...extra];
   return zipStore(files);
-}
-function mitgliedExcel(){
-  const personen=Object.values(S.schuetzen).filter(istKsvSchuetze).sort((a,b)=>sName(a).localeCompare(sName(b),"de-AT"));
-  const rows=[MITGLIED_SPALTEN.map(v=>({v,s:3}))];
-  for(const jahr of mitgliedZeitraum().jahre){
-    for(const s of personen){
-      rows.push([s.id,s.nachname||"",s.vorname||"",jahr,"",""].map(v=>({v,s:4})));
-    }
-  }
-  return xlsxDatei([{name:MITGLIED_BLATT,rows,cols:[30,22,22,10,19,19],ohneLogo:true,ohneKopf:true,
-    statusZeilen:rows.length-1}]);
-}
-async function mitgliedXlsxZeilen(buffer){
-  const fehler=()=>new Error("Die Datei ist keine lesbare Excel-Datei. Bitte verwende eine XLS- oder XLSX-Datei.");
-  const bytes=new Uint8Array(buffer),zip=new DataView(buffer);
-  const klein=(i)=>zip.getUint16(i,true),gross=(i)=>zip.getUint32(i,true);
-  const decoder=new TextDecoder(),eintraege=new Map();
-  let ende=bytes.length-22;
-  for(;ende>=Math.max(0,bytes.length-65557);ende--){
-    if(gross(ende)===0x06054b50&&ende+22+klein(ende+20)===bytes.length)break;
-  }
-  if(ende<Math.max(0,bytes.length-65557)||klein(ende+4)||klein(ende+6))throw fehler();
-  let zeiger=gross(ende+16);
-  const verzeichnisEnde=zeiger+gross(ende+12);
-  if(verzeichnisEnde>ende)throw fehler();
-  for(let n=0;n<klein(ende+10);n++){
-    if(zeiger+46>verzeichnisEnde||gross(zeiger)!==0x02014b50)throw fehler();
-    const naechster=zeiger+46+klein(zeiger+28)+klein(zeiger+30)+klein(zeiger+32);
-    if(naechster>verzeichnisEnde)throw fehler();
-    const name=decoder.decode(bytes.subarray(zeiger+46,zeiger+46+klein(zeiger+28)));
-    if(eintraege.has(name))throw fehler();
-    eintraege.set(name,{kodierung:klein(zeiger+10),kompakt:gross(zeiger+20),laenge:gross(zeiger+24),ort:gross(zeiger+42)});
-    zeiger=naechster;
-  }
-  const xml=async(name)=>{
-    const e=eintraege.get(name);
-    if(!e||e.ort+30>verzeichnisEnde||e.laenge>MITGLIED_EXCEL_LIMIT||gross(e.ort)!==0x04034b50)throw fehler();
-    const start=e.ort+30+klein(e.ort+26)+klein(e.ort+28);
-    if(start+e.kompakt>verzeichnisEnde)throw fehler();
-    let daten=bytes.subarray(start,start+e.kompakt);
-    if(e.kodierung===8){
-      if(typeof DecompressionStream!=="function")throw new Error("Dieser Browser kann keine komprimierten Excel-Dateien öffnen.");
-      const reader=new Blob([daten]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
-      daten=new Uint8Array(e.laenge);
-      let offset=0;
-      try{
-        for(let teil=await reader.read();!teil.done;teil=await reader.read()){
-          if(offset+teil.value.length>daten.length)throw fehler();
-          daten.set(teil.value,offset);
-          offset+=teil.value.length;
-        }
-        if(offset!==e.laenge)throw fehler();
-      }finally{await reader.cancel().catch(()=>{})}
-    }else if(e.kodierung!==0||daten.length!==e.laenge)throw fehler();
-    const quelle=decoder.decode(daten);
-    if(/<!DOCTYPE/i.test(quelle))throw fehler();
-    const d=new DOMParser().parseFromString(quelle,"application/xml");
-    if(d.getElementsByTagNameNS("*","parsererror").length)throw fehler();
-    return d;
-  };
-  const alle=(el,tag)=>[...el.getElementsByTagNameNS("*",tag)];
-  const arbeitsmappe=await xml("xl/workbook.xml");
-  const blatt=alle(arbeitsmappe,"sheet").find(s=>s.getAttribute("name")===MITGLIED_BLATT);
-  if(!blatt)throw new Error("Das Excel-Blatt „Mitgliedsbeiträge“ fehlt.");
-  const verweise=alle(await xml("xl/_rels/workbook.xml.rels"),"Relationship");
-  const pfad=(r)=>{
-    if(!r||r.getAttribute("TargetMode")==="External")throw fehler();
-    const ziel=r.getAttribute("Target")||"";
-    return ziel.startsWith("/")?ziel.slice(1):"xl/"+ziel;
-  };
-  const bezug=[...blatt.attributes].find(a=>a.localName==="id"&&a.namespaceURI)?.value;
-  const tab=await xml(pfad(verweise.find(r=>r.getAttribute("Id")===bezug&&r.getAttribute("Type")?.endsWith("/worksheet"))));
-  const textwerte=verweise.find(r=>r.getAttribute("Type")?.endsWith("/sharedStrings"));
-  const inhalt=el=>alle(el,"t").filter(t=>t.parentElement.localName!=="rPh").map(t=>t.textContent).join("");
-  const texte=textwerte?alle(await xml(pfad(textwerte)),"si").map(inhalt):[];
-  const wert=(z,nr)=>{
-    if(!z)return "";
-    if(alle(z,"f").length)throw new Error(`Excel-Zeile ${nr} enthält eine Formel. Bitte den Wert direkt eingeben.`);
-    const v=alle(z,"v")[0]?.textContent||"";
-    if(z.getAttribute("t")==="inlineStr")return inhalt(z).trim();
-    if(z.getAttribute("t")!=="s")return v.trim();
-    if(!/^\d+$/.test(v)||texte[Number(v)]===undefined)throw fehler();
-    return texte[Number(v)].trim();
-  };
-  return alle(tab,"row").map((row,i)=>{
-    const nr=row.getAttribute("r")||i+1;
-    const zellen=new Map(alle(row,"c").map(c=>[c.getAttribute("r")?.match(/^[A-Z]+/)?.[0],c]));
-    return {nr,spalten:[...zellen.keys()],wert:spalte=>wert(zellen.get(spalte),nr)};
-  });
-}
-let mitgliedXlsLaden;
-function mitgliedXlsBibliothek(){
-  if(mitgliedXlsLaden)return mitgliedXlsLaden;
-  mitgliedXlsLaden=new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    const fehlgeschlagen=()=>{
-      script.remove();
-      reject(new Error("Die XLS-Unterstützung konnte nicht geladen werden. Bitte öffne die aktuelle App online."));
-    };
-    script.src="vendor/sheetjs/xlsx-0.20.3.full.min.js";
-    script.onload=()=>globalThis.XLSX?.version==="0.20.3"?resolve(globalThis.XLSX):fehlgeschlagen();
-    script.onerror=fehlgeschlagen;
-    document.head.append(script);
-  }).catch(error=>{mitgliedXlsLaden=null;throw error});
-  return mitgliedXlsLaden;
-}
-async function mitgliedXlsZeilen(buffer){
-  const excel=await mitgliedXlsBibliothek();
-  let blatt;
-  try{
-    const datei=excel.read(buffer,{sheets:MITGLIED_BLATT,sheetRows:MITGLIED_ZEILEN_LIMIT+2,
-      cellFormula:true,cellHTML:false,cellText:false});
-    blatt=datei.Sheets[MITGLIED_BLATT];
-  }catch(error){throw new Error("Die XLS-Datei konnte nicht gelesen werden.",{cause:error})}
-  if(!blatt?.["!ref"])throw new Error("Das Excel-Blatt „Mitgliedsbeiträge“ fehlt oder ist leer.");
-  const bereich=excel.utils.decode_range(blatt["!fullref"]||blatt["!ref"]);
-  if(bereich.e.r-bereich.s.r>MITGLIED_ZEILEN_LIMIT)
-    throw new Error(`Die Excel-Datei darf höchstens ${MITGLIED_ZEILEN_LIMIT} Beitragszeilen enthalten.`);
-  const zeilen=new Map();
-  for(const [adresse,zelle] of Object.entries(blatt)){
-    const adresseTeile=adresse.match(/^([A-Z]+)([1-9][0-9]*)$/);
-    if(!adresseTeile)continue;
-    const [,spalte,nummer]=adresseTeile,nr=Number(nummer);
-    if(!zeilen.has(nr))zeilen.set(nr,new Map());
-    zeilen.get(nr).set(spalte,zelle);
-  }
-  return [...zeilen].sort(([a],[b])=>a-b).map(([nr,zellen])=>({
-    nr,spalten:[...zellen.keys()],
-    wert(spalte){
-      const zelle=zellen.get(spalte);
-      if(zelle?.f||zelle?.F)throw new Error(`Excel-Zeile ${nr} enthält eine Formel. Bitte den Wert direkt eingeben.`);
-      return String(zelle?.v??"").trim();
-    }
-  }));
-}
-async function mitgliedExcelLesen(datei){
-  if(datei.size>MITGLIED_EXCEL_LIMIT)throw new Error("Die Excel-Datei darf höchstens 12 MB groß sein.");
-  const buffer=await datei.arrayBuffer();
-  const xls=new Uint8Array(buffer,0,Math.min(8,buffer.byteLength)).join(",")==="208,207,17,224,161,177,26,225";
-  const zeilen=await (xls?mitgliedXlsZeilen(buffer):mitgliedXlsxZeilen(buffer));
-  const kopf=zeilen.shift();
-  const spalten=MITGLIED_SPALTEN.map(name=>kopf?.spalten.find(spalte=>kopf.wert(spalte).normalize("NFC")===name));
-  if(spalten.some(s=>!s))throw new Error("Die Spaltenüberschriften der Excel-Vorlage müssen erhalten bleiben.");
-  if(zeilen.length>MITGLIED_ZEILEN_LIMIT)
-    throw new Error(`Die Excel-Datei darf höchstens ${MITGLIED_ZEILEN_LIMIT} Beitragszeilen enthalten.`);
-  const gesehen=new Set(),aenderungen=[];
-  const status=(v,nr)=>{
-    if(!v)return null;
-    if(v.toLowerCase()==="aktiv")return true;
-    if(v.toLowerCase()==="inaktiv")return false;
-    throw new Error(`Excel-Zeile ${nr}. Bitte „Aktiv“ oder „Inaktiv“ eintragen oder die Zelle leer lassen.`);
-  };
-  for(const {nr,wert} of zeilen){
-    const ksv=status(wert(spalten[4]),nr),sslv=status(wert(spalten[5]),nr);
-    if(ksv===null&&sslv===null)continue;
-    const id=wert(spalten[0]),jahr=wert(spalten[3]);
-    if(!/^[A-Za-z0-9_~-]{1,256}$/.test(id)||!Object.hasOwn(S.schuetzen,id)||!istKsvSchuetze(S.schuetzen[id]))
-      throw new Error(`Excel-Zeile ${nr}. Die Schützen-ID gehört zu keinem KSV-Siemens-Schützen in dieser Liste.`);
-    if(!/^[2-9][0-9]{3}$/.test(jahr))throw new Error(`Excel-Zeile ${nr}. Das Beitragsjahr muss vierstellig sein.`);
-    const key=jahr+"|"+id;
-    if(gesehen.has(key))throw new Error(`Excel-Zeile ${nr}. Dieselbe Person steht für ${jahr} mehrmals in der Datei.`);
-    gesehen.add(key);
-    aenderungen.push({id,jahr:Number(jahr),ksv,sslv});
-  }
-  return aenderungen;
-}
-async function mitgliedImportVorschau(datei){
-  if(!datei||!mitgliedAnsicht())return;
-  const konto=mitgliedKonto(),workspace=TEAM.data?.workspace;
-  try{
-    const zeilen=await mitgliedExcelLesen(datei);
-    if(!mitgliedAnsicht()||mitgliedKonto()!==konto)return;
-    if(!zeilen.length){toast("Trage unter „KSV Siemens“ oder „SSLV Wien“ Aktiv oder Inaktiv ein und importiere die gespeicherte Datei erneut.");return}
-    const status=v=>v===null?"–":`<span class="mitglied-status ${v?"aktiv":"inaktiv"}">${v?"Aktiv":"Inaktiv"}</span>`;
-    modal(`<h3>Mitgliedsbeiträge importieren</h3><p>${esc(datei.name)} · ${zeilen.length} Beitragszeilen</p>
-      <p class="small">Ein Strich bedeutet, dass der vorhandene Status für diesen Beitrag erhalten bleibt.</p>
-      <div class="mitglied-import-liste"><table><thead><tr><th>Schütze</th><th>Jahr</th><th>KSV Siemens</th><th>SSLV Wien</th></tr></thead><tbody>
-      ${zeilen.map(z=>`<tr><td>${esc(sName(S.schuetzen[z.id]))}</td><td>${z.jahr}</td><td>${status(z.ksv)}</td><td>${status(z.sslv)}</td></tr>`).join("")}
-      </tbody></table></div><p id="mitgliedImportMeldung" class="small" role="status"></p>
-      <div class="right"><button class="b g" id="mitgliedImportAbbruch">Abbrechen</button><button class="b" id="mitgliedImportOk">Übernehmen</button></div>`,()=>{
-      const ok=$("#mitgliedImportOk"),abbruch=$("#mitgliedImportAbbruch"),meldung=$("#mitgliedImportMeldung");
-      abbruch.onclick=closeModal;
-      ok.onclick=async()=>{
-        if(!konto||mitgliedKonto()!==konto){meldung.textContent="Bitte zuerst abgleichen und die Datei erneut öffnen.";return}
-        ok.disabled=abbruch.disabled=true;
-        meldung.textContent="Mitgliedsbeiträge werden gespeichert …";
-        try{
-          const anzahl=await TEAM.onlineOperation(daten=>TEAM.rpc(daten.settings,daten.session,"mitgliedsbeitraege_import",
-            {target_workspace:workspace,eintraege:zeilen}));
-          if(anzahl!==zeilen.length)throw new Error("Die Datenbank hat den Import noch nicht bestätigt.");
-          closeModal();
-          toast(`${anzahl} Beitragszeilen gespeichert.`);
-          await mitgliedAbgleich();
-        }catch(error){
-          meldung.textContent=mitgliedFehlertext(error);
-          ok.disabled=abbruch.disabled=false;
-        }
-      };
-    },{aussenSchliessen:false});
-  }catch(error){toast(error.message||"Die Excel-Datei konnte nicht gelesen werden.")}
 }
 function excelSchuetzen(){
   const jahr=new Date().getFullYear(),GES={w:"weiblich",x:"inter / divers",m:"männlich"};
@@ -6688,12 +6565,10 @@ function bind(){
   };
   on("sAlleVereine","click",()=>schuetzenFilter(false));
   on("sKsvVerein","click",()=>schuetzenFilter(true));
-  on("mitgliedVorlage","click",()=>{
-    try{anbieten(MITGLIED_DATEI,mitgliedExcel(),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}
-    catch(error){toast("Die Excel-Vorlage konnte nicht erstellt werden.");console.error(error)}
+  onAll("[data-mitglied-bearbeiten]","click",(knopf,event)=>{
+    event.stopPropagation();
+    mitgliedBearbeiten(knopf.dataset.mitgliedBearbeiten,knopf.dataset.mitgliedFeld);
   });
-  on("mitgliedEinspielen","click",()=>$("#mitgliedDatei").click());
-  on("mitgliedDatei","change",e=>{const datei=e.target.files[0];e.target.value="";void mitgliedImportVorschau(datei)});
   on("sSuche","input",e=>{
     UI.suche=e.target.value;
     window.scrollTo(0,0);
@@ -7045,7 +6920,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v211";
+const APP_VERSION="team-v212";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

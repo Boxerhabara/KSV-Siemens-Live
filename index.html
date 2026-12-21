@@ -248,8 +248,11 @@ button.mitglied-status:hover{text-decoration:underline}
   #schuetzen-tabelle thead th{top:calc(var(--kopfhoehe,64px) + var(--schuetzenkopfhoehe,0px))}
   .schtab :is(th,td,.pill){white-space:normal;overflow-wrap:anywhere}
   .schtab .schuetzen-lv{width:auto}
-  .schtab th.mitglied-spalte{white-space:normal}
 }
+.schtab-ksv .schuetzen-name{white-space:nowrap;overflow-wrap:normal}
+.schtab-ksv .mitglied-spalte{width:1%;padding-inline:7px;overflow-wrap:normal}
+.schtab-ksv th.mitglied-spalte{white-space:normal}
+.schtab-ksv .mitglied-spalte small{white-space:nowrap}
 .schuetzen-email-schalter{display:grid;align-items:center;width:100%;min-height:28px;padding:2px 3px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .schuetzen-email-schalter>*{grid-area:1/1}
 .schuetzen-email-schalter:focus-visible{outline:2px solid var(--acc)}
@@ -257,10 +260,6 @@ button.mitglied-status:hover{text-decoration:underline}
 .schuetzen-email-hinweis{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .schuetzen-email-wert,.schuetzen-email-schalter[aria-expanded="true"] .schuetzen-email-maske{visibility:hidden}
 .schuetzen-email-schalter[aria-expanded="true"] .schuetzen-email-wert{visibility:visible}
-@media (hover:hover){
-  .schuetzen-email-schalter:hover .schuetzen-email-maske{visibility:hidden}
-  .schuetzen-email-schalter:hover .schuetzen-email-wert{visibility:visible}
-}
 .sortth{cursor:pointer;user-select:none;white-space:nowrap}.sortth:hover{color:var(--acc)}.sortpfeil{font-size:11px;opacity:.8}.cbcol{width:36px;text-align:center}.cbcol input{width:20px;height:20px;cursor:pointer;margin:0}.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border:1px solid var(--acc);border-radius:8px}
 .antritt-sortkopf{padding:0}
 .antritt-sortkopf button{width:100%;min-height:40px;padding:7px 8px;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;cursor:pointer}
@@ -779,7 +778,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 <div id="toast"></div>
 <div id="modalroot"></div>
 
-<script src="ksv-sync.js?v=team-v212"></script>
+<script src="ksv-sync.js?v=team-v215"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -1580,6 +1579,7 @@ function gueltigeUrkundenEmail(email){
 /* ================= Rendering ================= */
 function schuetzenFilterSetzen(nurKsv){
   UI.ksvSchuetzen=nurKsv;UI.sSel=new Set();UI.suche="";
+  if(!nurKsv)mitgliedFreigabe=null;
 }
 document.querySelectorAll("header [data-v]").forEach(bt=>bt.onclick=()=>{
   if(!appReady)return;
@@ -1598,6 +1598,7 @@ function kopfleistenMessen(){
   stil.setProperty("--schuetzenkopfhoehe",($(".schuetzen-kopf")?.getBoundingClientRect().height||0)+"px");
 }
 function render(keepInputs){
+  if(!mitgliedAnsicht())mitgliedFreigabe=null;
   document.body.classList.remove("mitpad");
   // Stand-Auswahl zurücksetzen, sobald die Übersicht „Ergebnis erfassen“ verlassen wird
   if(!(UI.view==="bewerbe"&&UI.bewerbId&&UI.tab==="teilnehmer"&&UI.tnSub==="erfassung"&&!UI.dg&&!UI.editErg))UI.sw=null;
@@ -3886,11 +3887,11 @@ function vRegelwerke(){
   </article>`).join("")}`;
 }
 
-const MITGLIED_ARTEN=[["ksv","KSV Siemens"],["sslv","SSLV Wien"]];
+const MITGLIED_ARTEN=[["ksv","KSV Siemens Mitgliedschaft"],["sslv","SSLV Wien"]];
 const MITGLIED_CACHE="ksv_mitgliedsbeitraege";
 const mitgliedDatum=new Intl.DateTimeFormat("de-AT",{timeZone:"Europe/Vienna",year:"numeric",month:"numeric",day:"numeric"});
 const istKsvSchuetze=s=>String(s?.verein||"").trim().toLowerCase().replace(/[\s-]+/g," ")==="ksv siemens";
-let mitgliedStand=null,mitgliedLadevorgang=null,mitgliedFehler="",mitgliedSicht="";
+let mitgliedStand=null,mitgliedLadevorgang=null,mitgliedFreigabe=null,mitgliedFehler="",mitgliedSicht="";
 
 function mitgliedZeitraum(datum=new Date()){
   const {year,month,day}=Object.fromEntries(mitgliedDatum.formatToParts(datum).map(teil=>[teil.type,Number(teil.value)]));
@@ -3901,8 +3902,63 @@ function mitgliedKonto(){
   const {settings,session,workspace}=TEAM.data||{};
   return workspace&&session?.user&&session.expiry!==0?JSON.stringify([settings.url,workspace,session.user]):"";
 }
+function mitgliedFreigabeAktuell(){
+  const konto=mitgliedKonto();
+  return konto&&mitgliedFreigabe?.konto===konto&&mitgliedFreigabe.bis>Date.now()?mitgliedFreigabe:null;
+}
+function mitgliedPasswortDialog(oeffnen){
+  if(mitgliedAnsicht()&&mitgliedFreigabeAktuell())return;
+  const konto=mitgliedKonto(),workspace=TEAM.data?.workspace;
+  const online=!!konto&&navigator.onLine!==false;
+  modal(`<h3 style="margin-top:0">KSV Siemens freischalten</h3>
+    <form id="mitgliedZugangForm" autocomplete="off">
+      <label for="mitgliedPasswort">Passwort</label>
+      <input id="mitgliedPasswort" type="password" maxlength="72" required ${online?"":"disabled"}>
+      <p class="small" id="mitgliedZugangMeldung" role="status">${online?"":"Zum Freischalten bitte online mit dem Vereinskonto anmelden."}</p>
+      <div class="right"><button type="button" class="b g" id="mitgliedZugangAbbruch">Abbrechen</button>
+        <button type="submit" class="b" id="mitgliedZugangOk" ${online?"":"disabled"}>Freischalten</button></div>
+    </form>`,()=>{
+    const feld=$("#mitgliedPasswort"),ok=$("#mitgliedZugangOk"),abbruch=$("#mitgliedZugangAbbruch");
+    const meldung=$("#mitgliedZugangMeldung");
+    abbruch.onclick=closeModal;
+    (online?feld:abbruch).focus();
+    $("#mitgliedZugangForm").onsubmit=async event=>{
+      event.preventDefault();
+      if(!online||ok.disabled||!feld.value)return;
+      const passwort=feld.value;
+      feld.value="";
+      ok.disabled=abbruch.disabled=feld.disabled=true;
+      meldung.textContent="Passwort wird geprüft …";
+      try{
+        const antwort=await TEAM.onlineOperation(daten=>{
+          if(mitgliedKonto()!==konto)throw new Error("Bitte melde dich erneut an und öffne KSV Siemens noch einmal.");
+          return TEAM.rpc(daten.settings,daten.session,"mitgliedsbeitraege_freischalten",{target_workspace:workspace,passwort});
+        });
+        if(!feld.isConnected||UI.view!=="schuetzen"||mitgliedKonto()!==konto)return;
+        const statusmeldungen={
+          falsch:"Das Passwort stimmt nicht.",
+          gesperrt:"Zu viele Fehlversuche. Bitte warte einige Minuten.",
+          nicht_eingerichtet:"Das Passwort für KSV Siemens muss zuerst in Supabase eingerichtet werden."
+        };
+        if(antwort?.status!=="ok"){
+          meldung.textContent=statusmeldungen[antwort?.status]||"KSV Siemens konnte nicht freigeschaltet werden.";
+          return;
+        }
+        if(typeof antwort.freigabe!=="string"||!Number.isInteger(antwort.gueltig_in)||antwort.gueltig_in<=0)
+          throw new Error("Supabase hat keine gültige Freigabe zurückgegeben.");
+        mitgliedFreigabe={konto,token:antwort.freigabe,bis:Date.now()+antwort.gueltig_in*1000};
+        mitgliedFehler="";
+        closeModal();await oeffnen();
+      }catch(error){
+        meldung.textContent=mitgliedFehlertext(error);
+      }finally{
+        if(feld.isConnected){ok.disabled=abbruch.disabled=feld.disabled=false;feld.focus()}
+      }
+    };
+  },{aussenSchliessen:false});
+}
 function mitgliedStandFuerKonto(konto=mitgliedKonto()){
-  return konto&&mitgliedStand?.konto===konto?mitgliedStand:null;
+  return mitgliedFreigabeAktuell()?.konto===konto&&mitgliedStand?.konto===konto?mitgliedStand:null;
 }
 function mitgliedKannSchreiben(stand){
   return !!stand?.daten.can_write&&!mitgliedFehler&&navigator.onLine!==false;
@@ -3911,7 +3967,7 @@ function mitgliedStatus(s,jahr,art,name,stand,grau,bearbeitbar){
   if(!stand?.jahre.includes(jahr))return '<span class="muted" aria-label="Status nicht verfügbar">–</span>';
   const aktiv=stand.zeilen.get(jahr+"|"+s.id)?.[art]===true;
   const status=aktiv?"Aktiv":"Inaktiv";
-  const farbe=grau?"grau":(aktiv?"aktiv":"inaktiv");
+  const farbe=grau||(!aktiv&&art==="sslv")?"grau":(aktiv?"aktiv":"inaktiv");
   if(!bearbeitbar)return `<span class="mitglied-status ${farbe}">${status}</span>`;
   return `<button type="button" class="mitglied-status ${farbe}" data-mitglied-bearbeiten="${esc(s.id)}"
     data-mitglied-feld="${jahr}-${art}" aria-label="${esc(`${name} ${jahr} für ${sName(s)} bearbeiten (${status})`)}">${status}</button>`;
@@ -3921,16 +3977,16 @@ function mitgliedAnsicht(){
 }
 function mitgliedAnzeigeAktualisieren(){
   if(!mitgliedAnsicht()||$("#modalroot .modal"))return;
-  const sicht=JSON.stringify([mitgliedKonto(),mitgliedZeitraum(),mitgliedStand?.konto,mitgliedStand?.daten,
+  const sicht=JSON.stringify([mitgliedKonto(),!!mitgliedFreigabeAktuell(),mitgliedZeitraum(),mitgliedStand?.konto,mitgliedStand?.daten,
     mitgliedFehler,navigator.onLine]);
   if(sicht!==mitgliedSicht){mitgliedSicht=sicht;render(true)}
 }
 function mitgliedAbgleich(){
   if(mitgliedLadevorgang)return mitgliedLadevorgang;
   if(!mitgliedAnsicht()||$("#modalroot .modal"))return;
-  const konto=mitgliedKonto();
-  if(!konto){mitgliedFehler="";mitgliedAnzeigeAktualisieren();return}
-  mitgliedLadevorgang=mitgliedStandLaden(konto).finally(()=>{
+  const zugang=mitgliedFreigabeAktuell();
+  if(!zugang){mitgliedFreigabe=null;mitgliedAnzeigeAktualisieren();return}
+  mitgliedLadevorgang=mitgliedStandLaden(zugang).finally(()=>{
     mitgliedLadevorgang=null;mitgliedAnzeigeAktualisieren();
   });
   return mitgliedLadevorgang;
@@ -3940,26 +3996,28 @@ async function mitgliedDatenMerken(konto,jahre,daten){
   mitgliedStand={...cache,zeilen:new Map(daten.eintraege.map(z=>[z.jahr+"|"+z.id,z]))};
   if(IDB_OK)await IDB.set(MITGLIED_CACHE,cache).catch(()=>{});
 }
-async function mitgliedStandLaden(konto){
+async function mitgliedStandLaden(zugang){
+  const {konto,token:freigabe}=zugang;
   const {jahre}=mitgliedZeitraum(),workspace=TEAM.data.workspace;
   try{
     if(mitgliedStand?.konto!==konto&&IDB_OK){
       const cache=await IDB.get(MITGLIED_CACHE).catch(()=>null);
-      if(cache?.konto===konto&&mitgliedKonto()===konto){
+      if(cache?.konto===konto&&mitgliedFreigabeAktuell()===zugang){
         mitgliedStand={...cache,zeilen:new Map(cache.daten.eintraege.map(z=>[z.jahr+"|"+z.id,z]))};
         mitgliedAnzeigeAktualisieren();
       }
     }
     if(navigator.onLine===false)return;
     if(TEAM.data?.session?.expiry<Date.now()+30000)await TEAM.onlineOperation(()=>{});
-    if(mitgliedKonto()!==konto)return;
-    const daten=await TEAM.rpc(TEAM.data.settings,TEAM.data.session,"mitgliedsbeitraege",{target_workspace:workspace,jahre});
-    if(mitgliedKonto()!==konto)return;
+    if(mitgliedFreigabeAktuell()!==zugang)return;
+    const daten=await TEAM.rpc(TEAM.data.settings,TEAM.data.session,"mitgliedsbeitraege",{target_workspace:workspace,jahre,freigabe});
+    if(mitgliedFreigabeAktuell()!==zugang)return;
     if(!Array.isArray(daten.eintraege)||typeof daten.can_write!=="boolean")throw new Error("Unbekannte Datenbankantwort.");
     mitgliedFehler="";
     await mitgliedDatenMerken(konto,jahre,daten);
   }catch(error){
-    if(mitgliedKonto()!==konto)return;
+    if(mitgliedFreigabe!==zugang||mitgliedKonto()!==konto)return;
+    if([401,403,412].includes(error.status))mitgliedFreigabe=null;
     if(error.status===401||error.status===403){
       mitgliedStand=null;
       if(IDB_OK)await IDB.del(MITGLIED_CACHE).catch(()=>{});
@@ -3968,15 +4026,17 @@ async function mitgliedStandLaden(konto){
   }
 }
 function mitgliedFehlertext(error){
-  if(error.code==="PGRST202"||error.code==="42883")return "Bitte zuerst die SQL-Ergänzung für Mitgliedsbeiträge in Supabase ausführen.";
+  if(error.code==="PGRST202"||error.code==="42883")return "Bitte zuerst die aktualisierte SQL-Datei für Mitgliedsbeiträge in Supabase ausführen.";
   if(error.status===401)return "Bitte die Online-Anmeldung erneuern.";
   if(error.status===403)return "Dieses Konto hat für diese Aktion keinen Zugriff.";
+  if(error.status===412)return "Bitte „KSV Siemens“ erneut freischalten.";
   if(error.detail&&[400,409].includes(error.status))return error.detail;
   return error.status?"Mitgliedsbeiträge konnten nicht mit Supabase abgeglichen werden.":error.message||"Mitgliedsbeiträge konnten nicht geladen werden.";
 }
 function mitgliedBearbeiten(sid,vorwahl){
   const konto=mitgliedKonto(),stand=mitgliedStandFuerKonto(konto),person=S.schuetzen[sid];
   if(!mitgliedAnsicht()||!istKsvSchuetze(person)||!mitgliedKannSchreiben(stand))return;
+  const zugang=mitgliedFreigabeAktuell();
   const workspace=TEAM.data.workspace;
   const jahre=mitgliedZeitraum().jahre.filter(jahr=>stand.jahre.includes(jahr));
   if(!jahre.length)return;
@@ -3995,7 +4055,7 @@ function mitgliedBearbeiten(sid,vorwahl){
     const abbruch=$("#mitgliedAbbruch"),speichern=$("#mitgliedSpeichern"),meldung=$("#mitgliedMeldung");
     const felder=jahre.flatMap(jahr=>MITGLIED_ARTEN.map(([art])=>({jahr,art,element:$(`#mitglied-${jahr}-${art}`)})));
     (felder.find(f=>`${f.jahr}-${f.art}`===vorwahl)||felder[0]).element.focus();
-    abbruch.onclick=closeModal;
+    abbruch.onclick=()=>{closeModal();mitgliedAnzeigeAktualisieren()};
     $("#mitgliedForm").onsubmit=async event=>{
       event.preventDefault();
       if(speichern.disabled)return;
@@ -4014,8 +4074,8 @@ function mitgliedBearbeiten(sid,vorwahl){
       try{
         await mitgliedLadevorgang;
         const anzahl=await TEAM.onlineOperation(daten=>{
-          if(mitgliedKonto()!==konto)throw new Error("Bitte melde dich erneut an und öffne den Mitgliedsstatus noch einmal.");
-          return TEAM.rpc(daten.settings,daten.session,"mitgliedsbeitraege_import",{target_workspace:workspace,eintraege});
+          if(mitgliedFreigabeAktuell()!==zugang)throw Object.assign(new Error("Freigabe abgelaufen"),{status:412});
+          return TEAM.rpc(daten.settings,daten.session,"mitgliedsbeitraege_speichern",{target_workspace:workspace,eintraege,freigabe:zugang.token});
         });
         if(anzahl!==eintraege.length)throw new Error("Supabase hat das Speichern noch nicht bestätigt.");
         const aktuell=mitgliedStandFuerKonto();
@@ -4031,6 +4091,7 @@ function mitgliedBearbeiten(sid,vorwahl){
         toast("Mitgliedsstatus in Supabase gespeichert.");
         await mitgliedAbgleich();
       }catch(error){
+        if([401,403,412].includes(error.status)&&mitgliedFreigabe===zugang)mitgliedFreigabe=null;
         meldung.textContent=mitgliedFehlertext(error);
       }finally{
         bedienung.forEach(element=>element.disabled=false);
@@ -4040,31 +4101,43 @@ function mitgliedBearbeiten(sid,vorwahl){
 }
 
 function vSchuetzen(){
+  const nurKsv=!!UI.ksvSchuetzen;
   const q=UI.suche.toLowerCase();
   const jahr=new Date().getFullYear();
   const GES={w:"weiblich",x:"inter",m:"männlich"};
   const kl=s=>s.geschlecht==="x"?"I":altersKlasse(s,{start:String(jahr)});
   const nb=s=>Object.values(S.bewerbe).filter(b=>teilnahme(b,s.id)).length;
-  const so=UI.sSort&&UI.sSort.k!=="name"?UI.sSort:(UI.sSort={k:"nachname",d:1});
+  const profilspalten=[
+    ["jg","Jg.","",s=>esc(s.geburtsjahr||"")],
+    ["geschlecht","Geschlecht","",s=>GES[s.geschlecht]||GES.m],
+    ["klasse","Klasse "+jahr,"",s=>`<span class="pill">${KLASSEN[kl(s)]}</span>`],
+    ["email","Email","schuetzen-email",s=>s.email?`<button type="button" class="schuetzen-email-schalter" aria-expanded="false"><span class="schuetzen-email-maske"><span aria-hidden="true">••••••••</span><span class="schuetzen-email-hinweis">E-Mail-Adresse anzeigen</span></span><span class="schuetzen-email-wert">${esc(s.email)}</span></button>`:""],
+    ["bewerbe","Bewerbe","n",s=>nb(s)]
+  ];
+  const sichtbareProfilspalten=nurKsv?[]:profilspalten;
+  const standardsort={k:"nachname",d:1};
+  const gewaehlt=UI.sSort&&UI.sSort.k!=="name"?UI.sSort:(UI.sSort=standardsort);
+  const so=nurKsv&&profilspalten.some(([k])=>k===gewaehlt.k)?standardsort:gewaehlt;
   const cmpS=(a,b)=>String(a||"").localeCompare(String(b||""),"de",{sensitivity:"base"});
   const leer=v=>v===""||v==null; // leere Werte immer ans Ende
   const verband=s=>landesverbandKuerzel(s.landesverband);
   const keyf={name:s=>sName(s),nachname:s=>s.nachname,vorname:s=>s.vorname,verein:s=>s.verein,landesverband:verband,jg:s=>s.geburtsjahr,geschlecht:s=>GES[s.geschlecht]||GES.m,klasse:s=>KLASSEN_ORD.indexOf(kl(s)),bewerbe:s=>nb(s),email:s=>s.email,notiz:s=>s.notiz};
-  const list=Object.values(S.schuetzen).filter(s=>(!UI.ksvSchuetzen||istKsvSchuetze(s))&&(!q||[sName(s),s.verein,s.landesverband,verband(s),s.notiz].some(wert=>String(wert??"").toLowerCase().includes(q))))
+  const list=Object.values(S.schuetzen).filter(s=>(!nurKsv||istKsvSchuetze(s))&&(!q||[sName(s),s.verein,s.landesverband,verband(s),s.notiz].some(wert=>String(wert??"").toLowerCase().includes(q))))
     .sort((x,y)=>{const a=keyf[so.k](x),b=keyf[so.k](y);if(leer(a)!==leer(b))return leer(a)?1:-1;
       const c=typeof a==="number"&&typeof b==="number"?a-b:(so.k==="jg"?Number(a)-Number(b):cmpS(a,b));return c*so.d||cmpS(sName(x),sName(y))});
   const sel=UI.sSel||(UI.sSel=new Set());[...sel].forEach(id=>{if(!S.schuetzen[id])sel.delete(id)});
   const alleAn=list.length&&list.every(s=>sel.has(s.id));
   const th=(k,l,cls)=>`<th class="sortth ${cls||""}" data-ssort="${k}">${l}<span class="sortpfeil">${so.k===k?(so.d>0?" ▲":" ▼"):" ↕"}</span></th>`;
-  const zeitraum=UI.ksvSchuetzen?mitgliedZeitraum():null;
+  const zeitraum=nurKsv?mitgliedZeitraum():null;
   const [beitragsjahr,folgejahr]=zeitraum?.jahre||[];
   const konto=mitgliedKonto(),stand=mitgliedStandFuerKonto(konto);
   const beitragsSpalten=(element,inhalt)=>zeitraum?.jahre.map(j=>MITGLIED_ARTEN.map(([art,name],i)=>
     `<${element} class="mitglied-spalte${i===0?" mitglied-jahresbeginn":""}">${inhalt(j,art,name)}</${element}>`).join("")).join("")||"";
   const bearbeitbar=mitgliedKannSchreiben(stand);
   let mitgliedHinweis="";
-  if(UI.ksvSchuetzen){
-    mitgliedHinweis=!konto?"Für die Mitgliedsbeiträge bitte online anmelden.":navigator.onLine===false?
+  if(nurKsv){
+    mitgliedHinweis=!konto?"Für die Mitgliedsbeiträge bitte online anmelden.":
+      !mitgliedFreigabeAktuell()?mitgliedFehler||"Bitte „KSV Siemens“ erneut freischalten.":navigator.onLine===false?
       (stand?"Offline · zuletzt abgeglichener Stand":"Offline · auf diesem Gerät liegt noch kein Beitragsstand vor."):
       mitgliedFehler||(!stand?"Mitgliedsbeiträge werden geladen …":
         `Mitgliedsbeiträge ${beitragsjahr}${bearbeitbar?" · Auf einen Status tippen, um ihn zu bearbeiten.":" · Lesezugriff"}`);
@@ -4073,19 +4146,25 @@ function vSchuetzen(){
   <div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
   <div class="card schuetzen-werkzeuge"><input id="sSuche" placeholder="Suchen nach Name, Verein, Landesverband oder Notiz …" value="${esc(UI.suche)}">
   <div class="mitglied-werkzeuge" role="group" aria-label="Schützenliste">
-    <button type="button" class="b ${UI.ksvSchuetzen?"g":""}" id="sAlleVereine" aria-pressed="${!UI.ksvSchuetzen}">Alle Schützen</button>
-    <button type="button" class="b ${UI.ksvSchuetzen?"":"g"}" id="sKsvVerein" aria-pressed="${!!UI.ksvSchuetzen}">KSV Siemens</button>
+    <button type="button" class="b ${nurKsv?"g":""}" id="sAlleVereine" aria-pressed="${!nurKsv}">Alle Schützen</button>
+    <button type="button" class="b ${nurKsv?"":"g"}" id="sKsvVerein" aria-pressed="${nurKsv}">KSV Siemens</button>
   </div>
-  ${UI.ksvSchuetzen?`<p class="small muted mitglied-hinweis" role="status">${esc(mitgliedHinweis)}</p>`:""}
+  ${nurKsv?`<p class="small muted mitglied-hinweis" role="status">${esc(mitgliedHinweis)}</p>`:""}
   <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
   </div></div>
   <div class="card schuetzen-liste">
-  ${list.length?`<div id="schuetzen-tabelle" data-keepscroll tabindex="0" role="region" aria-label="Schützenliste"><table class="schtab"><thead><tr><th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>${th("nachname","Nachname")}${th("vorname","Vorname")}${th("verein","Verein")}${th("landesverband","Landesverband","schuetzen-lv")}${beitragsSpalten("th",(j,art,name)=>`${name}<small>${j}${j===folgejahr?" · Vorschau":""}</small>`)}${th("jg","Jg.")}${th("geschlecht","Geschlecht")}${th("klasse","Klasse "+jahr)}${th("email","Email")}${th("bewerbe","Bewerbe","n")}${th("notiz","Notiz")}</tr></thead><tbody>
-  ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}"><td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td><td><b>${esc(s.nachname||"")}</b></td><td><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td>
-  <td class="schuetzen-lv">${esc(verband(s)||"")}</td>${beitragsSpalten("td",(j,art,name)=>mitgliedStatus(s,j,art,name,stand,j===folgejahr&&zeitraum.vorschauGrau,bearbeitbar))}<td>${esc(s.geburtsjahr||"")}</td>
-  <td>${GES[s.geschlecht]||GES.m}</td><td><span class="pill">${KLASSEN[kl(s)]}</span></td>
-  <td class="schuetzen-email">${s.email?`<button type="button" class="schuetzen-email-schalter" aria-expanded="false"><span class="schuetzen-email-maske"><span aria-hidden="true">••••••••</span><span class="schuetzen-email-hinweis">E-Mail-Adresse anzeigen</span></span><span class="schuetzen-email-wert">${esc(s.email)}</span></button>`:""}</td>
-  <td class="n">${nb(s)}</td><td class="small">${esc(s.notiz||"")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Keine Personen.</p>`}</div>`;
+  ${list.length?`<div id="schuetzen-tabelle" data-keepscroll tabindex="0" role="region" aria-label="Schützenliste">
+  <table class="schtab${nurKsv?" schtab-ksv":""}"><thead><tr>
+  <th class="cbcol"><input type="checkbox" id="sAlle" ${alleAn?"checked":""} title="Alle auswählen"></th>
+  ${th("nachname","Nachname","schuetzen-name")}${th("vorname","Vorname","schuetzen-name")}${th("verein","Verein")}${th("landesverband","Landesverband","schuetzen-lv")}
+  ${beitragsSpalten("th",(j,art,name)=>`${name}<small>${j}${j===folgejahr?" · Vorschau":""}</small>`)}
+  ${sichtbareProfilspalten.map(([k,label,cls])=>th(k,label,cls)).join("")}${th("notiz","Notiz")}</tr></thead><tbody>
+  ${list.map(s=>`<tr class="click ${sel.has(s.id)?"selrow":""}" data-editsch="${esc(s.id)}">
+  <td class="cbcol" data-cbcell="${esc(s.id)}"><input type="checkbox" data-ssel="${esc(s.id)}" ${sel.has(s.id)?"checked":""}></td>
+  <td class="schuetzen-name"><b>${esc(s.nachname||"")}</b></td><td class="schuetzen-name"><b>${esc(s.vorname||"")}</b></td><td>${esc(s.verein||"")}</td>
+  <td class="schuetzen-lv">${esc(verband(s)||"")}</td>${beitragsSpalten("td",(j,art,name)=>mitgliedStatus(s,j,art,name,stand,j===folgejahr&&zeitraum.vorschauGrau,bearbeitbar))}
+  ${sichtbareProfilspalten.map(([,,cls,wert])=>`<td${cls?` class="${cls}"`:""}>${wert(s)}</td>`).join("")}
+  <td class="small">${esc(s.notiz||"")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">Keine Personen.</p>`}</div>`;
 }
 function mehrfachLoeschen(ps){
   const mitErg=ps.filter(p=>Object.values(S.ergebnisse).some(r=>r.sid===p.id));
@@ -6561,10 +6640,14 @@ function bind(){
     schuetzenFilterSetzen(nurKsv);
     render();
     window.scrollTo(0,0);
-    if(nurKsv)void mitgliedAbgleich();
   };
   on("sAlleVereine","click",()=>schuetzenFilter(false));
-  on("sKsvVerein","click",()=>schuetzenFilter(true));
+  on("sKsvVerein","click",()=>mitgliedPasswortDialog(async()=>{
+    if(mitgliedAnsicht())render(true);
+    else schuetzenFilter(true);
+    await mitgliedLadevorgang;
+    await mitgliedAbgleich();
+  }));
   onAll("[data-mitglied-bearbeiten]","click",(knopf,event)=>{
     event.stopPropagation();
     mitgliedBearbeiten(knopf.dataset.mitgliedBearbeiten,knopf.dataset.mitgliedFeld);
@@ -6575,13 +6658,24 @@ function bind(){
     render();
   });
   on("sNeu","click",()=>schuetzeDialog(null));
-  onAll(".schuetzen-email-schalter","click",(e,ev)=>{
-    ev.stopPropagation();
-    if(ev.detail===0||ev.pointerType==="touch"||ev.pointerType==="pen"||matchMedia("(hover: none)").matches){
-      e.setAttribute("aria-expanded",String(e.getAttribute("aria-expanded")!=="true"));
-    }
+  document.querySelectorAll(".schuetzen-email-schalter").forEach(knopf=>{
+    let mausDarueber=false,perKlickGeoeffnet=false;
+    const aktualisiere=()=>knopf.setAttribute("aria-expanded",String(mausDarueber||perKlickGeoeffnet));
+    knopf.addEventListener("pointerenter",event=>{
+      if(event.pointerType!=="mouse")return;
+      mausDarueber=true;aktualisiere();
+    });
+    knopf.addEventListener("pointerleave",event=>{
+      if(event.pointerType!=="mouse")return;
+      mausDarueber=false;aktualisiere();
+    });
+    knopf.addEventListener("click",event=>{
+      event.stopPropagation();
+      perKlickGeoeffnet=!perKlickGeoeffnet;
+      aktualisiere();
+    });
+    knopf.addEventListener("blur",()=>{perKlickGeoeffnet=false;aktualisiere()});
   });
-  onAll(".schuetzen-email-schalter","blur",e=>e.setAttribute("aria-expanded","false"));
   onAll("[data-editsch]","click",(e,ev)=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest("[data-cbcell]"))return;schuetzeDialog(S.schuetzen[e.dataset.editsch])});
   onAll("[data-cbcell]","click",(e,ev)=>{const id=e.dataset.cbcell,sel=UI.sSel||(UI.sSel=new Set());sel.has(id)?sel.delete(id):sel.add(id);render(true)});
   onAll("[data-ssort]","click",e=>{const k=e.dataset.ssort,so=UI.sSort||{k:"nachname",d:1};UI.sSort=so.k===k?{k,d:-so.d}:{k,d:1};render(true)});
@@ -6920,7 +7014,7 @@ function bindForm(b){
 
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v212";
+const APP_VERSION="team-v215";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
     r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})

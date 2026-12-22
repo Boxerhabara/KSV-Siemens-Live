@@ -385,6 +385,12 @@ details[open]>.bewerbsarchiv-titel::after{margin:3px 4px 0;transform:rotate(225d
 .info{background:var(--accsoft);border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px;margin:8px 0;font-size:13.5px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;z-index:20;overflow:auto}
 .modal .card{max-width:640px;width:100%}
+.app-update-dialog{width:min(520px,calc(100% - 32px));padding:clamp(20px,5vw,36px);border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);box-shadow:0 12px 40px #0004}
+.app-update-dialog:not([open]){display:none}
+.app-update-dialog::backdrop{background:rgba(0,0,0,.52)}
+.app-update-dialog h2{margin:0 0 8px;font-size:clamp(22px,5vw,30px)}
+.app-update-dialog p{margin:0 0 12px}
+.app-update-dialog button{min-height:44px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2a30;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:30;max-width:90vw}
 #toast.on{opacity:1}
 .right{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
@@ -777,8 +783,17 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
 </button>
 <div id="toast"></div>
 <div id="modalroot"></div>
+<dialog class="app-update-dialog" id="appUpdateDialog" aria-labelledby="appUpdateTitel" aria-describedby="appUpdateText">
+  <h2 id="appUpdateTitel">Neue Version verfügbar</h2>
+  <p id="appUpdateText">Bitte aktualisiere die KSV-App, um die neue Version zu öffnen.</p>
+  <p id="appUpdateStatus" class="small" role="status" hidden></p>
+  <div class="right">
+    <button class="b g" type="button" id="appUpdateSpaeter">Später</button>
+    <button class="b" type="button" id="appUpdateJetzt" autofocus>Jetzt aktualisieren</button>
+  </div>
+</dialog>
 
-<script src="ksv-sync.js?v=team-v218"></script>
+<script src="ksv-sync.js?v=team-v219"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -842,6 +857,9 @@ const IDB={db:null,
   get(k){return this.tx("readonly",st=>st.get(k))},set(k,v){return this.tx("readwrite",st=>st.put(v,k))},del(k){return this.tx("readwrite",st=>st.delete(k))}};
 let IDB_OK=false,VOR_BACKUP=null,idbKette=Promise.resolve();
 let teamConflicts={},teamWrites=0,teamWriteError=false,teamLockHeld=false,appReady=false,backupRequest=0;
+function hatOffenenEntwurf(){
+  return !!$("#modalroot .modal")||!!$("#app [data-dirty='1']")||UI.bewerbId==="__neu";
+}
 const TEAM_PROJEKT={
   url:"https://qvdqjppoqjnrcfqpmjba.supabase.co",
   key:"sb_publishable_icyhHT0iz6wUcu7rKTiKcg_s0YilcAe"
@@ -854,7 +872,7 @@ const TEAM=globalThis.KSVTeam?new KSVTeam.TeamSync({
     await (ersatz?mitGesperrterAnsicht(speichern):speichern())
   },
   online:()=>navigator.onLine!==false,
-  draftOpen:()=>!!$("#modalroot .modal")||!!$("#app [data-dirty='1']")||UI.bewerbId==="__neu",
+  draftOpen:hatOffenenEntwurf,
   status:()=>teamStatus()
 }):{data:null};
 async function speicherStart(){ // vor dem ersten Zeichnen: Daten aus IndexedDB laden (einmalig aus localStorage übernehmen)
@@ -1649,6 +1667,7 @@ function render(keepInputs){
   if(neueSerie)UI.dgStand=null;
   UI.dgAnsicht=dgAnsicht;
   if(dgAnsicht)dgZentrierungPlanen(neueSerie);
+  appUpdateAnzeigen();
 }
 
 
@@ -4610,7 +4629,10 @@ function modal(html,onBind,{aussenSchliessen=true}={}){
   });
   onBind?.();
 }
-function closeModal(){$("#modalroot").innerHTML="";dgZentrierungPlanen()}
+function closeModal(){
+  $("#modalroot").innerHTML="";dgZentrierungPlanen();
+  Promise.resolve().then(appUpdateAnzeigen);
+}
 function ffwgkMannschaftDialog(b,id){
   if(!ffwgkMannschaftAktiv(b))return;
   const vorher=id?b.mannschaften?.[id]:null;
@@ -7013,12 +7035,71 @@ function bindForm(b){
 }
 
 
+let appUpdateVersion="",appUpdateGezeigt="";
+function appUpdateAnzeigen(){
+  if(!appReady||!appUpdateVersion||appUpdateVersion===appUpdateGezeigt||hatOffenenEntwurf())return;
+  const dialog=$("#appUpdateDialog");
+  if(!dialog?.showModal)return;
+  if(!dialog.open)dialog.showModal();
+  appUpdateGezeigt=appUpdateVersion;
+}
+async function appUpdateNeuLaden(){
+  const jetzt=$("#appUpdateJetzt"),spaeter=$("#appUpdateSpaeter"),status=$("#appUpdateStatus");
+  if(jetzt.disabled)return;
+  status.hidden=false;
+  const arbeitOffen=()=>hatOffenenEntwurf()||DATEI.laeuft||TEAM.accountBusy;
+  if(arbeitOffen()){
+    status.textContent="Bitte zuerst die offene Bearbeitung abschließen.";
+    return;
+  }
+  jetzt.disabled=spaeter.disabled=true;
+  status.textContent="Änderungen werden gesichert …";
+  try{
+    const gesichert=IDB_OK?await idbKette:await saveLocal(false);
+    if(gesichert===false||teamWriteError){
+      status.textContent="Der Gerätespeicher konnte nicht bestätigt werden. Bitte sichere deine Änderungen zuerst.";
+    }else if(arbeitOffen()||teamWrites){
+      status.textContent="Die App verarbeitet noch Änderungen. Bitte versuche es gleich noch einmal.";
+    }else{
+      status.textContent="Die App wird aktualisiert …";
+      location.reload();
+      return;
+    }
+  }catch(error){
+    status.textContent="Die App konnte nicht neu geladen werden. Bitte versuche es erneut.";
+  }
+  jetzt.disabled=spaeter.disabled=false;
+}
+
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v218";
+const APP_VERSION="team-v219";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
-    r.addEventListener("updatefound",()=>{const n=r.installing;n&&n.addEventListener("statechange",()=>{if(n.state==="installed"&&navigator.serviceWorker.controller)toast("Neue App-Version geladen – beim nächsten Öffnen aktiv.")})})
-  }).catch(()=>{}))}
+  const worker=navigator.serviceWorker;
+  let registration;
+  const versionAnfragen=()=>{
+    try{worker.controller?.postMessage({type:"KSV_APP_VERSION"})}catch(error){}
+  };
+  const updatePruefen=()=>{
+    versionAnfragen();
+    registration?.update().catch(()=>{});
+  };
+  worker.addEventListener("message",event=>{
+    const {type,version}=event.data||{};
+    if(event.source!==worker.controller||type!=="KSV_APP_VERSION"||typeof version!=="string"||!version||version===APP_VERSION)return;
+    appUpdateVersion=version;
+    appUpdateAnzeigen();
+  });
+  worker.addEventListener("controllerchange",versionAnfragen);
+  on("appUpdateJetzt","click",appUpdateNeuLaden);
+  on("appUpdateSpaeter","click",()=>$("#appUpdateDialog").close());
+  on("appUpdateDialog","cancel",event=>{if($("#appUpdateJetzt").disabled)event.preventDefault()});
+  window.addEventListener("load",()=>worker.register("sw.js",{updateViaCache:"none"}).then(r=>{
+    registration=r;updatePruefen();
+  }).catch(()=>{}));
+  window.addEventListener("online",updatePruefen);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")updatePruefen()});
+  versionAnfragen();
+}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* ================= Start ================= */
 try{

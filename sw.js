@@ -1,5 +1,5 @@
 // Jede Offline-Version wird mit allen zugehörigen Dateien gemeinsam installiert.
-const VERSION = "team-v218";
+const VERSION = "team-v219";
 const CACHE = "ksv-bewerbe-" + VERSION;
 const RULEBOOKS = ["./FFWGK/FFWGK.pdf", "./OSCHO/OSCHO.pdf"]
   .map(path => new URL(path, self.registration.scope).href);
@@ -17,6 +17,11 @@ self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(names => Promise.all(
     names.filter(name => name.startsWith("ksv-bewerbe-") && name !== CACHE).map(name => caches.delete(name))
   )).then(() => self.clients.claim()));
+});
+self.addEventListener("message", event => {
+  if (event.data?.type === "KSV_APP_VERSION") {
+    event.source?.postMessage({ type: "KSV_APP_VERSION", version: VERSION });
+  }
 });
 async function loadRulebook(request, url) {
   const cache = await caches.open(CACHE).catch(() => null);

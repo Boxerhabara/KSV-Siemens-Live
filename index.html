@@ -793,7 +793,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
   </div>
 </dialog>
 
-<script src="ksv-sync.js?v=team-v219"></script>
+<script src="ksv-sync.js?v=team-v220"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -4169,7 +4169,7 @@ function vSchuetzen(){
     <button type="button" class="b ${nurKsv?"":"g"}" id="sKsvVerein" aria-pressed="${nurKsv}">KSV Siemens Mitgliedschaft</button>
   </div>
   ${nurKsv?`<p class="small muted mitglied-hinweis" role="status">${esc(mitgliedHinweis)}</p>`:""}
-  <div class="selbar" style="min-height:58px;box-sizing:border-box">${sel.size?`<b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button>`:`<span class="small muted">Kästchen antippen, um mehrere Schützen gemeinsam zu bearbeiten oder zu löschen.</span>`}</div>
+  ${sel.size?`<div class="selbar" style="min-height:58px;box-sizing:border-box"><b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button></div>`:""}
   </div></div>
   <div class="card schuetzen-liste">
   ${list.length?`<div id="schuetzen-tabelle" data-keepscroll tabindex="0" role="region" aria-label="Schützenliste">
@@ -7072,7 +7072,7 @@ async function appUpdateNeuLaden(){
 }
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v219";
+const APP_VERSION="team-v220";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   const worker=navigator.serviceWorker;
   let registration;

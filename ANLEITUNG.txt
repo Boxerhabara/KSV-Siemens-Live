@@ -153,6 +153,30 @@ Im gemeinsamen Betrieb
     unterschiedlich bearbeiten und die Konfliktanzeige prüfen.
 
 
+Bewerb-Planung mit öffentlicher Anmeldung
+-----------------------------------------
+  1. In Supabase zuerst die aktualisierte supabase-ksv-sync.sql und danach
+     supabase-ksv-bewerbplanung.sql im SQL Editor ausführen.
+  2. Die aktualisierte App mit anmeldung.html, anmeldung.css, anmeldung.js,
+     anmeldung-config.js, ksv-planung.js, ksv-planung-verein.js und sw.js online
+     bereitstellen. Die vorhandenen App-Dateien bleiben Teil der Website.
+  3. In der App mit einem Vereinskonto anmelden und "Bewerb-Planung" öffnen.
+     Einen bestehenden Bewerb verknüpfen oder einen neuen vorbereiten.
+     Eckdaten, Startzeiten, Standnummern und online buchbare Plätze festlegen.
+  4. "Anmeldung veröffentlichen" wählen, den Abgleich abwarten und "Link
+     kopieren" wählen. Die öffentliche Seite benötigt kein Vereinskonto.
+     Die Startzeit wird bei erfolgreichem Absenden reserviert.
+  5. Intern pro Meldung einen Stand vergeben. Mit "In Aufstellung übernehmen"
+     werden eingeteilte Meldungen in den Bewerb übertragen. Für die
+     persönliche Bestätigung steht "Bestätigung kopieren" bereit.
+     "Aufstellung" > "PDF Export" erstellt die Liste für den Versand.
+
+Planungen und Meldungen sind Teil des verschlüsselten App-Backups. Für einen
+vollständigen Wiederherstellungsvorgang der gemeinsamen Datenbank gibt es die
+Vorschau "Gemeinsamen Stand wiederherstellen". Neuere Meldungen sollten vor
+einem Austausch separat als aktuelles App-Backup gesichert werden.
+
+
 Vorbereiteter E-Mail-Versand für Urkunden
 ----------------------------------------
 In der Rangliste werden Urkunden als Datei heruntergeladen. Die technische

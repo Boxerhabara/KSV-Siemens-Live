@@ -395,6 +395,18 @@ details[open]>.bewerbsarchiv-titel::after{margin:3px 4px 0;transform:rotate(225d
 #toast.on{opacity:1}
 .right{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bp-kopf{margin-bottom:10px}
+.bp-liste{display:block;max-width:520px;margin-bottom:12px}
+.bp-liste select{display:block;width:100%;margin-top:4px}
+.bp-layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,3fr);gap:12px;align-items:start}
+.bp-layout .card{min-width:0}
+.bp-zeit,.bp-gruppe{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.bp-gruppe summary{cursor:pointer;padding:4px 0}
+.bp-gruppe .tw{margin-top:8px;overflow-x:auto}
+.bp-gruppe table{min-width:540px}
+.bp-kal{color:var(--acc2);background:var(--accsoft)}
+.bp-warn{color:var(--warn)}
+@media(max-width:850px){.bp-layout{grid-template-columns:1fr}}
 .ranglisten-kopf{align-items:flex-end;margin-bottom:8px}
 .ranglisten-kopf>.chips{flex:1 1 420px;min-width:0;margin-bottom:0}
 .ranglisten-filterpaar{display:flex;gap:6px;max-width:100%}
@@ -757,6 +769,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
   </div>
   <nav aria-label="Hauptnavigation">
     <button type="button" data-v="bewerbe">Bewerbe</button>
+    <button type="button" data-v="planung">Bewerb-Planung</button>
     <button type="button" data-v="schuetzen">Schützen</button>
     <button type="button" data-v="regelwerke">Regelwerke</button>
   </nav>
@@ -793,7 +806,9 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
   </div>
 </dialog>
 
-<script src="ksv-sync.js?v=team-v220"></script>
+<script src="ksv-sync.js?v=team-v223"></script>
+<script src="ksv-planung.js?v=team-v223"></script>
+<script src="ksv-planung-verein.js?v=team-v223"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -866,7 +881,7 @@ const TEAM_PROJEKT={
 };
 const TEAM=globalThis.KSVTeam?new KSVTeam.TeamSync({
   snapshot:()=>structuredClone({...S,konflikte:teamConflicts}),
-  apply(daten){COLLS.forEach(k=>S[k]=daten[k]);teamConflicts=daten.konflikte;AENDERUNG++;render(true)},
+  apply(daten){COLLS.forEach(k=>S[k]=daten[k]);planungUebernehmen(daten);teamConflicts=daten.konflikte;AENDERUNG++;render(true)},
   async persist(ersatz){
     const speichern=async()=>{if(!(await saveLocal(false,ersatz)))throw new Error("Gerätespeicher nicht verfügbar")};
     await (ersatz?mitGesperrterAnsicht(speichern):speichern())
@@ -883,7 +898,7 @@ async function speicherStart(){ // vor dem ersten Zeichnen: Daten aus IndexedDB 
     return
   }
   try{const j=await IDB.get("daten");
-    if(j){const d=typeof j==="string"?JSON.parse(j):j;COLLS.forEach(k=>S[k]=d[k]||{})}
+  if(j){const d=typeof j==="string"?JSON.parse(j):j;COLLS.forEach(k=>S[k]=d[k]||{});planungUebernehmen(d)}
     else{loadLocal();if(COLLS.some(k=>Object.keys(S[k]).length)){await IDB.set("daten",JSON.stringify(S));try{localStorage.removeItem(LK)}catch(e){}}}
     const vb=await IDB.get("vor_backup");if(vb)VOR_BACKUP={zeit:vb.zeit};
     else{try{const v=localStorage.getItem("ksv_vor_backup");if(v){const o=JSON.parse(v);await IDB.set("vor_backup",o);VOR_BACKUP={zeit:o.zeit};localStorage.removeItem("ksv_vor_backup")}}catch(e){}}
@@ -956,14 +971,18 @@ const DATEI={h:null,meta:null,gespeichert:-1,laeuft:false,
   },
 };
 
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK)||"null");if(j)COLLS.forEach(k=>S[k]=j[k]||{})}catch(e){}}
+function planungUebernehmen(daten){
+  if(daten.planungen)S.planungen=daten.planungen;
+  else delete S.planungen;
+}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LK)||"null");if(j){COLLS.forEach(k=>S[k]=j[k]||{});planungUebernehmen(j)}}catch(e){}}
 function merkeTeamSpeicher(){try{localStorage.setItem("ksv_team_connected","1")}catch(e){}}
 function hatTeamSpeicher(){try{return localStorage.getItem("ksv_team_connected")==="1"}catch(e){return false}}
 let SPEICHER_WARN=0;
 function saveLocal(auto=true,ersatz){
   if(IDB_OK){
     if(TEAM.data&&auto)TEAM.data.pending=true;
-    const snap=JSON.stringify(ersatz?Object.fromEntries(COLLS.map(k=>[k,ersatz.state[k]])):S);
+    const snap=JSON.stringify(ersatz?Object.fromEntries([...COLLS,"planungen"].map(k=>[k,ersatz.state[k]])):S);
     const shared=TEAM.data?structuredClone({data:ersatz?.data??TEAM.data,konflikte:ersatz?.state.konflikte??teamConflicts}):null;
     if(shared){teamWrites++;if(auto){TEAM.say(navigator.onLine?"Abgleich wartet":"Offline");TEAM.kick()}else teamStatus()}
     idbKette=idbKette.then(()=>IDB.tx("readwrite",st=>{
@@ -1111,6 +1130,10 @@ function pruefeDatei(data){
     globalThis.KSVTeam?.zahlungsEintraege?.(bewerb.zahlungen);
     globalThis.KSVTeam?.mannschaftsEintraege?.(bewerb.mannschaften);
   }
+  if(data.planungen!=null&&(typeof data.planungen!=="object"||Array.isArray(data.planungen)||
+      Object.entries(data.planungen).some(([id,p])=>!p||p.id!==id||!p.slots||!p.meldungen))){
+    throw new Error("Ungültige Einträge für die Bewerb-Planung im Backup.");
+  }
 }
 function pruefeLokalesBackup(data){
   pruefeDatei(data);
@@ -1148,6 +1171,7 @@ async function datenErsetzen(daten,sichern=false){
   const zeit=new Date().toISOString();
   const neu=Object.fromEntries(COLLS.map(k=>[k,Object.fromEntries(Object.values(daten[k]||{})
     .filter(o=>o&&o.id).map(o=>[o.id,{...o,geaendert:o.geaendert||zeit}]))]));
+  if(daten.planungen)neu.planungen=structuredClone(daten.planungen);
   const inhalt=JSON.stringify(neu);
   const kopie=sichern?{zeit,daten:structuredClone(S)}:null;
   const bedienung=[$("header"),$("#app"),$("#uhrMini")].filter(Boolean);
@@ -1171,7 +1195,7 @@ async function datenErsetzen(daten,sichern=false){
       }
     }
     if(!kopie||IDB_OK){try{localStorage.removeItem("ksv_vor_backup")}catch(e){}}
-    COLLS.forEach(k=>S[k]=neu[k]);
+    COLLS.forEach(k=>S[k]=neu[k]);planungUebernehmen(neu);
     VOR_BACKUP=kopie?{zeit:kopie.zeit}:null;
     AENDERUNG++;markUngespeichert();
     render();
@@ -1639,6 +1663,7 @@ function render(keepInputs){
   if(archivElemente.length)UI.archivOffen=new Map(archivElemente.map(element=>[element.dataset.bewerbsarchiv,element.open]));
   if(kopfleistenBeobachter)a.querySelectorAll("#bewerbskopf,.schuetzen-kopf").forEach(kopf=>kopfleistenBeobachter.unobserve(kopf));
   if(UI.view==="bewerbe")a.innerHTML=UI.bewerbId&&S.bewerbe[UI.bewerbId]?vBewerb():vBewerbe();
+  else if(UI.view==="planung")a.innerHTML=globalThis.KSVPlanungVerein?.view()||"";
   else if(UI.view==="schuetzen")a.innerHTML=vSchuetzen();
   else if(UI.view==="regelwerke")a.innerHTML=vRegelwerke();
   else a.innerHTML=vDaten();
@@ -3395,7 +3420,7 @@ function vZeitplan(b,tn,zahlungen=zahlungsDaten(b)){
   const eingeteilt=new Set(plan.flatMap(p=>p.staende.map(s=>s.sid)).filter(Boolean));
   const offen=tn.filter(x=>!eingeteilt.has(x.s.id));
   return `<div class="card planaufstellung"><div class="planaufstellung-kopf"><h3 class="sp">Aufstellung</h3>
-    ${plan.length?`<button class="b" id="planXlsx">${ICO.tabelle}Excel Export</button>`:""}<button class="b" id="planNeu">+ Startzeit hinzufügen</button></div>
+    ${plan.length?`<button class="b" id="planXlsx">${ICO.tabelle}Excel Export</button><button class="b" id="planPdf">PDF Export</button>`:""}<button class="b" id="planNeu">+ Startzeit hinzufügen</button></div>
     <p class="small muted plan-hinweis">Plane, wer wann auf welchem Stand schießt. Mit „▶ Durchgang starten“ wird daraus direkt ein Durchgang in der Trefferaufnahme – mit allen Namen schon eingetragen.</p>
   ${tn.length?`<p class="small plan-hinweis"><span class="plan-eingeteilt">Eingeteilt: <b>${tn.length-offen.length}</b> von ${tn.length} gemeldeten Teilnehmern${offen.length?"":" ✓"}</span>${offen.length?` · <span style="color:var(--warn)">noch nicht eingeteilt:</span> ${offen.map(x=>esc(sName(x.s))).join(", ")}`:""}</p>`:`<p class="small muted plan-hinweis">Melde zuerst unter <a href="#" data-tnsub="teilnehmer">„Teilnehmer“</a> Personen an.</p>`}
   ${plan.map((p,pi)=>{const dg=p.durchgang,gestartet=!!dg,belegt=dg?.belegte.length??p.staende.filter(s=>s.sid).length;
@@ -3510,7 +3535,27 @@ function planExcel(b){
   });
   return xlsxDatei([blatt]);
 }
+function aufstellungPdf(b){
+  const rows=[[{v:"Aufstellung - "+b.name,s:1}],["Datum","Uhrzeit","Name","Standnummer"].map(v=>({v,s:3}))];
+  const merges=["A1:D1"];
+  for(const start of aktuelleStartzeiten(b)){
+    for(const stand of start.staende){
+      const person=S.schuetzen[stand.sid];
+      if(!person)continue;
+      const hell=rows.length%2===0;
+      rows.push([{v:fmtD(planTag(start)),s:hell?7:5},{v:start.zeit||"",s:hell?7:5},
+        {v:sName(person),s:hell?6:4},{v:stand.stand,s:hell?7:5}]);
+    }
+  }
+  if(rows.length===2){rows.push([{v:"Noch keine Personen eingeteilt.",s:6}]);merges.push("A3:D3")}
+  return pdfDokument({name:b.name},[{rows,merges,cols:[18,15,51,17]}]);
+}
 function bindZeitplan(b){
+  on("planPdf","click",async()=>{
+    const aktuell=S.bewerbe[b.id];
+    try{await anbieten(`KSV_Aufstellung_${dateiname(aktuell)}.pdf`,aufstellungPdf(aktuell),"application/pdf")}
+    catch(error){console.error(error);toast("PDF-Export fehlgeschlagen.")}
+  });
   const aufstellung=$(".planaufstellung"),schuetzenFelder=aufstellung?.querySelectorAll("[data-plan-schuetze-masstext]");
   if(schuetzenFelder?.length){
     const messung=document.createElement("canvas").getContext("2d");
@@ -4339,6 +4384,7 @@ function teamWiederherstellungVorschau(datei,name){
   pruefeLokalesBackup(datei);
   const ziel={workspace:TEAM.data.workspace,revision:TEAM.data.revision};
   const neu=Object.fromEntries(COLLS.map(k=>[k,Object.fromEntries(Object.values(datei[k]||{}).map(o=>[o.id,o]))]));
+  if(datei.planungen)neu.planungen=structuredClone(datei.planungen);
   neu.konflikte=datei.konflikte??{};
   if(typeof neu.konflikte!=="object"||Array.isArray(neu.konflikte))throw new Error("Ungültige Abgleichkonflikte in der Backup-Datei.");
   const zahl=(daten,k)=>Object.keys(daten[k]).length;
@@ -6165,6 +6211,7 @@ function rangeOfficerAbgleich(){
   TEAM.kick(0);
 }
 function bind(){
+  if(UI.view==="planung")globalThis.KSVPlanungVerein?.bind();
   onAll("[data-regelwerk]","click",(link,event)=>{
     if(regelwerkInApp(event))regelwerkOeffnen(REGELWERKE[link.dataset.regelwerk]);
   });
@@ -6734,7 +6781,7 @@ function bind(){
         await IDB.tx("readwrite",st=>{
           for(const key of ["daten","ksv_team_sync","vor_backup","dateiMeta","dateiHandle",MITGLIED_CACHE])st.delete(key);
         },{durability:"strict"});
-        COLLS.forEach(k=>S[k]={});
+        COLLS.forEach(k=>S[k]={});delete S.planungen;
         TEAM.data=null;teamConflicts={};VOR_BACKUP=null;DATEI.h=DATEI.meta=null;mitgliedStand=null;
         AENDERUNG++;
         try{for(const key of [LK,"ksv_team_connected","ksv_vor_backup","ksv_letztes_backup","ksv_letzter_abgleich"])localStorage.removeItem(key)}catch(error){}
@@ -6810,7 +6857,10 @@ function bind(){
         const synced=navigator.onLine?await TEAM.run():false;
         if(request!==backupRequest||UI.view!=="daten")return;
         if(TEAM.data.revision<0){toast("Bitte gleiche die gemeinsame Datenbank vor dem ersten Backup-Import einmal online ab.");return}
-        teamBackupReview(j,f.name,synced)
+        if(Object.keys(j.planungen||{}).length){
+          if(!synced){toast("Für ein Backup mit Bewerb-Planung bitte zuerst online abgleichen.");return}
+          teamWiederherstellungVorschau(j,f.name);
+        }else teamBackupReview(j,f.name,synced)
       }catch(error){toast(error instanceof SyntaxError?"Das ist keine KSV-Bewerbe-Backup-Datei.":error.message)}
       return
     }
@@ -7072,7 +7122,7 @@ async function appUpdateNeuLaden(){
 }
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v220";
+const APP_VERSION="team-v223";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   const worker=navigator.serviceWorker;
   let registration;
@@ -7110,7 +7160,7 @@ document.getElementById("uhrMiniSymbol").innerHTML=ICO.uhr;
 on("uhrMini","click",uhrBewerbOeffnen);
 on("teamLoginLink","click",zurTeamAnmeldung);
 document.getElementById("brand").onclick=()=>{if(!appReady)return;UI.view="bewerbe";UI.bewerbId=null;location.hash="bewerbe";render()};
-const hauptseiten=["bewerbe","schuetzen","regelwerke","daten"];
+const hauptseiten=["bewerbe","planung","schuetzen","regelwerke","daten"];
 const h=(location.hash||"").slice(1);if(hauptseiten.includes(h))UI.view=h;
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(appReady&&hauptseiten.includes(h)&&h!==UI.view){UI.view=h;UI.bewerbId=null;render()}});
 document.getElementById("speichBtn").onclick=()=>{if(appReady)return TEAM.data?teamSave():DATEI.klick()};

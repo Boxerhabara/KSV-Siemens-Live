@@ -314,7 +314,9 @@ globalThis.KSVTeam = (() => {
       if (old !== undefined && (a === undefined || b === undefined)) return a ?? b;
       return b;
     }
-    for (const collection of dataCollections) {
+    const optionalePlanung = [base,local,remote].some(state => isObject(state.planungen));
+    if (optionalePlanung) output.planungen = {};
+    for (const collection of optionalePlanung ? [...dataCollections,"planungen"] : dataCollections) {
       for (const id of keys(remote[collection], local[collection])) {
         const old = get(base[collection], id), a = get(local[collection], id), b = get(remote[collection], id);
         let value;
@@ -958,7 +960,9 @@ globalThis.KSVTeam = (() => {
       if (!this.data) return Promise.resolve(false);
       if (this.accountBusy) return Promise.resolve(false);
       if (!this.running) {
+        this.lastError = null;
         this.running = this.sync().catch(error => {
+          this.lastError = error;
           if (error.code === "PT403") {
             this.say("Konto mit Lesezugriff · Änderungen sind nur auf diesem Gerät gespeichert");
           } else if (error.status === 401 || error.status === 403 || error.code === "refresh_token_not_found" || error.code === "refresh_token_already_used") {
@@ -1073,5 +1077,5 @@ globalThis.KSVTeam = (() => {
     }
   }
 
-  return { version: "team-v220", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
+  return { version: "team-v223", MAX_ANTRITTE, kaliberErlaubt, antrittKaliber, collections, empty, equal, merge, config, TeamSync, viewConflict, resolveConflict, planBackup, ergebnisPasstProgramm, ergebnisSerienfehler, programmGleich, mitProgramm, antrittEntscheiden, zahlungsEintraege, mannschaftsKlassen, mannschaftsEintraege };
 })();

@@ -349,7 +349,8 @@ begin
   end if;
   if expected_revision is null or expected_revision < 0 or target_workspace is null or
      jsonb_typeof(next_state) is distinct from 'object' or
-     next_state - kinds <> '{}'::jsonb or
+     next_state - array_append(kinds,'planungen') <> '{}'::jsonb or
+     (next_state ? 'planungen' and jsonb_typeof(next_state -> 'planungen') is distinct from 'object') or
      exists (select 1 from unnest(kinds) as kind(name)
              where jsonb_typeof(next_state -> kind.name) is distinct from 'object') then
     raise invalid_parameter_value using message = 'Ungültiger KSV-Backup-Datenstand';

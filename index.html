@@ -793,7 +793,7 @@ button.pickbtn{pointer-events:auto;cursor:pointer;font:inherit;font-size:18px}
   </div>
 </dialog>
 
-<script src="ksv-sync.js?v=team-v220"></script>
+<script src="ksv-sync.js?v=team-v222"></script>
 <script>
 "use strict";
 /* ================= Grunddaten ================= */
@@ -4162,11 +4162,12 @@ function vSchuetzen(){
         `Mitgliedsbeiträge ${beitragsjahr}${bearbeitbar?" · Auf einen Status tippen, um ihn zu bearbeiten.":" · Lesezugriff"}`);
   }
   return `<div class="schuetzen-kopf">
-  <div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><div style="display:flex;flex-direction:column;gap:6px"><button class="b" id="sNeu">+ Neue Person</button><button class="b" id="sTestPerson">Test Person</button></div></div>
+  <div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
   <div class="card schuetzen-werkzeuge"><input id="sSuche" placeholder="Suchen nach Name, Verein, Landesverband oder Notiz …" value="${esc(UI.suche)}">
   <div class="mitglied-werkzeuge" role="group" aria-label="Schützenliste">
     <button type="button" class="b ${nurKsv?"g":""}" id="sAlleVereine" aria-pressed="${!nurKsv}">Alle Schützen</button>
     <button type="button" class="b ${nurKsv?"":"g"}" id="sKsvVerein" aria-pressed="${nurKsv}">KSV Siemens Mitgliedschaft</button>
+    <button type="button" class="b" id="sTestPerson" style="margin-left:auto">Test Person</button>
   </div>
   ${nurKsv?`<p class="small muted mitglied-hinweis" role="status">${esc(mitgliedHinweis)}</p>`:""}
   ${sel.size?`<div class="selbar" style="min-height:58px;box-sizing:border-box"><b>${sel.size} ausgewählt</b><button class="b" id="sMulti">✎ Gemeinsam bearbeiten</button><button class="b g" id="sSelLeer">Auswahl aufheben</button></div>`:""}
@@ -7076,7 +7077,7 @@ async function appUpdateNeuLaden(){
 }
 
 /* ================= Offline-App (PWA) ================= */
-const APP_VERSION="team-v220";
+const APP_VERSION="team-v222";
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   const worker=navigator.serviceWorker;
   let registration;

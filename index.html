@@ -4162,7 +4162,7 @@ function vSchuetzen(){
         `Mitgliedsbeiträge ${beitragsjahr}${bearbeitbar?" · Auf einen Status tippen, um ihn zu bearbeiten.":" · Lesezugriff"}`);
   }
   return `<div class="schuetzen-kopf">
-  <div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><button class="b" id="sNeu">+ Neue Person</button></div>
+  <div class="flex"><h2 class="sp">Schützen</h2><button type="button" class="b" id="xlsxSchuetzen">${ICO.tabelle}Excel Export</button><div style="display:flex;flex-direction:column;gap:6px"><button class="b" id="sNeu">+ Neue Person</button><button class="b" id="sTestPerson">Test Person</button></div></div>
   <div class="card schuetzen-werkzeuge"><input id="sSuche" placeholder="Suchen nach Name, Verein, Landesverband oder Notiz …" value="${esc(UI.suche)}">
   <div class="mitglied-werkzeuge" role="group" aria-label="Schützenliste">
     <button type="button" class="b ${nurKsv?"g":""}" id="sAlleVereine" aria-pressed="${!nurKsv}">Alle Schützen</button>
@@ -4945,7 +4945,7 @@ function sonderDialog(b,r,i,original){
   },{aussenSchliessen:false});
 }
 function schuetzeDialog(s,onSaved){
-  const n=!s;s=s||{vorname:"",nachname:"",geburtsjahr:"",geschlecht:"m",verein:"KSV Siemens",notiz:""};
+  const n=!s;s=s||{vorname:"",nachname:"",geburtsjahr:"",geschlecht:"m",verein:"",notiz:""};
   modal(`<h3 style="margin-top:0">${n?"Neue Person":"Person bearbeiten"}</h3>
   <div class="row"><div><label>Vorname</label><input id="dVor" value="${esc(s.vorname)}"></div><div><label>Nachname</label><input id="dNach" value="${esc(s.nachname)}"></div></div>
   <div class="row" style="margin-top:10px"><div><label>Geburtsjahr</label><input type="number" id="dJg" value="${esc(s.geburtsjahr)}" placeholder="z. B. 1975"></div>
@@ -6680,6 +6680,10 @@ function bind(){
     render();
   });
   on("sNeu","click",()=>schuetzeDialog(null));
+  on("sTestPerson","click",()=>{
+    const person={id:uid(),vorname:"",nachname:"zzTEST",geburtsjahr:"",geschlecht:"m",verein:"",landesverband:"",notiz:""};
+    put("schuetzen",person);render(true);toast("Test Person zzTEST angelegt.");
+  });
   document.querySelectorAll(".schuetzen-email-schalter").forEach(knopf=>{
     let mausDarueber=false,perKlickGeoeffnet=false;
     const aktualisiere=()=>knopf.setAttribute("aria-expanded",String(mausDarueber||perKlickGeoeffnet));
